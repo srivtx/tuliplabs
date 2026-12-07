@@ -7,8 +7,11 @@
 <title>Tulip Labs · learn it by playing</title>
 <meta name="description" content="Learn by playing: complexity science as 3D voxel worlds, then the code, modeling, statistics, data structures and algorithms, all as step-by-step simulations.">
 <meta property="og:title" content="Tulip Labs">
-<meta property="og:description" content="Seven tracks of simulations you can poke, from the ground floor to Codeforces level.">
-<meta property="og:image" content="docs/screenshot.png">
+<meta property="og:description" content="Hard ideas you can poke: ten tracks of simulations, from the ground floor to Codeforces level.">
+<meta property="og:image" content="https://tuliplabs.srivtx.xyz/brand/film/poster-1280.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0c0a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'><rect x='1' y='0' width='1' height='1' fill='%23ff6fb5'/><rect x='3' y='0' width='1' height='1' fill='%23ff6fb5'/><rect x='5' y='0' width='1' height='1' fill='%23ff6fb5'/><rect x='0' y='1' width='1' height='1' fill='%23ff6fb5'/><rect x='1' y='1' width='1' height='1' fill='%23ff6fb5'/><rect x='2' y='1' width='1' height='1' fill='%23d23f87'/><rect x='3' y='1' width='1' height='1' fill='%23ff6fb5'/><rect x='4' y='1' width='1' height='1' fill='%23d23f87'/><rect x='5' y='1' width='1' height='1' fill='%23ff6fb5'/><rect x='6' y='1' width='1' height='1' fill='%23ff6fb5'/><rect x='0' y='2' width='1' height='1' fill='%23ff6fb5'/><rect x='1' y='2' width='1' height='1' fill='%23ff6fb5'/><rect x='2' y='2' width='1' height='1' fill='%23ffd21f'/><rect x='3' y='2' width='1' height='1' fill='%23ffd21f'/><rect x='4' y='2' width='1' height='1' fill='%23ffd21f'/><rect x='5' y='2' width='1' height='1' fill='%23ff6fb5'/><rect x='6' y='2' width='1' height='1' fill='%23ff6fb5'/><rect x='1' y='3' width='1' height='1' fill='%23ff6fb5'/><rect x='2' y='3' width='1' height='1' fill='%23ff6fb5'/><rect x='3' y='3' width='1' height='1' fill='%23ffd21f'/><rect x='4' y='3' width='1' height='1' fill='%23ff6fb5'/><rect x='5' y='3' width='1' height='1' fill='%23ff6fb5'/><rect x='0' y='4' width='1' height='1' fill='%233faa52'/><rect x='3' y='4' width='1' height='1' fill='%2324803c'/><rect x='6' y='4' width='1' height='1' fill='%233faa52'/><rect x='0' y='5' width='1' height='1' fill='%233faa52'/><rect x='1' y='5' width='1' height='1' fill='%233faa52'/><rect x='3' y='5' width='1' height='1' fill='%2324803c'/><rect x='5' y='5' width='1' height='1' fill='%233faa52'/><rect x='6' y='5' width='1' height='1' fill='%233faa52'/><rect x='1' y='6' width='1' height='1' fill='%233faa52'/><rect x='2' y='6' width='1' height='1' fill='%233faa52'/><rect x='3' y='6' width='1' height='1' fill='%2324803c'/><rect x='4' y='6' width='1' height='1' fill='%233faa52'/><rect x='5' y='6' width='1' height='1' fill='%233faa52'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +21,7 @@
    a photo breaking into square tiles (the cloud-and-river band), white serif over a pink halftone
    with stepped pixel marks (the type and the little pink "steps"), a picture made of keycaps on
    yellow (the XP section), an isometric watercolour voxel flower on black paper (the hero figure),
-   and a globe drawn in glyphs (your progress map). Everything is drawn in code; no image files. */
+   and a globe drawn in glyphs (your progress map). Everything is drawn in code; the one image file is the film's poster (fig. 0). */
 *,*::before,*::after{box-sizing:border-box}
 :root{
   --bg:#0b0c0a; --panel:#121410; --card:#171a15; --line:#2a2e26; --ink:#f2efe6; --muted:#a3a497; --faint:#6b6d62; --soft:#1d211b;
@@ -116,6 +119,56 @@ a{color:var(--pink-soft)}
 @keyframes bob{0%,100%{transform:none}50%{transform:translateY(-6px)}}
 .fig:hover .bob{animation-duration:1.6s}
 @media (max-width:900px){.hero-grid{grid-template-columns:1fr}.fig{max-width:420px;margin:0 auto}}
+
+/* ---------------- the film: fig. 0 ----------------
+   A screen with a pink pixel shadow, the film's own frame as the poster, and a pink keycap to press.
+   Nothing from outside loads until you press it; then the player takes the poster's place, same size. */
+.film{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:22px 44px;align-items:center;margin:54px 0 0;position:relative}
+.film-frame{position:relative;min-width:0}
+.film-screen{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#07080a;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent),7px 7px 0 color-mix(in srgb,var(--pink) 60%,transparent)}
+.film-screen::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.35));transition:opacity .3s}
+.film.on .film-screen::after{opacity:0}
+.film-poster{position:absolute;inset:0;display:block;cursor:pointer;color:inherit}
+.film-poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s cubic-bezier(.2,.8,.3,1),filter .4s}
+.film-poster:hover img,.film-poster:focus-visible img{transform:scale(1.025);filter:saturate(1.08) brightness(1.04)}
+.film-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+/* the play key sits low and centre, under the film's own title */
+.film-play{position:absolute;left:50%;bottom:10%;transform:translateX(-50%) rotate(-3deg);display:inline-flex;align-items:center;gap:.6em;
+  font:700 clamp(14px,1.6vw,18px)/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:#1a0d14;
+  background:var(--pink);padding:.62em .95em .72em .85em;border-radius:.4em;z-index:1;
+  box-shadow:inset 0 -.24em 0 #c2357a,0 .32em 0 rgba(0,0,0,.45);transition:transform .15s,box-shadow .15s}
+.film-play svg{width:.95em;height:.95em;display:block}
+.film-play rect{fill:#1a0d14}
+.film-poster:hover .film-play,.film-poster:focus-visible .film-play{transform:translateX(-50%) rotate(-3deg) translateY(.12em);box-shadow:inset 0 -.1em 0 #c2357a,0 .16em 0 rgba(0,0,0,.45)}
+.film-poster:active .film-play{transform:translateX(-50%) rotate(-3deg) translateY(.26em);box-shadow:inset 0 -.04em 0 #c2357a,0 0 0 rgba(0,0,0,.45)}
+@media (prefers-reduced-motion:no-preference){
+  .film-play::before{content:"";position:absolute;inset:-6px;border-radius:.6em;border:2px solid var(--pink);opacity:0;animation:ring 2.6s ease-out 1.4s infinite}
+}
+@keyframes ring{0%{opacity:.8;transform:scale(.92)}70%,100%{opacity:0;transform:scale(1.18)}}
+/* pixel corner marks, the same stepped marks as around the title */
+.film-corner{position:absolute;width:18px;height:18px;color:var(--pink);pointer-events:none;z-index:2}
+.film-corner rect{fill:currentColor}
+.film-corner.tl{left:-14px;top:-14px}.film-corner.br{right:-22px;bottom:-22px;transform:rotate(180deg)}
+.film-side{font:inherit;text-align:left}
+.film-tag{display:block;font:12px var(--f-mono);color:var(--muted)}
+.film-tag b{color:var(--pink-soft);font-weight:600}
+:root[data-theme="light"] .film-tag b,:root[data-theme="light"] .film-h i{color:#d23f87}
+.film-h{font:400 clamp(30px,3.4vw,44px)/1.02 var(--f-serif);letter-spacing:-.01em;margin:10px 0 0;color:var(--ink);text-wrap:balance}
+.film-h i{color:var(--pink-soft)}
+.film-p{color:color-mix(in srgb,var(--ink) 82%,transparent);font-size:15px;line-height:1.6;margin:14px 0 0;max-width:34ch}
+.film-list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:7px;font:12.5px var(--f-mono);color:var(--muted)}
+.film-list li{display:flex;gap:10px;align-items:baseline}
+.film-list li::before{content:"";flex:0 0 7px;height:7px;background:var(--pink);border-radius:1px;transform:translateY(-1px)}
+.film-list li:nth-child(2)::before{background:var(--leaf)}.film-list li:nth-child(3)::before{background:var(--sun)}
+@media (prefers-reduced-motion:no-preference){
+  .film.rise .film-frame,.film.rise .film-side{opacity:0;transform:translateY(22px)}
+  .film.rise.seen .film-frame,.film.rise.seen .film-side{opacity:1;transform:none;transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.3,1)}
+  .film.rise.seen .film-side{transition-delay:.12s}
+}
+@media (max-width:900px){.film{grid-template-columns:1fr;margin-top:40px}.film-p{max-width:none}.film-corner.tl{left:-8px;top:-10px}.film-corner.br{right:-14px;bottom:-16px}}
+.btn .tri{width:10px;height:10px;display:block}.btn .tri rect{fill:currentColor}
 
 
 /* what's inside: one stripe per track, like a striped sign; the bar's length is how many chapters it has */
@@ -397,7 +450,7 @@ a{color:var(--pink-soft)}
         <p class="headline">Hard ideas you can <i>poke.</i></p>
         <div class="ticker" id="ticker" aria-live="off"><span class="dot"></span><span id="tick-t">inside the letters: loading a tiny world…</span></div>
         <p class="lede">Computer science, maths and modelling, taught as simulations: a city of voxels, a sandpile, a segment tree filling up block by block. Watch it move first, then write the code yourself, beat the hidden tests, and watch your garden bloom.</p>
-        <div class="cta"><a class="btn go" href="#tracks">Pick a track <i class="arw down" aria-hidden="true"></i></a><a class="btn ghost" href="worlds/">Jump into the 3D worlds →</a></div>
+        <div class="cta"><a class="btn go" href="#tracks">Pick a track <i class="arw down" aria-hidden="true"></i></a><a class="btn ghost" href="#film" id="film-go"><svg class="tri" viewBox="0 0 4 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="7"/><rect x="1" y="1" width="1" height="5"/><rect x="2" y="2" width="1" height="3"/><rect x="3" y="3" width="1" height="1"/></svg>Watch the film</a><a class="btn ghost" href="worlds/">Jump into the 3D worlds →</a></div>
       </div>
       <figure class="fig" id="fig">
         <svg viewBox="-230 -170 460 330" role="img" aria-label="A watercolour voxel drawing: a pink cube on a cross of four pink tiles, beside a green L-shaped slab and a small green tile">
@@ -418,6 +471,24 @@ a{color:var(--pink-soft)}
         <div class="fig-keys" id="fig-keys" aria-label="Pictures"></div>
       </figure>
     </div>
+    <figure class="film" id="film" aria-labelledby="film-h">
+      <div class="film-frame">
+      <div class="film-screen" id="film-screen">
+        <a class="film-poster" id="film-poster" href="https://www.youtube.com/watch?v=gou06QL8I28" target="_blank" rel="noopener" aria-label="Play the film, Introducing Tulip Labs">
+          <img src="brand/film/poster-1280.webp" srcset="brand/film/poster-640.webp 640w, brand/film/poster-1280.webp 1280w" sizes="(max-width:900px) 100vw, 820px" width="1280" height="720" alt="" decoding="async">
+          <span class="film-play" aria-hidden="true"><svg viewBox="0 0 4 7" shape-rendering="crispEdges"><rect x="0" y="0" width="1" height="7"/><rect x="1" y="1" width="1" height="5"/><rect x="2" y="2" width="1" height="3"/><rect x="3" y="3" width="1" height="1"/></svg>Play the film</span>
+        </a>
+      </div>
+      <svg class="film-corner tl" viewBox="0 0 3 3" aria-hidden="true"><rect x="0" y="0" width="3" height="1"/><rect x="0" y="1" width="1" height="2"/></svg>
+      <svg class="film-corner br" viewBox="0 0 3 3" aria-hidden="true"><rect x="0" y="0" width="3" height="1"/><rect x="0" y="1" width="1" height="2"/></svg>
+      </div>
+      <figcaption class="film-side">
+        <span class="film-tag">fig. 0 · <b>the film</b></span>
+        <p class="film-h" id="film-h">See it move <i>before you poke it.</i></p>
+        <p class="film-p">The short film: what the lab is, what's inside, and why every idea here starts as something you can play with.</p>
+        <ul class="film-list"><li>watch an idea move</li><li>poke it until it breaks</li><li>then build it yourself</li></ul>
+      </figcaption>
+    </figure>
     <div class="ribbon" aria-label="What's inside">
       <div class="rib-h"><span>what's inside</span><span>bar length = chapters</span></div>
       <a class="rib" href="worlds/" data-k="worlds" style="--kc:#ff5fa8;--w:0.200"><span class="rib-track"><span class="rib-bar"><b>Worlds</b><em>12</em></span></span><span class="rib-t">Poke 12 voxel worlds: cities, sandpiles, flocks, forest fires</span></a><a class="rib" href="design/" data-k="dz" style="--kc:#1fa8c9;--w:0.633"><span class="rib-track"><span class="rib-bar"><b>Design</b><em>38</em></span></span><span class="rib-t">Match a target poster, card or layout in CSS</span></a><a class="rib" href="code/" data-k="tc" style="--kc:#2fb38f;--w:0.200"><span class="rib-track"><span class="rib-bar"><b>Complexity</b><em>12</em></span></span><span class="rib-t">The Python behind every world, step by step</span></a><a class="rib" href="modsim/" data-k="ms" style="--kc:#3d8fe0;--w:0.433"><span class="rib-track"><span class="rib-bar"><b>ModSim</b><em>26</em></span></span><span class="rib-t">Model the real world: growth, epidemics, things that fall</span></a><a class="rib" href="build/" data-k="bx" style="--kc:#e6a21a;--w:0.817"><span class="rib-track"><span class="rib-bar"><b>Build X</b><em>49</em></span></span><span class="rib-t">Rebuild SQL, git, a CPU, an OS and a tiny GPT from scratch</span></a><a class="rib" href="stats/" data-k="ps" style="--kc:#9a6be0;--w:0.217"><span class="rib-track"><span class="rib-bar"><b>Stats</b><em>13</em></span></span><span class="rib-t">Simulate chance first, then prove it</span></a><a class="rib" href="dsa/" data-k="ds" style="--kc:#3caa4c;--w:1.000"><span class="rib-track"><span class="rib-bar"><b>DSA</b><em>60</em></span></span><span class="rib-t">From Big-O to Codeforces, one pattern at a time</span></a><a class="rib" href="ods/" data-k="od" style="--kc:#ee6a4c;--w:0.091"><span class="rib-track"><span class="rib-bar"><b>Structures</b><em>soon</em></span></span><span class="rib-t">Build each data structure, then watch it work</span></a><a class="rib" href="workbench/" data-k="wb" style="--kc:#f0643c;--w:0.083"><span class="rib-track"><span class="rib-bar"><b>Workbench</b><em>5</em></span></span><span class="rib-t">Build a database in a real editor, ticket by ticket</span></a><a class="rib" href="tunnel/" data-k="wt" style="--kc:#1f9fb4;--w:0.033"><span class="rib-track"><span class="rib-bar"><b>Wind Tunnel</b><em>2</em></span></span><span class="rib-t">Push a crowd at a server and watch where it breaks</span></a>
@@ -608,6 +679,39 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const LIGHT = () => document.documentElement.dataset.theme === "light";
 const INK = () => (LIGHT() ? "#1d1b17" : "#f3ecd7");
 const $ = (s) => document.querySelector(s);
+
+/* ---------- fig. 0, the film: the poster is ours; the player only loads when you press play ---------- */
+(function film() {
+  const fig = $("#film"), screen = $("#film-screen"), poster = $("#film-poster");
+  if (!fig || !poster) return;
+  const ID = "gou06QL8I28";
+  function play() {
+    if (fig.classList.contains("on")) return;
+    const f = document.createElement("iframe");
+    f.src = `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
+    f.title = "Introducing Tulip Labs";
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    screen.appendChild(f);
+    fig.classList.add("on");
+    f.addEventListener("load", () => poster.remove(), { once: true });
+    setTimeout(() => poster.isConnected && poster.remove(), 2500);
+  }
+  poster.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); play(); });
+  // the hero's "Watch the film" glides down to it and presses play
+  $("#film-go")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    screen.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
+    setTimeout(play, REDUCED ? 0 : 450);
+  });
+  // rises into place the first time it scrolls into view
+  if (!REDUCED && "IntersectionObserver" in window && fig.getBoundingClientRect().top > innerHeight) {
+    fig.classList.add("rise");
+    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { fig.classList.add("seen"); io.disconnect(); } }, { threshold: 0.18 });
+    io.observe(fig);
+  }
+})();
 
 /* ---------- tracks: the one list the page is built from ---------- */
 const TRACKS = [
