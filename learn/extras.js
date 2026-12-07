@@ -90,7 +90,7 @@
     o.connect(f).connect(g).connect(out); o.start(); lfo.start();
     return { set: (v) => g.gain.setTargetAtTime(0.06 * v, ac.currentTime, 0.05), stop: () => { g.gain.setTargetAtTime(0, ac.currentTime, 0.06); setTimeout(() => { o.stop(); lfo.stop(); }, 400); } };
   }
-  const KEYS = [[".btn.go", 0.9], [".btn", 1.05], [".labs-key", 0.8], [".f0-key", 1.2], [".fig-keys button", 1.25], [".f0", 0.95], [".px-prog button", 1.45], [".fpick a", 1.1]];
+  const KEYS = [[".btn.go", 0.9], [".btn", 1.05], [".labs-key", 0.8], [".f0-key", 1.2], [".fig-keys button", 1.25], [".f0", 0.95], [".px-prog button", 1.45]];
   addEventListener("pointerdown", (e) => { for (const [s, p] of KEYS) if (e.target.closest(s)) return click(p); }, true);
   addEventListener("pointerup", (e) => { for (const [s, p] of KEYS) if (e.target.closest(s)) return click(p * 1.5, true); }, true);
   // the switch lives in the section menu, under Colours, the same kind of row
