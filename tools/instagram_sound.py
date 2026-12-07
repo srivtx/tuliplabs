@@ -118,3 +118,29 @@ at(film_phrase(2.32, 3.6, 1.2) * 3.4, 8.8, fx)
 at(film_phrase(5.32, 2.9, 1.0) * 2.8, 11.8, fx)
 write(os.path.join(out, "funeral.wav"), fx[: int(15 * SR)])
 print("wrote funeral.wav")
+
+# #KillTheSheet day 1, Kadane (brand/instagram/day1.html, 26 s). Times from the page's window.TIMES.
+# The bars pop up with the site's keycap click, the sheet way ticks through all 78 stretches (a dull, fast clatter),
+# Kadane's walk is one click a step, a falling tone when the bee drops a negative total and the chime on a new best;
+# the film's piano answers the idea and the ending.
+def drop_tone():
+    n = int(0.45 * SR); t = np.arange(n) / SR
+    f = 330 * (90 / 330) ** np.clip(t / 0.35, 0, 1)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * expenv(n, 0.22, 0.005, 0.14)
+
+A = [-2, 1, -3, 4, -1, 2, 1, -5, 4, 3, -6, 2]
+d1 = np.zeros(int(26.5 * SR))
+for i in range(12): at(click(0.8 + i * 0.05, True), i * 0.072, d1)                          # bars grow, left to right
+for k in range(78): at(click(1.25, True) * 0.55, 2.7 + k * 3.4 / 78, d1)                   # every stretch, one tick each
+at(drop_tone() * 0.8, 5.2, d1)                                                             # n = 100 000 lands
+s, best, t = 0, None, 7.1
+for j, v in enumerate(A):                                                                  # Kadane's walk, as the page plays it
+    if s < 0:
+        at(drop_tone(), t, d1); at(click(0.7), t, d1); s = 0; t += 0.75
+    s += v; at(click(1.0), t, d1)
+    if best is None or s > best: best = s; at(chime() * 0.8, t + 0.08, d1)
+    t += 0.75
+at(film_phrase(8.32, 3.4, 1.2) * 3.0, 18.0, d1)
+at(film_phrase(27.21, 4.2, 1.6) * 3.0, 21.8, d1)
+write(os.path.join(out, "day1.wav"), d1[: int(26 * SR)])
+print("wrote day1.wav")

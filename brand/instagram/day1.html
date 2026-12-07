@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#KillTheSheet Day 1 · Kadane · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* #KillTheSheet, day 1 of 455: the maximum subarray (Kadane), as a 1080 × 1920 reel.
+   Same twelve numbers as the site's chapter (learn/viz/ds-kadane.js). setT(0…1) scrubs it for tools/instagram.py;
+   ?s=<seconds> shows one moment. */
+:root{--ink:#1d1b17;--muted:#6b665b;--pink:#ff6fb5;--deep:#d23f87;--leaf:#3faa52;--sun:#ffd21f;
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#f2ede2;color:var(--ink)}
+canvas{position:absolute;inset:0}
+.L{position:absolute;left:0;right:0;text-align:center;transform-origin:50% 0}
+.serif{font:400 124px/.95 var(--f-serif);letter-spacing:-.015em}
+.serif i{color:var(--deep)}
+.mono{font:400 30px/1.4 var(--f-mono);color:var(--muted)}
+.mono b{color:var(--deep);font-weight:600}
+.key{display:inline-block;font:700 44px/1 var(--f-display);color:#1a0d14;background:var(--pink);padding:18px 28px 26px;border-radius:12px;
+  box-shadow:inset 0 -9px 0 #c2357a,0 10px 0 rgba(0,0,0,.18);transform:rotate(-4deg)}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display)}
+.sig svg{width:42px;height:42px}
+.stat{font:700 60px/1 var(--f-display);color:var(--ink)}
+.stat .c{display:inline-block;padding:14px 26px 20px;border-radius:12px;background:#e6dfcf;margin:0 10px}
+.stat .c.g{background:#3faa52;color:#f2ede2}
+.stat .c.p{background:#d23f87;color:#f2ede2}
+.stat small{display:block;font:400 26px var(--f-mono);color:var(--muted);margin-top:18px}
+.tag{display:inline-block;font:700 30px var(--f-display);background:var(--ink);color:#f2ede2;padding:8px 16px 12px;border-radius:9px}
+</style>
+</head>
+<body>
+<section class="post" data-post="day1">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="L" id="top" style="top:230px"><span class="tag">DAY 1 / 455</span><p class="mono" style="margin-top:14px">#killthesheet</p></div>
+  <div class="L" id="t-title" style="top:390px"><p class="serif">Maximum<br><i>subarray.</i></p>
+    <p class="mono" style="margin-top:26px">the stretch of neighbours with the biggest total</p></div>
+  <div class="L" id="t-naive" style="top:390px"><p class="serif" style="font-size:104px">The sheet way:<br>try <i>every</i> stretch.</p>
+    <p class="mono" style="margin-top:26px">every start, every end, add it all up</p></div>
+  <div class="L stat" id="naive-n" style="top:1480px"></div>
+  <div class="L" id="t-big" style="top:1640px"><p class="mono" style="font-size:34px"><b>n = 100 000 → 5 000 000 000 tries</b></p></div>
+  <div class="L" id="t-kad" style="top:390px"><p class="serif" style="font-size:104px">Kadane:<br><i>one</i> walk.</p>
+    <p class="mono" style="margin-top:26px">the bee carries the running total</p></div>
+  <div class="L stat" id="kad-n" style="top:1480px"></div>
+  <div class="L" id="t-idea" style="top:390px"><p class="serif" style="font-size:112px">Carrying a negative?<br><i>Drop it.</i></p>
+    <p class="mono" style="margin-top:26px">78 tries → 12 steps · <b>O(n²) → O(n)</b></p></div>
+  <div class="L" id="t-end" style="top:390px"><p class="serif" style="font-size:112px">Watch it move.<br>Then <i>write it.</i></p>
+    <p class="mono" style="margin-top:26px">DSA · chapter 2, free in your browser · day 2 tomorrow</p></div>
+  <div class="L" id="t-share" style="top:1450px"><p><span class="key">#KillTheSheet</span></p>
+    <p class="mono" style="margin-top:44px;color:var(--ink)">send this to the friend still on the sheet</p>
+    <p style="margin-top:20px"><span class="sig" id="sig"></span></p></div>
+</section>
+<script>
+const A = [-2, 1, -3, 4, -1, 2, 1, -5, 4, 3, -6, 2], N = A.length;
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO.map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
+
+// every stretch, for the sheet way: 78 of them
+const NAIVE = []; for (let i = 0; i < N; i++) for (let j = i; j < N; j++) NAIVE.push([i, j]);
+// Kadane's walk, step by step: the same events as the site's chapter
+const KAD = []; { let s = 0, st = 0, best = null;
+  for (let j = 0; j < N; j++) {
+    if (s < 0) { KAD.push({ j, reset: true, dropped: s, win: null, s: 0, best: best && { ...best } }); s = 0; st = j; }
+    s += A[j]; if (!best || s > best.sum) best = { sum: s, win: [st, j] };
+    KAD.push({ j, win: [st, j], s, best: { ...best } });
+  } }
+const T = { title: [0.2, 2.5], naive: [2.7, 6.9], kad: [7.1, 7.1 + KAD.length * .75], idea: [18.0, 21.6], end: [21.8, 26] };
+const DUR = 26;
+
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v)) ** 3;
+const BW = 66, GAP = 16, X0 = (1080 - (N * BW + (N - 1) * GAP)) / 2, BASE = 1050, U = 40;
+const bx = (i) => X0 + i * (BW + GAP);
+function block(px, py, w, h, top, side) { x.fillStyle = top; x.fillRect(px, py, w, h); x.fillStyle = side; x.fillRect(px, py + h - 7, w, 7); x.fillRect(px + w - 7, py, 7, h); }
+function sprite(rows, pal, px, py, P, flip) { rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === ".") return; x.fillStyle = pal[c]; x.fillRect(Math.round(px + (flip ? r.length - 1 - i : i) * P), Math.round(py + j * P), P, P); })); }
+function bars(s, win, best, grow) {
+  // the best stretch so far: a green strip under the numbers
+  if (best) { const a = bx(best.win[0]) - 8, b = bx(best.win[1]) + BW + 8;
+    x.fillStyle = "rgba(63,170,82,.18)"; x.fillRect(a, 790, b - a, 520);
+    x.fillStyle = "#3faa52"; x.fillRect(a, 1318, b - a, 16);
+    x.font = '700 34px "Pixelify Sans"'; x.textAlign = "center"; x.fillStyle = "#24803c"; x.fillText(`best ${best.sum}`, (a + b) / 2, 1378); }
+  // the window being added up
+  if (win) { const a = bx(win[0]) - 6, b = bx(win[1]) + BW + 6; x.fillStyle = "rgba(255,210,31,.32)"; x.fillRect(a, 790, b - a, 520);
+    x.strokeStyle = "#e0b400"; x.lineWidth = 5; x.strokeRect(a, 790, b - a, 520); }
+  x.fillStyle = "rgba(29,27,23,.35)"; x.fillRect(X0 - 20, BASE - 2, N * (BW + GAP) + 24, 4);
+  A.forEach((v, i) => { const g = ease((grow - i * .06) / .5); if (g <= 0) return;
+    const n = Math.abs(v), up = v >= 0, top = up ? "#3faa52" : "#ff6fb5", side = up ? "#24803c" : "#d23f87";
+    for (let k = 0; k < n; k++) { const off = (k + 1) * U * g; block(bx(i), up ? BASE - off : BASE + k * U * g, BW, U * g - 3, top, side); }
+    x.font = '700 40px "Pixelify Sans"'; x.textAlign = "center"; x.fillStyle = "#1d1b17"; x.globalAlpha = g;
+    x.fillText(String(v), bx(i) + BW / 2, up ? BASE - n * U - 18 : BASE + n * U + 46); x.globalAlpha = 1; });
+}
+function show(id, o, sc = 1) { const e = document.getElementById(id); e.style.opacity = o; e.style.transform = `scale(${sc})`; }
+const fade = (s, [a, b]) => clamp((s - a) / .3) * (1 - clamp((s - b) / .3));
+function draw(s) {
+  x.clearRect(0, 0, 1080, 1920);
+  const grow = s / 1.2;
+  let win = null, best = null, bee = null, carry = null, drop = null;
+  if (s >= T.naive[0] && s < T.naive[1] - .3) { const k = Math.min(NAIVE.length - 1, Math.floor((s - T.naive[0]) / 3.4 * NAIVE.length)); win = NAIVE[k];
+    document.getElementById("naive-n").innerHTML = `<span class="c">${k + 1} / 78</span><small>stretches tried</small>`; }
+  if (s < T.naive[0] + .01 || (s >= T.naive[1] - .3 && s < T.kad[0])) document.getElementById("naive-n").innerHTML = `<span class="c">${s < T.naive[0] + .01 ? 0 : 78} / 78</span><small>stretches tried</small>`;
+  if (s >= T.kad[0]) { const k = Math.min(KAD.length - 1, Math.floor((s - T.kad[0]) / .75)), e = KAD[k], u = (s - T.kad[0]) / .75 - k;
+    const done = s >= T.kad[1];
+    best = e.best; win = done ? null : e.win; carry = e.s;
+    // the bee walks from bar to bar, carrying the running total
+    const prev = KAD[Math.max(0, k - 1)], from = bx(prev.j) + BW / 2, to = bx(e.j) + BW / 2, m = k === 0 ? 1 : ease(u / .45);
+    bee = done ? null : [from + (to - from) * m, 700 + Math.sin(s * 7) * 8];
+    if (e.reset && !done) drop = { v: e.dropped, u };
+    const cv0 = e.reset ? 0 : e.s;
+    document.getElementById("kad-n").innerHTML = done ? `<span class="c">12 steps</span><span class="c g">best ${best.sum}</span><small>one walk, left to right</small>`
+      : e.reset ? `<span class="c p">${e.dropped} → 0</span><small>carrying a negative only drags you down</small>`
+      : `<span class="c${cv0 < 0 ? " p" : ""}">carry ${cv0 > 0 ? "+" : ""}${cv0}</span><span class="c g">best ${e.best ? e.best.sum : "–"}</span><small>step ${e.j + 1} of 12</small>`;
+  }
+  bars(s, win, best, grow);
+  if (bee) {
+    sprite(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bee[0] - 63, bee[1] - 49, 14);
+    // the tag it carries
+    const v = drop ? 0 : carry, txt = (v > 0 ? "+" : "") + v;
+    x.fillStyle = v < 0 ? "#d23f87" : "#1d1b17"; x.fillRect(bee[0] - 52, bee[1] + 62, 104, 58);
+    x.font = '700 36px "Pixelify Sans"'; x.textAlign = "center"; x.fillStyle = "#f2ede2"; x.fillText(txt, bee[0], bee[1] + 103);
+    if (drop) { // the old total falls away
+      const fy = bee[1] + 62 + ease(drop.u) * 260; x.globalAlpha = 1 - clamp(drop.u * 1.2);
+      x.fillStyle = "#d23f87"; x.fillRect(bee[0] - 52 - 60, fy, 104, 58); x.fillStyle = "#f2ede2"; x.fillText(String(drop.v), bee[0] - 60, fy + 41);
+      x.globalAlpha = 1; }
+  }
+  show("top", clamp(s / .4));
+  show("t-title", fade(s, T.title), .94 + .06 * ease((s - .2) / 2));
+  show("t-naive", fade(s, T.naive));
+  show("t-big", clamp((s - 5.2) / .3) * (1 - clamp((s - T.naive[1]) / .3)));
+  show("t-kad", fade(s, T.kad));
+  show("naive-n", fade(s, T.naive));
+  show("kad-n", fade(s, [T.kad[0], T.idea[1]]));
+  show("t-idea", fade(s, T.idea), .92 + .08 * ease((s - T.idea[0]) / 1.6));
+  show("t-end", clamp((s - T.end[0]) / .3), .92 + .08 * ease((s - T.end[0]) / 1.6));
+  show("t-share", clamp((s - 22.6) / .4));
+}
+window.setT = (t) => draw(t * DUR);
+window.TIMES = { T, KAD: KAD.map((e, k) => ({ at: T.kad[0] + k * .75, reset: !!e.reset })) };
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+document.fonts.ready.then(() => draw(+(q.get("s") ?? 16)));
+</script>
+</body>
+</html>
