@@ -3,7 +3,7 @@
 
     python3 tools/instagram_sound.py brand/instagram/out/sfx
 
-Writes strike.wav (slides 1-5) and end.wav (slide 6), 6 s each at 48 kHz.
+Writes strike.wav and end.wav (synthesized), and slide-1…6.wav (a phrase of the film's piano each), 6 s at 48 kHz.
 The motion (compare.html setT, 84 frames at 24 fps, then a 2.5 s hold):
   the strike draws from 0.28 s to 1.33 s, fast first (ease-out), so the pencil is loudest at the start;
   the new words fade in from 1.05 s and grow until 3.5 s.
@@ -60,6 +60,16 @@ def write(path, x):
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((x * 32767).astype("<i2").tobytes())
 
+def film_phrase(start, length=2.9, fade=0.9):
+    """a phrase of the film's own piano: from one note, through the note after it, ringing out"""
+    import subprocess
+    film = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "brand", "film", "film-720.mp4")
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{start - 0.02}", "-t", f"{length}", "-i", film,
+                          "-vn", "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, "<i2").astype(float) / 32767
+    n = len(x); t = np.arange(n) / SR
+    return x * np.clip(t / 0.01, 0, 1) * np.clip((length - t) / fade, 0, 1)
+
 out = sys.argv[1] if len(sys.argv) > 1 else "sfx"
 os.makedirs(out, exist_ok=True)
 a = np.zeros_like(T); at(pencil(), 0.28, a); at(click(1.0), 1.1, a); at(click(1.5, True), 1.19, a)
@@ -67,3 +77,13 @@ write(os.path.join(out, "strike.wav"), a)
 b = np.zeros_like(T); at(click(1.0), 1.1, b); at(click(1.5, True), 1.19, b); at(chime(), 1.35, b)
 write(os.path.join(out, "end.wav"), b)
 print("wrote", out)
+
+# One phrase of the film's piano per slide, so swiping through the carousel plays the film's tune in order;
+# the end slide gets its last chord. The phrase lands with the new words; the pencil is the strike, kept low.
+PHRASES = [2.32, 5.32, 8.32, 11.69, 14.32]
+for i, at_s in enumerate(PHRASES, 1):
+    x = np.zeros_like(T); at(pencil() * 0.55, 0.28, x); at(film_phrase(at_s), 1.06, x)
+    write(os.path.join(out, f"slide-{i}.wav"), x)
+x = np.zeros_like(T); at(film_phrase(27.21, 2.69, 1.2), 1.06, x)
+write(os.path.join(out, "slide-6.wav"), x)
+print("wrote the six slide sounds")
