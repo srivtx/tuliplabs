@@ -7,8 +7,20 @@
 <title>Tulip Labs · learn it by playing</title>
 <meta name="description" content="Learn by playing: complexity science as 3D voxel worlds, then the code, modeling, statistics, data structures and algorithms, all as step-by-step simulations.">
 <meta property="og:title" content="Tulip Labs">
-<meta property="og:description" content="Seven tracks of simulations you can poke, from the ground floor to Codeforces level.">
-<meta property="og:image" content="docs/screenshot.png">
+<meta property="og:description" content="Hard ideas you can poke: ten tracks of simulations, from the ground floor to Codeforces level.">
+<meta property="og:image" content="https://tuliplabs.srivtx.xyz/brand/film/poster-1280.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:type" content="video.other">
+<meta property="og:url" content="https://tuliplabs.srivtx.xyz/">
+<!-- a 6-second silent clip of the film ("You can / build / anything."), for apps that play og:video in link
+     previews (Discord, Telegram, iMessage, Facebook); the rest show the poster above -->
+<meta property="og:video" content="https://tuliplabs.srivtx.xyz/brand/film/share-6s.mp4">
+<meta property="og:video:secure_url" content="https://tuliplabs.srivtx.xyz/brand/film/share-6s.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1280">
+<meta property="og:video:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0c0a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'><rect x='1' y='0' width='1' height='1' fill='%23ff6fb5'/><rect x='3' y='0' width='1' height='1' fill='%23ff6fb5'/><rect x='5' y='0' width='1' height='1' fill='%23ff6fb5'/><rect x='0' y='1' width='1' height='1' fill='%23ff6fb5'/><rect x='1' y='1' width='1' height='1' fill='%23ff6fb5'/><rect x='2' y='1' width='1' height='1' fill='%23d23f87'/><rect x='3' y='1' width='1' height='1' fill='%23ff6fb5'/><rect x='4' y='1' width='1' height='1' fill='%23d23f87'/><rect x='5' y='1' width='1' height='1' fill='%23ff6fb5'/><rect x='6' y='1' width='1' height='1' fill='%23ff6fb5'/><rect x='0' y='2' width='1' height='1' fill='%23ff6fb5'/><rect x='1' y='2' width='1' height='1' fill='%23ff6fb5'/><rect x='2' y='2' width='1' height='1' fill='%23ffd21f'/><rect x='3' y='2' width='1' height='1' fill='%23ffd21f'/><rect x='4' y='2' width='1' height='1' fill='%23ffd21f'/><rect x='5' y='2' width='1' height='1' fill='%23ff6fb5'/><rect x='6' y='2' width='1' height='1' fill='%23ff6fb5'/><rect x='1' y='3' width='1' height='1' fill='%23ff6fb5'/><rect x='2' y='3' width='1' height='1' fill='%23ff6fb5'/><rect x='3' y='3' width='1' height='1' fill='%23ffd21f'/><rect x='4' y='3' width='1' height='1' fill='%23ff6fb5'/><rect x='5' y='3' width='1' height='1' fill='%23ff6fb5'/><rect x='0' y='4' width='1' height='1' fill='%233faa52'/><rect x='3' y='4' width='1' height='1' fill='%2324803c'/><rect x='6' y='4' width='1' height='1' fill='%233faa52'/><rect x='0' y='5' width='1' height='1' fill='%233faa52'/><rect x='1' y='5' width='1' height='1' fill='%233faa52'/><rect x='3' y='5' width='1' height='1' fill='%2324803c'/><rect x='5' y='5' width='1' height='1' fill='%233faa52'/><rect x='6' y='5' width='1' height='1' fill='%233faa52'/><rect x='1' y='6' width='1' height='1' fill='%233faa52'/><rect x='2' y='6' width='1' height='1' fill='%233faa52'/><rect x='3' y='6' width='1' height='1' fill='%2324803c'/><rect x='4' y='6' width='1' height='1' fill='%233faa52'/><rect x='5' y='6' width='1' height='1' fill='%233faa52'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +30,7 @@
    a photo breaking into square tiles (the cloud-and-river band), white serif over a pink halftone
    with stepped pixel marks (the type and the little pink "steps"), a picture made of keycaps on
    yellow (the XP section), an isometric watercolour voxel flower on black paper (the hero figure),
-   and a globe drawn in glyphs (your progress map). Everything is drawn in code; no image files. */
+   and a globe drawn in glyphs (your progress map). Everything is drawn in code; the one video is the film (fig. 0), our own copy. */
 *,*::before,*::after{box-sizing:border-box}
 :root{
   --bg:#0b0c0a; --panel:#121410; --card:#171a15; --line:#2a2e26; --ink:#f2efe6; --muted:#a3a497; --faint:#6b6d62; --soft:#1d211b;
@@ -117,6 +129,8 @@ a{color:var(--pink-soft)}
 .fig:hover .bob{animation-duration:1.6s}
 @media (max-width:900px){.hero-grid{grid-template-columns:1fr}.fig{max-width:420px;margin:0 auto}}
 
+.btn .tri{width:10px;height:10px;display:block}.btn .tri rect{fill:currentColor}
+
 
 /* what's inside: one stripe per track, like a striped sign; the bar's length is how many chapters it has */
 .ribbon{margin-top:46px;display:flex;flex-direction:column;gap:3px}
@@ -163,6 +177,7 @@ a{color:var(--pink-soft)}
 /* each card mats its poster like a print on paper; the tag is plain words with a square */
 .poster{position:relative;height:170px;border-radius:7px;overflow:hidden;background:var(--kc);color:#fff6fb}
 .card.k-worlds .poster,.card.k-dz .poster,.card.k-ds .poster,.card.soon .poster,.card.k-wb .poster,.card.k-wt .poster{height:210px}
+.card:not(.k-worlds,.k-dz,.k-ds,.soon,.k-wb,.k-wt) .poster h3{right:16px;text-wrap:balance}
 /* the design studio's door is a printed poster of its own: a mosaic in five inks, and a pink proof of it laid on top a little off.
    Point at the card and the proof slides into register while the match counts up to 100%. */
 @property --dzm{syntax:"<integer>";inherits:true;initial-value:71}
@@ -369,6 +384,10 @@ a{color:var(--pink-soft)}
 <script src="learn/nav.js" defer></script>
 <script src="learn/look.js" defer></script>
 <script src="learn/news.js" defer></script>
+<link rel="stylesheet" href="learn/film.css">
+<script src="learn/film.js" defer></script>
+<link rel="stylesheet" href="learn/extras.css">
+<script src="learn/extras.js" defer></script>
 </head>
 <body>
 <header class="top">
@@ -397,7 +416,7 @@ a{color:var(--pink-soft)}
         <p class="headline">Hard ideas you can <i>poke.</i></p>
         <div class="ticker" id="ticker" aria-live="off"><span class="dot"></span><span id="tick-t">inside the letters: loading a tiny world…</span></div>
         <p class="lede">Computer science, maths and modelling, taught as simulations: a city of voxels, a sandpile, a segment tree filling up block by block. Watch it move first, then write the code yourself, beat the hidden tests, and watch your garden bloom.</p>
-        <div class="cta"><a class="btn go" href="#tracks">Pick a track <i class="arw down" aria-hidden="true"></i></a><a class="btn ghost" href="worlds/">Jump into the 3D worlds →</a></div>
+        <div class="cta"><a class="btn go" href="#tracks">Pick a track <i class="arw down" aria-hidden="true"></i></a><a class="btn ghost" href="https://www.youtube.com/watch?v=gou06QL8I28" id="film-go"><svg class="tri" viewBox="0 0 4 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="7"/><rect x="1" y="1" width="1" height="5"/><rect x="2" y="2" width="1" height="3"/><rect x="3" y="3" width="1" height="1"/></svg>Watch the film</a><a class="btn ghost" href="worlds/">Jump into the 3D worlds →</a></div>
       </div>
       <figure class="fig" id="fig">
         <svg viewBox="-230 -170 460 330" role="img" aria-label="A watercolour voxel drawing: a pink cube on a cross of four pink tiles, beside a green L-shaped slab and a small green tile">
@@ -420,7 +439,7 @@ a{color:var(--pink-soft)}
     </div>
     <div class="ribbon" aria-label="What's inside">
       <div class="rib-h"><span>what's inside</span><span>bar length = chapters</span></div>
-      <a class="rib" href="worlds/" data-k="worlds" style="--kc:#ff5fa8;--w:0.200"><span class="rib-track"><span class="rib-bar"><b>Worlds</b><em>12</em></span></span><span class="rib-t">Poke 12 voxel worlds: cities, sandpiles, flocks, forest fires</span></a><a class="rib" href="design/" data-k="dz" style="--kc:#1fa8c9;--w:0.633"><span class="rib-track"><span class="rib-bar"><b>Design</b><em>38</em></span></span><span class="rib-t">Match a target poster, card or layout in CSS</span></a><a class="rib" href="code/" data-k="tc" style="--kc:#2fb38f;--w:0.200"><span class="rib-track"><span class="rib-bar"><b>Complexity</b><em>12</em></span></span><span class="rib-t">The Python behind every world, step by step</span></a><a class="rib" href="modsim/" data-k="ms" style="--kc:#3d8fe0;--w:0.433"><span class="rib-track"><span class="rib-bar"><b>ModSim</b><em>26</em></span></span><span class="rib-t">Model the real world: growth, epidemics, things that fall</span></a><a class="rib" href="build/" data-k="bx" style="--kc:#e6a21a;--w:0.817"><span class="rib-track"><span class="rib-bar"><b>Build X</b><em>49</em></span></span><span class="rib-t">Rebuild SQL, git, a CPU, an OS and a tiny GPT from scratch</span></a><a class="rib" href="stats/" data-k="ps" style="--kc:#9a6be0;--w:0.217"><span class="rib-track"><span class="rib-bar"><b>Stats</b><em>13</em></span></span><span class="rib-t">Simulate chance first, then prove it</span></a><a class="rib" href="dsa/" data-k="ds" style="--kc:#3caa4c;--w:1.000"><span class="rib-track"><span class="rib-bar"><b>DSA</b><em>60</em></span></span><span class="rib-t">From Big-O to Codeforces, one pattern at a time</span></a><a class="rib" href="ods/" data-k="od" style="--kc:#ee6a4c;--w:0.091"><span class="rib-track"><span class="rib-bar"><b>Structures</b><em>soon</em></span></span><span class="rib-t">Build each data structure, then watch it work</span></a><a class="rib" href="workbench/" data-k="wb" style="--kc:#f0643c;--w:0.083"><span class="rib-track"><span class="rib-bar"><b>Workbench</b><em>5</em></span></span><span class="rib-t">Build a database in a real editor, ticket by ticket</span></a><a class="rib" href="tunnel/" data-k="wt" style="--kc:#1f9fb4;--w:0.033"><span class="rib-track"><span class="rib-bar"><b>Wind Tunnel</b><em>2</em></span></span><span class="rib-t">Push a crowd at a server and watch where it breaks</span></a>
+      <a class="rib" href="worlds/" data-k="worlds" style="--kc:#ff5fa8;--w:0.200"><span class="rib-track"><span class="rib-bar"><b>Worlds</b><em>12</em></span></span><span class="rib-t">Poke 12 voxel worlds: cities, sandpiles, flocks, forest fires</span></a><a class="rib" href="design/" data-k="dz" style="--kc:#1fa8c9;--w:0.633"><span class="rib-track"><span class="rib-bar"><b>Design</b><em>38</em></span></span><span class="rib-t">Match a target poster, card or layout in CSS</span></a><a class="rib" href="code/" data-k="tc" style="--kc:#2fb38f;--w:0.200"><span class="rib-track"><span class="rib-bar"><b>Complexity</b><em>12</em></span></span><span class="rib-t">The Python behind every world, step by step</span></a><a class="rib" href="modsim/" data-k="ms" style="--kc:#3d8fe0;--w:0.433"><span class="rib-track"><span class="rib-bar"><b>ModSim</b><em>26</em></span></span><span class="rib-t">Model the real world: growth, epidemics, things that fall</span></a><a class="rib" href="build/" data-k="bx" style="--kc:#e6a21a;--w:0.883"><span class="rib-track"><span class="rib-bar"><b>Build X</b><em>53</em></span></span><span class="rib-t">Rebuild SQL, git, a CPU, an OS and a tiny GPT from scratch</span></a><a class="rib" href="stats/" data-k="ps" style="--kc:#9a6be0;--w:0.217"><span class="rib-track"><span class="rib-bar"><b>Stats</b><em>13</em></span></span><span class="rib-t">Simulate chance first, then prove it</span></a><a class="rib" href="dsa/" data-k="ds" style="--kc:#3caa4c;--w:1.000"><span class="rib-track"><span class="rib-bar"><b>DSA</b><em>60</em></span></span><span class="rib-t">From Big-O to Codeforces, one pattern at a time</span></a><a class="rib" href="ods/" data-k="od" style="--kc:#ee6a4c;--w:0.091"><span class="rib-track"><span class="rib-bar"><b>Structures</b><em>soon</em></span></span><span class="rib-t">Build each data structure, then watch it work</span></a><a class="rib" href="workbench/" data-k="wb" style="--kc:#f0643c;--w:0.083"><span class="rib-track"><span class="rib-bar"><b>Workbench</b><em>5</em></span></span><span class="rib-t">Build a database in a real editor, ticket by ticket</span></a><a class="rib" href="tunnel/" data-k="wt" style="--kc:#1f9fb4;--w:0.200"><span class="rib-track"><span class="rib-bar"><b>Wind Tunnel</b><em>12</em></span></span><span class="rib-t">Push a crowd at a server and watch where it breaks</span></a>
     </div>
   </div>
 </section>
@@ -442,28 +461,28 @@ a{color:var(--pink-soft)}
       <div class="tab on" style="--kc:#2fb38f">
         <button type="button" role="tab" id="tab-0" aria-controls="pan-0" aria-selected="true"><span class="n">01</span><b>Watch it move, then write it.</b></button>
         <div class="more"><div><p>Every idea opens as a simulation you can step and poke. Then you write the Python yourself, right in the page, and checks tell you what works.</p>
-          <p class="cnt">12 chapters</p><div class="chips"><a href="code/#2" data-n="02">Graphs</a><a href="code/#3" data-n="03">Small worlds</a><a href="code/#6" data-n="06">Game of Life</a><a href="code/#8" data-n="08">Sandpiles</a><a href="code/#11" data-n="11">Evolution</a></div>
+          <p class="cnt" data-k="tc">12 chapters</p><div class="chips"><a href="code/#2" data-n="02">Graphs</a><a href="code/#3" data-n="03">Small worlds</a><a href="code/#6" data-n="06">Game of Life</a><a href="code/#8" data-n="08">Sandpiles</a><a href="code/#11" data-n="11">Evolution</a></div>
           <a class="open" href="code/">Open Complexity <i class="arw" aria-hidden="true"></i></a></div></div>
         <i class="bar" aria-hidden="true"></i>
       </div>
       <div class="tab" style="--kc:#e6a21a">
         <button type="button" role="tab" id="tab-1" aria-controls="pan-1" aria-selected="false"><span class="n">02</span><b>Every chapter is a build.</b></button>
         <div class="more"><div><p>Each step adds one real part, and the blueprint stacks it into place. Pass the last test and it ships.</p>
-          <p class="cnt">29 chapters</p><div class="chips"><a href="build/#2" data-n="02">A calculator</a><a href="build/#4" data-n="04">A language</a><a href="build/#5" data-n="05">A regex engine</a><a href="build/#8" data-n="08">Git</a><a href="build/#11" data-n="11">A 3D engine</a></div>
+          <p class="cnt" data-k="bx">29 chapters</p><div class="chips"><a href="build/#2" data-n="02">A calculator</a><a href="build/#4" data-n="04">A language</a><a href="build/#5" data-n="05">A regex engine</a><a href="build/#8" data-n="08">Git</a><a href="build/#11" data-n="11">A 3D engine</a></div>
           <a class="open" href="build/">Open Build your own X <i class="arw" aria-hidden="true"></i></a></div></div>
         <i class="bar" aria-hidden="true"></i>
       </div>
       <div class="tab" style="--kc:#3caa4c">
         <button type="button" role="tab" id="tab-2" aria-controls="pan-2" aria-selected="false"><span class="n">03</span><b>Slow code doesn't pass.</b></button>
         <div class="more"><div><p>Every question has a big hidden test, like LeetCode and Codeforces, so you feel why the clever way exists.</p>
-          <p class="cnt">44 chapters</p><div class="chips"><a href="dsa/#3" data-n="03">Hash maps</a><a href="dsa/#7" data-n="07">Two pointers</a><a href="dsa/#8" data-n="08">Sliding window</a><a href="dsa/#19" data-n="19">BFS</a><a href="dsa/#28" data-n="28">Dynamic programming</a><a href="dsa/#43" data-n="43">Segment trees</a></div>
+          <p class="cnt" data-k="ds">44 chapters</p><div class="chips"><a href="dsa/#3" data-n="03">Hash maps</a><a href="dsa/#7" data-n="07">Two pointers</a><a href="dsa/#8" data-n="08">Sliding window</a><a href="dsa/#19" data-n="19">BFS</a><a href="dsa/#28" data-n="28">Dynamic programming</a><a href="dsa/#43" data-n="43">Segment trees</a></div>
           <a class="open" href="dsa/">Open DSA <i class="arw" aria-hidden="true"></i></a></div></div>
         <i class="bar" aria-hidden="true"></i>
       </div>
       <div class="tab" style="--kc:#ff5fa8">
         <button type="button" role="tab" id="tab-3" aria-controls="pan-3" aria-selected="false"><span class="n">04</span><b>A garden that grows with you.</b></button>
         <div class="more"><div><p>Every track is a flower. Chapters make it bloom, and wrong answers come back later for review, so nothing slips.</p>
-          <p class="cnt">136 chapters, one garden</p><div class="chips"><a href="worlds/">3D worlds</a><a href="modsim/">ModSim</a><a href="stats/">Probability & Stats</a><a href="ods/">Structures</a></div>
+          <p class="cnt" data-k="all">136 chapters, one garden</p><div class="chips"><a href="worlds/">3D worlds</a><a href="modsim/">ModSim</a><a href="stats/">Probability & Stats</a><a href="ods/">Structures</a></div>
           <a class="open" href="#tracks">Pick a track <i class="arw down" aria-hidden="true"></i></a></div></div>
         <i class="bar" aria-hidden="true"></i>
       </div>
@@ -533,7 +552,7 @@ a{color:var(--pink-soft)}
 <section class="sec grain" id="tracks">
   <div class="wrap">
     <div class="head">
-      <div><p class="eyebrow">the tracks / 07</p><h2 class="h2">Pick a <i>door.</i></h2>
+      <div><p class="eyebrow" id="tracks-n">the tracks / 10</p><h2 class="h2">Pick a <i>door.</i></h2>
         <p class="sub">Each track is a run of chapters. Every chapter opens with a simulation, then climbs a ladder of exercises: predict, fix the bug, put the lines in order, write it, rebuild it from memory.</p></div>
       <span class="side" id="tot-side"></span>
     </div>
@@ -672,6 +691,8 @@ const TITLE = (() => {
   const cv = $("#title"), ctx = cv.getContext("2d");
   const ROWS = 15, PAD = 2;
   let cols = 0, rows = 0, on = null, cell = 10, mode = -1, st = null, t0 = 0, last = 0;
+  let film = null; // option B: the film plays through the letters as a fourth "simulation"
+
   const MODES = [
     { name: "breadth-first search", link: "dsa/#19", where: "DSA, chapter 19" },
     { name: "the Game of Life", link: "code/#6", where: "Complexity, chapter 6" },
@@ -770,11 +791,37 @@ const TITLE = (() => {
       if (h[i] >= 4) stack.push(i);
     }
   }
+  // ---- mode 3 (only when the film is given): every cell takes the colour of the film under it
+  function startFilm() { st = { k: 3, t: performance.now() }; film.v.play().catch(() => {}); }
   function next() {
-    mode = (mode + 1) % 3; t0 = performance.now();
-    [startBfs, startLife, startSand][mode]();
+    if (film && mode === 3) film.v.pause();
+    mode = (mode + 1) % (film ? 4 : 3); t0 = performance.now();
+    [startBfs, startLife, startSand, startFilm][mode]();
+    if (mode === 3) { $("#tick-t").innerHTML = `running inside the letters: <a href="#film" data-film>the film</a> · press the letters to watch it with sound`; return; }
     const M = MODES[mode];
     $("#tick-t").innerHTML = `running inside the letters: <a href="${M.link}">${M.name}</a> · ${M.where}`;
+  }
+  function filmCells() {
+    const v = film.v;
+    if (v.readyState < 2) { for (let i = 0; i < on.length; i++) if (on[i]) glyph(i % cols, (i / cols) | 0, "#", INK(), .22); return; }
+    if (!film.x) { const c = document.createElement("canvas"); film.x = c.getContext("2d", { willReadFrequently: true }); }
+    const x = film.x; if (x.canvas.width !== cols || x.canvas.height !== rows) { x.canvas.width = cols; x.canvas.height = rows; }
+    // crop the film to the grid's wide shape, keeping the band with the words and the horizon
+    const vw = v.videoWidth, vh = v.videoHeight, ga = cols / rows;
+    let sw = vw, sh = vw / ga, sx = 0, sy = (vh - sh) * 0.6;
+    if (sh > vh) { sh = vh; sw = vh * ga; sx = (vw - sw) / 2; sy = 0; }
+    x.drawImage(v, sx, sy, sw, sh, 0, 0, cols, rows);
+    const d = x.getImageData(0, 0, cols, rows).data;
+    for (let i = 0; i < on.length; i++) {
+      let r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+      if (on[i]) {
+        // letters keep a floor of light, so a dark shot never makes the name disappear
+        const l = 0.3 * r + 0.59 * g + 0.11 * b, lt = LIGHT();
+        const m = lt ? Math.max(0, (l - 120) / 135) * 0.7 : Math.max(0, (70 - l) / 70) * 0.55, [ir, ig, ib] = lt ? [29, 27, 23] : [243, 236, 215];
+        r += (ir - r) * m; g += (ig - g) * m; b += (ib - b) * m;
+        glyph(i % cols, (i / cols) | 0, "#", `rgb(${r | 0},${g | 0},${b | 0})`);
+      } else glyph(i % cols, (i / cols) | 0, "#", `rgb(${r},${g},${b})`, .3);
+    }
   }
   // glyph vocabulary from the globe picture: + quiet, ○ ring, ▮ solid, ⊗ marked
   function glyph(x, y, g, color, a = 1) {
@@ -791,9 +838,11 @@ const TITLE = (() => {
   function draw() {
     if (!on) return;
     ctx.clearRect(0, 0, cols * cell, rows * cell);
+    if (st && st.k === 3) return filmCells();
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const i = idx(x, y), L = on[i];
       if (!st) { if (L) glyph(x, y, "#", INK()); continue; }
+      if (st.k === 3) continue;
       if (st.k === 0) {
         const d = st.dist[i], seen = d >= 0 && d <= st.r, front = d === st.r;
         if (st.rock[i]) { glyph(x, y, ".", LIGHT() ? "#c9c2b2" : "#3a3d35"); continue; }
@@ -816,9 +865,10 @@ const TITLE = (() => {
   function frame(now) {
     requestAnimationFrame(frame);
     if (!on || !visible) return;
-    if (now - last < [70, 150, 30][mode]) return;
+    if (now - last < [70, 150, 30, 40][mode]) return;
     last = now;
-    if (st.k === 0) {
+    if (st.k === 3) { if (now - st.t > 15000 || film.v.ended) next(); }
+    else if (st.k === 0) {
       if (st.r < st.max) st.r++;
       else if (st.pathShown < st.pl.length) st.pathShown++;
       else if (++st.hold > 24) next();
@@ -831,7 +881,17 @@ const TITLE = (() => {
   addEventListener("resize", size);
   // the LABS keycap is a button: press it to skip to the next simulation in the letters
   $(".labs-key").addEventListener("click", () => { if (on && !REDUCED) { next(); draw(); } });
+  window.TL_TITLE = {
+    film(v, open) {
+      film = { v, x: null };
+      cv.style.cursor = "pointer";
+      cv.parentElement.addEventListener("click", (e) => { if (st && st.k === 3 && !e.target.closest(".labs-key")) open(); });
+      $("#ticker").addEventListener("click", (e) => { if (e.target.closest("[data-film]")) { e.preventDefault(); open(); } });
+      if (on && !REDUCED) { mode = 2; next(); }
+    },
+  };
   sample().then(() => {
+    if (film && !REDUCED) mode = 2;
     if (REDUCED) { st = null; draw(); $("#tick-t").textContent = "a grid world: three of the lab's simulations live inside these letters (paused, reduced motion)"; return; }
     next(); requestAnimationFrame(frame);
   });
@@ -1041,8 +1101,11 @@ function drawArt(cv, art, col, seed) {
   const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0);
   let s = seed; const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   x.fillStyle = col; x.fillRect(0, 0, w, h);
-  const A = ART[art], R = A.length, Cc = A[0].length, px = Math.floor(Math.min((h * 0.56) / R, (w * 0.4) / Cc));
-  const ox = Math.round(w - Cc * px - Math.max(18, w * 0.07)), oy = Math.round((h - R * px) / 2 + h * 0.06);
+  // short posters (the four-across row) keep the emblem small and high on the right, so a long title like
+  // "Complexity in code" has the whole width under it instead of running into the picture
+  const short = h < 190;
+  const A = ART[art], R = A.length, Cc = A[0].length, px = Math.floor(Math.min((h * (short ? 0.4 : 0.56)) / R, (w * (short ? 0.3 : 0.4)) / Cc));
+  const ox = Math.round(w - Cc * px - Math.max(18, w * 0.07)), oy = short ? Math.round(h * 0.2) : Math.round((h - R * px) / 2 + h * 0.06);
   // loose squares on a grid of the emblem's own pixel size, so everything lines up
   for (let k = 0; k < 22; k++) {
     const gx = Math.floor(r() * (w / px)) * px, gy = Math.floor(r() * (h / px)) * px;
@@ -1271,9 +1334,27 @@ function globe() {
   addEventListener("resize", draw);
 }
 
+/* ---------- counts written in the page follow the chapters that actually exist ---------- */
+function counts() {
+  const n = (k) => (k === "worlds" ? 12 : (SUM[k] || []).length);
+  const rows = [...document.querySelectorAll(".rib[data-k]")];
+  const max = Math.max(1, ...rows.map((r) => n(r.dataset.k)));
+  rows.forEach((r) => {
+    const c = n(r.dataset.k), em = r.querySelector(".rib-bar em");
+    if (!c) return; // "soon" stays until the first chapter lands
+    em.textContent = c; r.style.setProperty("--w", (c / max).toFixed(3));
+  });
+  let total = 0; TRACKS.forEach((t) => { total += t.data ? n(t.data) : t.count; });
+  $("#tracks-n").textContent = `the tracks / ${String(TRACKS.length).padStart(2, "0")}`;
+  document.querySelectorAll(".cnt[data-k]").forEach((p) => {
+    const k = p.dataset.k;
+    if (k === "all") p.textContent = `${total} chapters, one garden`;
+    else if (n(k)) p.textContent = `${n(k)} chapters`;
+  });
+}
 fetch("content/summary.json", { cache: "no-cache" }).then((r) => r.json()).catch(() => ({})).then((s) => {
   SUM = s || {};
-  cards(); caps(); globe();
+  cards(); counts(); caps(); globe();
 });
 })();
 </script>

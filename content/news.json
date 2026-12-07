@@ -1,5 +1,28 @@
 [
   {
+    "id": "the-film", "date": "2026-12-07", "kind": "Film", "glyph": "play", "a": "#ff6fb5", "b": "#120d1c",
+    "card": "The film", "title": "Meet Tulip Labs: our first short film",
+    "body": "The home page now opens with a short film: what the lab is, what's inside, and why every idea here starts as something you can play with.",
+    "more": [
+      "Words only go so far when the whole point is that things move. So we made a short film of the lab: ideas you can watch, poke and then build yourself, from a sandpile to a whole system on a whiteboard.",
+      "It sits on the home page as fig. 0, right under the title. Press the pink key and it plays in place. Nothing from outside the lab loads until you press play."
+    ],
+    "list": ["A short film on the home page, fig. 0", "Press play and it plays right there, same size", "Nothing extra loads until you press play"],
+    "cta": "Watch the film", "href": "./#film"
+  },
+  {
+    "id": "system-design", "date": "2026-12-06", "kind": "Track", "glyph": "stairs", "a": "#1f9fb4", "b": "#0a3a42",
+    "card": "System design", "title": "System design you can push, on a whiteboard",
+    "body": "The Wind Tunnel now has all 12 experiments live, and 11 system design units on a whiteboard, from a link shortener to copies that lag behind.",
+    "more": [
+      "Every experiment in the Wind Tunnel is a small live system. Guess where it breaks, push a crowd at it, and watch queues grow and latency bend. Then fix the design on a budget. All 12 are live now, from one server to a full design review.",
+      "System design sits beside them as units on a whiteboard. In each one you scope, size and sketch a real system, then run it: a link shortener, a chat app for two billion people, rides matched in seconds, a ticket sale at 10:00 sharp, and the building blocks under them: latency numbers, caching, splitting data, and copies that fall behind.",
+      "The ladder shows where it is going: 90 units, first principles first, from one machine up to the frontier. Built units are lit windows in a pixel tower; dark ones tell you what comes next."
+    ],
+    "list": ["12 live experiments in the Wind Tunnel", "11 system design units on the whiteboard", "A 90-unit ladder, one floor at a time"],
+    "cta": "Open the Wind Tunnel", "href": "tunnel/"
+  },
+  {
     "id": "tulip-labs", "date": "2026-11-03", "kind": "Company", "glyph": "tulip", "a": "#ff6fb5", "b": "#3a0f25",
     "card": "Tulip Labs", "title": "Voxel Network Lab is now Tulip Labs",
     "body": "Same lab, same tracks, same progress in your browser, with a new name to match the pixel tulip. Tulip Labs is a product by svx.",

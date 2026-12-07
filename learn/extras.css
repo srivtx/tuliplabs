@@ -1,0 +1,11 @@
+/* Home-page extras: the logo's bloom and the hero bee. Sound needs no CSS: its switch reuses the Colours row. */
+.top .logo{position:relative}
+.top .logo.blooming{background:none!important}
+.top .logo .bloom{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+
+.hb{all:unset;position:absolute;left:0;top:0;z-index:5;width:27px;height:21px;cursor:pointer;will-change:transform;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18))}
+.hb svg{width:100%;height:100%;display:block}
+/* two wing frames: up (both rows) and down (the lower row only) */
+.hb .w0{visibility:hidden}
+.hb.up .w0{visibility:visible}
+.hb:focus-visible{outline:2px solid var(--pink);outline-offset:3px;border-radius:3px}
