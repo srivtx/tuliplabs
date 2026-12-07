@@ -144,3 +144,22 @@ at(film_phrase(8.32, 3.4, 1.2) * 3.0, 18.0, d1)
 at(film_phrase(27.21, 4.2, 1.6) * 3.0, 21.8, d1)
 write(os.path.join(out, "day1.wav"), d1[: int(26 * SR)])
 print("wrote day1.wav")
+
+# #KillTheSheet day 2, two-sum (brand/instagram/day2.html, 27 s). Times from the page's window.TIMES.
+# The numbers pop in, the sheet way ticks through 60 pair checks, then each hash-set step is a click as the bee
+# lands, a softer click for the look into a box, a low tick as the number drops into its box, and the chime when
+# box 3 already holds 19. The film's piano answers the idea and the ending, as on day 1.
+d2 = np.zeros(int(27.5 * SR))
+for i in range(12): at(click(0.8 + i * 0.05, True), i * 0.072, d2)
+for k in range(60): at(click(1.25, True) * 0.55, 2.9 + k * 3.6 / 60, d2)
+at(chime() * 0.8, 2.9 + 59 * 3.6 / 60 + 0.05, d2)                                           # 19 + 4, check 60
+at(drop_tone() * 0.8, 5.6, d2)                                                             # n = 100 000 lands
+for k in range(12):
+    t = 7.6 + k * 0.9
+    at(click(1.0), t, d2); at(click(1.4, True), t + 0.27, d2)                              # land, look
+    if k < 11: at(click(0.6, True), t + 0.86, d2)                                          # into its box
+    else: at(chime(), t + 0.3, d2)
+at(film_phrase(8.32, 3.4, 1.2) * 3.0, 18.9, d2)
+at(film_phrase(27.21, 4.2, 1.6) * 3.0, 22.6, d2)
+write(os.path.join(out, "day2.wav"), d2[: int(27 * SR)])
+print("wrote day2.wav")
