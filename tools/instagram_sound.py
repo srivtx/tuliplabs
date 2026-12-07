@@ -87,3 +87,34 @@ for i, at_s in enumerate(PHRASES, 1):
 x = np.zeros_like(T); at(film_phrase(27.21, 2.69, 1.2), 1.06, x)
 write(os.path.join(out, "slide-6.wav"), x)
 print("wrote the six slide sounds")
+
+# #KillTheSheet funeral reel (brand/instagram/funeral.html, 15 s): a slow funeral march in B-flat minor while the bee
+# carries the sheet to its grave, the soil cracks at 8.5 s, and the film's piano opens as the tulip blooms at 8.8 s.
+def note(f, dur, vel=1.0, bright=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    tone = sum(a * np.sin(2 * np.pi * f * h * t) * np.exp(-t * (1.2 + h * 0.9)) for h, a in ((1, 1), (2, .45 * bright), (3, .22 * bright), (4, .1 * bright)))
+    return tone * np.clip(t / 0.006, 0, 1) * vel
+
+def funeral_march(beat=0.95, start=0.4):
+    Bb1, F2, Bb2, Db3, F3 = 58.27, 87.31, 116.54, 138.59, 174.61
+    m = {"Bb": 233.08, "A": 220.0, "C": 261.63, "Db": 277.18}
+    tune = [("Bb", 1), ("Bb", .75), ("Bb", .25), ("Bb", 2), ("Db", 1), ("C", .75), ("C", .25), ("Bb", .75), ("A", .25), ("Bb", 1.6)]
+    out = np.zeros(int(9.6 * SR)); t0 = start
+    for b in range(8):                                                     # the left hand: a low chord on every beat
+        for f in (Bb1, F2, Bb2, Db3, F3): at(note(f, 2.2, .32, .6), start + b * beat, out)
+    for name, d in tune:                                                   # the right hand, doubled an octave up
+        at(note(m[name], d * beat + 1.2, .9), t0, out); at(note(m[name] * 2, d * beat + 1.0, .35), t0, out); t0 += d * beat
+    return out
+
+def crack():
+    n = int(0.35 * SR); t = np.arange(n) / SR
+    x = sosfilt(butter(2, [150, 2500], "bandpass", fs=SR, output="sos"), rng.uniform(-1, 1, n))
+    return x * np.exp(-t / 0.06) * (1 + 0.6 * (np.sin(2 * np.pi * 31 * t) > 0)) * 0.5
+
+fx = np.zeros(int(15 * SR))
+at(funeral_march() * 0.55, 0, fx)
+at(crack(), 8.45, fx); at(crack() * .7, 8.62, fx)
+at(film_phrase(2.32, 3.6, 1.2) * 3.4, 8.8, fx)
+at(film_phrase(5.32, 2.9, 1.0) * 2.8, 11.8, fx)
+write(os.path.join(out, "funeral.wav"), fx[: int(15 * SR)])
+print("wrote funeral.wav")

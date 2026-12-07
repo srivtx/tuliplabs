@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#KillTheSheet · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* #KillTheSheet: the pinned declaration (1080 × 1350) and the funeral reel (1080 × 1920).
+   Everything is drawn in the site's pixels: the footer's bee, the logo's own bloom frames, a headstone, a coffin.
+   ?post=<id> shows one; setT(0…1) scrubs the reel for tools/instagram.py. */
+:root{--cream:#f3ecd7;--ink:#1d1b17;--pink:#ff6fb5;--deep:#d23f87;--muted:rgba(243,236,215,.7);
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+.posts{display:flex;flex-wrap:wrap;gap:40px;padding:40px;align-items:flex-start}
+body.render .posts{padding:0;gap:0}
+.post{position:relative;width:1080px;overflow:hidden;flex:none;background:#0b0c0a;color:var(--cream)}
+.post canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.layer{position:absolute;left:0;right:0;text-align:center}
+.serif{font:400 128px/.95 var(--f-serif);letter-spacing:-.015em}
+.serif i{color:var(--pink)}
+.mono{font:400 28px/1.4 var(--f-mono);color:var(--muted);letter-spacing:.02em}
+.mono b{color:var(--pink);font-weight:600}
+.key{display:inline-block;font:700 44px/1 var(--f-display);letter-spacing:.04em;color:#1a0d14;background:var(--pink);
+  padding:18px 28px 26px;border-radius:12px;box-shadow:inset 0 -9px 0 #c2357a,0 10px 0 rgba(0,0,0,.3);transform:rotate(-4deg)}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display)}
+.sig svg{width:42px;height:42px}
+.day{color:var(--ink)}.day .mono{color:#6b665b}.day .serif i{color:var(--deep)}
+</style>
+</head>
+<body>
+<div class="posts" id="posts">
+  <!-- the pinned declaration -->
+  <section class="post" data-post="kts-pin" style="height:1350px">
+    <canvas id="pin" width="1080" height="1350"></canvas>
+    <div class="layer" style="top:120px"><p class="mono">#killthesheet</p>
+      <p class="serif" style="font-size:150px;margin-top:26px">The DSA sheet<br>is <i>dead.</i></p>
+      <p class="mono" style="margin-top:34px">455 problems · 455 videos · <b>zero intuition</b></p></div>
+    <div class="layer" style="top:1158px"><p class="mono" style="color:rgba(243,236,215,.85)">We're killing it, one problem at a time.</p>
+      <p style="margin-top:26px"><span class="sig" id="sig1"></span></p></div>
+  </section>
+  <!-- the funeral reel -->
+  <section class="post" data-post="kts-reel" style="height:1920px">
+    <canvas id="reel" width="1080" height="1920"></canvas>
+    <div class="layer" id="r-top" style="top:300px"><p class="mono">#killthesheet</p></div>
+    <div class="layer" id="r-h1" style="top:380px"><p class="serif">Here lies<br>the DSA sheet.</p></div>
+    <div class="layer" id="r-sub" style="top:640px"><p class="mono">455 problems solved · <b>0 understood</b></p></div>
+    <div class="layer" id="r-h2" style="top:380px"><p class="serif">Learn it by<br><i>seeing</i> it.</p></div>
+    <div class="layer" id="r-end" style="top:660px"><p class="mono">computer science you can watch move · free</p>
+      <p style="margin-top:40px"><span class="key">#KillTheSheet</span></p></div>
+    <div class="layer" id="r-share" style="top:1355px"><p class="mono" style="font-size:30px;color:#f3ecd7">send this to the friend still on the sheet</p>
+      <p style="margin-top:22px"><span class="sig" id="sig2" style="color:#f3ecd7"></span></p></div>
+  </section>
+</div>
+<script>
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c", s: "#8a5a3b" };
+const LEAF = ["g..G..g", "gg.G.gg", ".ggGgg."];
+// the logo's own bloom, from learn/extras.js
+const F = [
+  [".......", ".......", ".......", ".......", ".......", ".......", "...s..."],
+  [".......", ".......", ".......", ".......", ".......", ".......", "...G..."],
+  [".......", ".......", ".......", ".......", ".......", "...G...", "...G..."],
+  [".......", ".......", ".......", ".......", "...G...", "...G...", "..gGg.."],
+  [".......", ".......", ".......", ".......", "...G...", ".g.G.g.", ".ggGgg."],
+  [".......", ".......", ".......", ".......", ...LEAF],
+  [".......", ".......", ".......", "...p...", ...LEAF],
+  [".......", ".......", "...p...", "..ppp..", ...LEAF],
+  [".......", "...p...", "..ppp..", "..ppp..", ...LEAF],
+  ["...p...", "..ddd..", "..ppp..", ".ppppp.", ...LEAF],
+  ["...p...", ".pdpdp.", ".pyyyp.", ".ppypp.", ...LEAF],
+  [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", ...LEAF],
+];
+const HOLD = [2, 1, 1, 1, 1, 2, 1, 1, 2, 3, 2, 1];
+const SEQ = F.flatMap((f, i) => Array(HOLD[i]).fill(i));            // 18 steps at 11 fps
+const BEE = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#e8f4ff" };
+const LOGO = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${F[11].map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>`;
+document.getElementById("sig1").innerHTML = document.getElementById("sig2").innerHTML = LOGO + "Tulip Labs";
+
+const lerp = (a, b, t) => a + (b - a) * t, clamp = (x) => Math.min(1, Math.max(0, x));
+const ease = (x) => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2; };
+const mix = (a, b, t) => { const h = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); const A = h(a), B = h(b);
+  return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(",")})`; };
+function sprite(ctx, rows, pal, x, y, P, flip) {
+  rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; ctx.fillStyle = pal[c];
+    ctx.fillRect(Math.round(x + (flip ? (r.length - 1 - i) : i) * P), Math.round(y + j * P), P, P); }));
+}
+// a headstone: 20 × 24 cells with a rounded top, lit from the left
+function headstone(ctx, x, y, P, day) {
+  const W = 20, H = 24, top = [6, 3, 2, 1, 1];
+  for (let j = 0; j < H; j++) { const a = top[j] ?? 0;
+    for (let i = a; i < W - a; i++) {
+      const edge = i === a || i === W - 1 - a || j === 0 || (j < 5 && (i === a + 1 || i === W - 2 - a) && top[j + 1] !== undefined && top[j + 1] < a);
+      ctx.fillStyle = edge ? mix("#34352f", "#55574f", day) : i > W - 5 - a ? mix("#4f514a", "#8d8f86", day) : mix("#6a6c64", "#b3b5ab", day);
+      ctx.fillRect(x + i * P, y + j * P, P, P); } }
+  ctx.textAlign = "center"; const cx = x + W * P / 2;
+  ctx.fillStyle = mix("#2a2b26", "#3d3e38", day);
+  ctx.font = `700 ${P * 4.4}px "Pixelify Sans"`; ctx.fillText("R.I.P.", cx, y + P * 8.4);
+  ctx.font = `700 ${P * 2.1}px "Pixelify Sans"`; ctx.fillText("THE SHEET", cx, y + P * 12.6);
+  ctx.font = `400 ${P * 1.7}px "IBM Plex Mono"`; ctx.fillText("2019 – 2026", cx, y + P * 15.8);
+  ctx.font = `400 ${P * 1.35}px "IBM Plex Mono"`; ctx.fillText("solved 455", cx, y + P * 19); ctx.fillText("understood 0", cx, y + P * 20.8);
+}
+function candle(ctx, x, y, P, t, k, alpha) {
+  ctx.globalAlpha = alpha;
+  const f = Math.floor(t * 9 + k * 3) % 3, flame = [["..y..", ".yoy.", ".yoy."], [".y...", ".yoy.", ".yoy."], ["...y.", ".yoy.", ".yoy."]][f];
+  sprite(ctx, flame, { y: "#ffd21f", o: "#ff8a3d" }, x, y, P);
+  for (let j = 3; j < 9; j++) { ctx.fillStyle = "#efe6cf"; ctx.fillRect(x + P, y + j * P, P * 3, P); ctx.fillStyle = "#cfc4a8"; ctx.fillRect(x + P * 3, y + j * P, P, P); }
+  const g = ctx.createRadialGradient(x + P * 2.5, y + P * 1.5, 0, x + P * 2.5, y + P * 1.5, P * 9);
+  g.addColorStop(0, "rgba(255,190,90,.22)"); g.addColorStop(1, "rgba(255,190,90,0)"); ctx.fillStyle = g; ctx.fillRect(x - P * 7, y - P * 8, P * 19, P * 19);
+  ctx.globalAlpha = 1;
+}
+const COFFIN = ["....oooooooooooo....", "..oowwwwwwwwwwwwoo..", "oowwwwwwwwwwwwwwwwoo", "oowwwwwwwwwwwwwwwwoo", "..oowwwwwwwwwwwwoo..", "....oooooooooooo...."];
+// the sheet: a long paper of ticked boxes, trailing behind the coffin
+function sheet(ctx, x, y, len, t) {
+  const seg = 46, n = Math.ceil(len / seg);
+  for (let i = 0; i < n; i++) {
+    const sx = x - (i + 1) * seg, sy = y + Math.sin(i * .55 - t * 5) * 16 + i * 2.2;
+    ctx.fillStyle = "#f2efe6"; ctx.fillRect(sx, sy, seg + 1, 74);
+    ctx.fillStyle = "#cfcabb"; ctx.fillRect(sx, sy, seg + 1, 3); ctx.fillRect(sx, sy + 71, seg + 1, 3);
+    ctx.strokeStyle = "#8f8a7d"; ctx.lineWidth = 3; ctx.strokeRect(sx + 9, sy + 14, 18, 18);
+    if (i % 3 !== 1) { ctx.strokeStyle = "#d23f87"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(sx + 11, sy + 22); ctx.lineTo(sx + 17, sy + 29); ctx.lineTo(sx + 28, sy + 12); ctx.stroke(); }
+    ctx.fillStyle = "#b9b3a3"; ctx.fillRect(sx + 9, sy + 44, 30, 5); ctx.fillRect(sx + 9, sy + 55, 20, 5);
+  }
+}
+const STARS = Array.from({ length: 46 }, (_, i) => [((i * 7919) % 1080), 90 + ((i * 104729) % 1100), (i % 3) + 1]);
+function sky(ctx, W, H, groundY, day, t) {
+  ctx.fillStyle = mix("#0b0c0a", "#f2ede2", day); ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = 1 - day;
+  STARS.forEach(([x, y, s], i) => { if (y > groundY - 60 || (x > 120 && x < 960 && y > 80 && y < 760)) return; ctx.globalAlpha = (1 - day) * (.35 + .35 * Math.sin(t * 2 + i)); ctx.fillStyle = "#f3ecd7"; ctx.fillRect(x, y, s * 3, s * 3); });
+  ctx.globalAlpha = 1;
+}
+function ground(ctx, W, H, gy, day, hole) {
+  const soil = mix("#1a1511", "#8a5a3b", day), grass = mix("#22361f", "#3faa52", day), dark = mix("#120e0b", "#6b4226", day);
+  const put = (x0, x1) => { ctx.fillStyle = soil; ctx.fillRect(x0, gy, x1 - x0, H - gy); ctx.fillStyle = dark; ctx.fillRect(x0, gy + 22, x1 - x0, 6);
+    ctx.fillStyle = grass; for (let x = x0; x < x1; x += 12) ctx.fillRect(x, gy - (((x / 12) % 3) === 0 ? 12 : 0), 12, 22); };
+  if (!hole) return put(0, W);
+  put(0, hole[0]); put(hole[1], W); ctx.fillStyle = soil; ctx.fillRect(hole[0], gy + hole[2], hole[1] - hole[0], H - gy - hole[2]);
+}
+
+/* one scene, drawn at second s of the reel, or as the still for the pin */
+function scene(ctx, W, H, o) {
+  const { s, gy, stone, gx } = o, P = 12;
+  const day = o.day ?? ease((s - 8.8) / .55);
+  sky(ctx, W, H, gy, day, s);
+  headstone(ctx, stone, gy - 24 * P, P, day);
+  candle(ctx, stone - 70, gy - 9 * P, P, s, 0, 1 - day * .9); candle(ctx, stone + 20 * P + 10, gy - 9 * P, P, s, 1, 1 - day * .9);
+  // the bee carries the coffin in, lowers it into the grave, and the sheet goes with it
+  const fly = ease((s - .9) / 3.9), lower = ease((s - 5) / 1.5);
+  const bx = o.bee ? o.bee[0] : lerp(-160, gx - 45, fly) + Math.sin(s * 3.1) * 10 * (1 - fly);
+  const by = o.bee ? o.bee[1] : lerp(760, gy - 420, fly) + Math.sin(s * 6) * 9;
+  const cw = 20 * P, cx = lerp(bx + 63 - cw / 2, gx - cw / 2, ease((s - 4.6) / .4)), cy = lerp(by + 170, gy + 70, lower);
+  const holeOpen = s > 4.3 && s < 7.0, buried = s >= 7.0;
+  if (!o.still && s < 7.0) {
+    if (holeOpen) { ctx.fillStyle = mix("#050403", "#3b2414", day); ctx.fillRect(gx - 150, gy, 300, 130); }
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, gy + 130); ctx.clip();
+    const len = 1500 * (1 - lower);
+    if (len > 10) sheet(ctx, cx + 8, cy - 4, len, s);
+    sprite(ctx, COFFIN, { o: "#2a1a0f", w: "#7a4a2a" }, cx, cy, P);
+    ctx.fillStyle = "#c9a27a"; ctx.fillRect(cx + 9 * P, cy + 2 * P, P * 2, P * 2);             // a brass plate
+    ctx.restore();
+    // the bee's threads
+    if (s < 6.6) { ctx.strokeStyle = "rgba(232,244,255,.8)"; ctx.lineWidth = 3; ctx.beginPath();
+      ctx.moveTo(bx + 42, by + 80); ctx.lineTo(cx + 5 * P, cy); ctx.moveTo(bx + 84, by + 80); ctx.lineTo(cx + 15 * P, cy); ctx.stroke(); }
+  }
+  ground(ctx, W, H, gy, day, holeOpen ? [gx - 150, gx + 150, 130] : null);
+  if (buried || o.still) {                                                                        // the mound
+    const rise = o.still ? 1 : ease((s - 7.0) / .5), shake = s > 8.3 && s < 8.8 ? Math.sin(s * 90) * 5 : 0;
+    const M = ["....mmmmmmmmmmmm....", "..mmmmmmmmmmmmmmmm..", "mmmmmmmmmmmmmmmmmmmm"];
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, gy + 1); ctx.clip();
+    sprite(ctx, M, { m: mix("#2b2119", "#9b6a46", day) }, gx - 10 * 14 + shake, gy - 3 * 14 * rise, 14); ctx.restore();
+  }
+  // the bloom out of the grave, on the logo's own frames
+  const k = o.still ? SEQ.length - 1 : Math.floor((s - 8.8) * 11);
+  if (k >= 0) { const f = F[SEQ[Math.min(k, SEQ.length - 1)]], BP = 44;
+    sprite(ctx, f, C, gx - 3.5 * BP, gy - 40 - 7 * BP, BP); }
+  // the bee
+  let beeAt = [bx, by];
+  if (!o.bee && s > 6.6) { const away = ease((s - 6.6) / 1.4), land = ease((s - 10.6) / 1.6);
+    beeAt = [lerp(bx, gx + 210, away), lerp(by, gy - 620, away) + Math.sin(s * 5) * 8];
+    if (s > 10.6) beeAt = [lerp(gx + 210, gx + 110, land), lerp(gy - 620, gy - 40 - 7 * 44 - 80, land) + Math.sin(s * 5) * 8 * (1 - land)]; }
+  if (o.showBee !== false) sprite(ctx, Math.floor(s * 18) % 2 ? BEE_UP : BEE_DN, BC, beeAt[0], beeAt[1], 14, s > 6.6 && s < 10.6);
+}
+
+// the pin: the grave at night, the tulip already out of it
+const pin = document.getElementById("pin").getContext("2d");
+// the reel
+const reel = document.getElementById("reel").getContext("2d");
+const DUR = 15;
+const show = (id, a, b) => { const el = document.getElementById(id); el.style.opacity = a; el.style.transform = `scale(${b})`; el.style.transformOrigin = "50% 0"; };
+function drawReel(s) {
+  scene(reel, 1080, 1920, { s, gy: 1240, stone: 150, gx: 740 });
+  const day = ease((s - 8.8) / .55);
+  document.querySelector('[data-post="kts-reel"]').classList.toggle("day", day > .5);
+  show("r-top", clamp(s / .6) , 1);
+  show("r-h1", clamp((s - .3) / .6) * (1 - clamp((s - 8.4) / .35)), .94 + .06 * ease((s - .3) / 2));
+  show("r-sub", clamp((s - 7.3) / .4) * (1 - clamp((s - 8.4) / .35)), 1);
+  show("r-h2", clamp((s - 9.6) / .4), .9 + .1 * ease((s - 9.6) / 1.6));
+  show("r-end", clamp((s - 11.2) / .4), .9 + .1 * ease((s - 11.2) / 1));
+  show("r-share", clamp((s - 12) / .5), 1);
+}
+window.setT = (t) => drawReel(t * DUR);
+const q = new URLSearchParams(location.search), only = q.get("post");
+if (only) { document.body.classList.add("render"); document.querySelectorAll("[data-post]").forEach((p) => { if (p.dataset.post !== only) p.remove(); }); }
+document.fonts.ready.then(() => {
+  if (document.getElementById("pin")) scene(pin, 1080, 1350, { s: 2, gy: 1080, stone: 150, gx: 740, still: true, day: 0, bee: [870, 610] });
+  if (document.getElementById("reel")) drawReel(+(q.get("s") ?? 13));
+});
+</script>
+</body>
+</html>
