@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview Freeze · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* "Interview Freeze": a story reel, 1080 × 1920, about 52 s, drawn frame by frame in the site's pixels on the film's flat fields.
+   She freezes at the whiteboard; so does time. The bee drifts in, the numbers on the board step down onto the ledge as a
+   tiny town, and she watches the bee walk it (Kadane, the same events as the site's chapter 2). Time comes back; she
+   writes four lines. One pink pixel is left on the board, and it blooms into the tulip.
+   setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#ece3d0}
+canvas{position:absolute;inset:0}
+</style>
+</head>
+<body>
+<section class="post" data-post="freeze"><canvas id="cv" width="1080" height="1920"></canvas></section>
+<script>
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+const lerp = (a, b, t) => a + (b - a) * t, clamp = (v) => Math.min(1, Math.max(0, v));
+const ease = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; }, out3 = (v) => 1 - (1 - clamp(v)) ** 3, in2 = (v) => clamp(v) ** 2;
+const DUR = 52;
+
+// ---------- palette (the film's flat fields + the site's pixels) ----------
+const K = { wall: "#ece3d0", wall2: "#e2d7c0", floor: "#cdbb9e", sky: "#a9c7d6", frame: "#d8ccb4", board: "#fbfaf6", bframe: "#b9b3a6",
+  tray: "#a39d90", ink: "#1d1b17", blue: "#23408e", pink: "#ff6fb5", deep: "#d23f87", green: "#3faa52", G: "#24803c", sun: "#ffd21f", muted: "#6b665b" };
+const SHE = { h: "#2a1d17", s: "#b47b52", S: "#9a6542", e: "#1d1b17", t: "#3c7a80", T: "#2f6166", p: "#2b2d3a", k: "#1a1a1a", w: "#f4efe6" };
+const HIM = { g: "#8d8a84", s: "#c08a62", S: "#a8744f", e: "#1d1b17", G: "#cfe3ec", m: "#7a2f3a", M: "#5e2430", w: "#f4efe6" };
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#e8f4ff" };
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c", s: "#8a5a3b" };
+
+function sprite(rows, pal, px, py, P, flip) { rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c];
+  x.fillRect(Math.round(px + (flip ? r.length - 1 - i : i) * P), Math.round(py + j * P), Math.ceil(P), Math.ceil(P)); })); }
+// a limb drawn in square cells from one point to another (arms, the finger)
+function limb(x0, y0, x1, y1, w, col, P) { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (P * .5)));
+  x.fillStyle = col; for (let i = 0; i <= n; i++) { const t = i / n, cx = lerp(x0, x1, t), cy = lerp(y0, y1, t);
+    x.fillRect(Math.round((cx - w / 2) / P) * P, Math.round((cy - w / 2) / P) * P, Math.ceil(w / P) * P, Math.ceil(w / P) * P); } }
+
+// ---------- the cast ----------
+const SHE_BODY = [
+  "...hhhhhh.....", "..hhhhhhhh....", ".hhhhhhhhhh...", ".hhhhhhsssh...", ".hhhhhssssss..", ".hhhhhsssess..", ".hhhhhssssss..", ".hhhhhsssss...",
+  "..hhhhssss....", "..hhh..ss.....", "....tttttt....", "...tttttttt...", "...tttttttt...", "...tTtttttt...", "...tTtttttt...", "...tTtttttt...",
+  "...tTtttttt...", "...tTtttttt...", "...sStttttt...", "....ppppppp...", "....ppppppp...", "....ppp.ppp...", "....ppp.ppp...", "....ppp.ppp...",
+  "....ppp.ppp...", "....ppp.ppp...", "....ppp.ppp...", "....ppp.ppp...", "....ppp.ppp...", "...kkkk.kkkk.."];
+const HIM_BODY = [
+  "...gggggg.....", "..gggggggg....", ".gggggssss....", ".ggggsssssss..", ".gggseeeeGss..", ".ggssssGGGss..", "..gssssssssss.", "..gsssssss....",
+  "...ssssss.....", "....sss.......", "..mmmmmmmm....", ".mmmmmmmmmm...", ".mMmmmmmmmmm..", ".mMmmmmmmmmm..", ".mMmmmmmmmmm..", ".mMmmmmmmmmm..",
+  ".mMmmmmmmmmm..", ".mMmmmmmmmmm.."];
+// a face for close-ups, 16 × 16, with expressions laid over it
+function face(pal, hairTop, o) {
+  const g = Array.from({ length: 16 }, () => Array(16).fill("."));
+  const put = (r, c, ch) => { if (r >= 0 && r < 16 && c >= 0 && c < 16) g[r][c] = ch; };
+  const top = hairTop === "him" ? [[4, 11], [2, 13], [1, 14], [1, 14]] : [[4, 11], [2, 13], [1, 14], [0, 15]];
+  top.forEach(([a, b], r) => { for (let c = a; c <= b; c++) put(r, c, "h"); });
+  for (let r = 4; r < 14; r++) for (let c = 0; c < 16; c++) put(r, c, (c < 2 || c > 13) ? (hairTop === "him" && r > 7 ? "." : "h") : "s");
+  for (let c = 3; c <= 12; c++) put(14, c, "s"); for (let c = 6; c <= 9; c++) put(15, c, "s");
+  // brows
+  const by = 6, wor = o.worry || 0, up = o.raise || 0;
+  [[3, 4, 5], [10, 11, 12]].forEach((cols, side) => cols.forEach((c, k) => { const inner = side === 0 ? k === 2 : k === 0;
+    put(by - up - (inner && wor ? 1 : 0), c, "b"); }));
+  // eyes: whites and a pupil that looks where o.look points
+  const tall = o.wide ? 3 : 2, ey = o.wide ? 7 : 8, lx = o.look ? o.look[0] : 0, ly = o.look ? o.look[1] : 0;
+  [[4, 5], [10, 11]].forEach(([a, b]) => { for (let r = ey; r < ey + tall; r++) { put(r, a, "w"); put(r, b, "w"); }
+    put(ey + tall - 1 - (ly < 0 ? tall - 1 : 0) + (ly > 0 ? 0 : 0), lx > 0 ? b : a, "e");
+    if (o.blink) for (let r = ey; r < ey + tall; r++) { put(r, a, "s"); put(r, b, "s"); }
+    if (o.blink) { put(ey + tall - 1, a, "e"); put(ey + tall - 1, b, "e"); } });
+  if (o.glasses) { [[3, 6], [9, 12]].forEach(([a, b]) => { for (let c = a; c <= b; c++) { put(7, c, "f"); put(10, c, "f"); } for (let r = 8; r <= 9; r++) { put(r, a, "f"); put(r, b, "f"); } });
+    put(8, 7, "f"); put(8, 8, "f"); }
+  put(10, 7, "S"); put(10, 8, "S"); put(11, 8, "S");
+  const m = o.mouth || "flat";
+  if (m === "flat") for (let c = 6; c <= 9; c++) put(12, c, "m");
+  if (m === "down") { for (let c = 6; c <= 9; c++) put(12, c, "m"); put(13, 5, "m"); put(13, 10, "m"); }
+  if (m === "o") { put(12, 7, "m"); put(12, 8, "m"); put(13, 7, "m"); put(13, 8, "m"); }
+  if (m === "smile") { put(12, 5, "m"); put(12, 10, "m"); for (let c = 6; c <= 9; c++) put(13, c, "m"); }
+  if (o.stache) for (let c = 6; c <= 9; c++) put(11, c, "g");
+  return g.map((r) => r.join(""));
+}
+const FACE_PAL = (base, hair) => ({ h: hair, s: base.s, S: base.S, e: "#1d1b17", w: "#fbf8f0", b: hair === "#8d8a84" ? "#6f6c66" : "#1d120d", m: "#7a3b2e", g: "#8d8a84", d: "#9fd0ec", f: "#3a3631" });
+
+const FIST = [".SSSS..", "SssssS.", "SsssssS", "SsssssS", ".SssssS", "..SsssS"];
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const bee = (bx, by, P, s, flip) => sprite(Math.floor(s * 18) % 2 ? BEE_UP : BEE_DN, BC, bx - 4.5 * P, by - 3.5 * P, P, flip);
+const LEAF = ["g..G..g", "gg.G.gg", ".ggGgg."];
+const F = [
+  [".......", ".......", ".......", ".......", ".......", ".......", "...p..."],
+  [".......", ".......", ".......", ".......", ".......", ".......", "...G..."],
+  [".......", ".......", ".......", ".......", ".......", "...G...", "...G..."],
+  [".......", ".......", ".......", ".......", "...G...", "...G...", "..gGg.."],
+  [".......", ".......", ".......", ".......", "...G...", ".g.G.g.", ".ggGgg."],
+  [".......", ".......", ".......", ".......", ...LEAF],
+  [".......", ".......", ".......", "...p...", ...LEAF],
+  [".......", ".......", "...p...", "..ppp..", ...LEAF],
+  [".......", "...p...", "..ppp..", "..ppp..", ...LEAF],
+  ["...p...", "..ddd..", "..ppp..", ".ppppp.", ...LEAF],
+  ["...p...", ".pdpdp.", ".pyyyp.", ".ppypp.", ...LEAF],
+  [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", ...LEAF]];
+
+// ---------- the problem: the site's chapter 2 numbers, trimmed to nine ----------
+const A = [-2, 1, -3, 4, -1, 2, 1, -5, 4], N = A.length;
+const KAD = []; { let s = 0, st = 0, best = null;
+  for (let j = 0; j < N; j++) {
+    if (s < 0) { KAD.push({ j, reset: true, dropped: s, s: 0, win: null, best: best && { ...best } }); s = 0; st = j; }
+    s += A[j]; if (!best || s > best.sum) best = { sum: s, win: [st, j] };
+    KAD.push({ j, win: [st, j], s, best: { ...best } }); } }
+const BEST = KAD[KAD.length - 1].best;                          // 4 −1 2 1 = 6
+
+// ---------- the shots ----------
+const T = { wide: [0, 4.0], marker: [4.0, 5.3], clock: [5.3, 6.6], worry: [6.6, 8.0], frozen: [8.0, 10.6], town: [10.6, 34.2],
+  write: [34.2, 39.8], him: [39.8, 43.0], cap: [43.0, 46.0], end: [46.0, 52] };
+const WALK0 = 16.0, STEP = 1.1;                                   // the bee's walk: 11 events, 16.0 → 28.1 s
+const FREEZE = [8.0, 35.2];                                       // time stands still
+const tickAt = (s) => s < FREEZE[0] ? Math.floor(s) : s < FREEZE[1] ? Math.floor(FREEZE[0] - .001) : Math.floor(s - (FREEZE[1] - FREEZE[0]));
+
+// the board text
+const Q = "max subarray, O(n)", CODE = ["best = cur = a[0]", "for x in a[1:]:", "    cur = max(x, cur + x)", "    best = max(best, cur)"];
+
+// a film grain, made once
+const GRAIN = document.createElement("canvas"); GRAIN.width = 270; GRAIN.height = 480; { const g = GRAIN.getContext("2d"), d = g.createImageData(270, 480);
+  let sd = 11; for (let i = 0; i < d.data.length; i += 4) { sd = (sd * 16807) % 2147483647; const v = sd % 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
+function grain(s) { x.save(); x.globalAlpha = .045; x.globalCompositeOperation = "overlay"; x.imageSmoothingEnabled = false;
+  const k = Math.floor(s * 12) % 4; x.drawImage(GRAIN, (k % 2) * -8, Math.floor(k / 2) * -8, 1100, 1960); x.restore(); }
+
+function caption(s) { x.font = '400 30px "IBM Plex Mono"'; x.textAlign = "center"; x.fillStyle = "rgba(29,27,23,.62)"; x.fillText("every candidate's interview dream", 540, 150); }
+
+// ----- the wide shot: the room -----
+const W = { win: [60, 250, 430, 1000], board: [480, 810, 1040, 1270], clock: [790, 630, 74], floor: 1600 };
+function clock(cx, cy, r, s, frozenTint) {
+  x.fillStyle = "#fbf8f0"; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+  x.lineWidth = Math.max(6, r * .12); x.strokeStyle = K.ink; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; x.fillStyle = K.ink; const q = r * .78, w = Math.max(3, r * .05);
+    x.fillRect(cx + Math.sin(a) * q - w / 2, cy - Math.cos(a) * q - w / 2, w, w * (i % 3 === 0 ? 3 : 1.6)); }
+  const t = tickAt(s) + 17, sa = t / 60 * Math.PI * 2, ma = (10 + t / 60) / 60 * Math.PI * 2, ha = (2 + 10 / 60) / 12 * Math.PI * 2;
+  const hand = (a, len, w, col) => { x.strokeStyle = col; x.lineWidth = w; x.lineCap = "square"; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.sin(a) * len, cy - Math.cos(a) * len); x.stroke(); };
+  hand(ha, r * .45, r * .09, K.ink); hand(ma, r * .68, r * .07, K.ink); hand(sa, r * .8, Math.max(2, r * .03), K.deep);
+  x.fillStyle = K.deep; x.beginPath(); x.arc(cx, cy, r * .06, 0, 7); x.fill();
+}
+function boardText(bx, by, sc, s, o = {}) {
+  x.textAlign = "left"; x.fillStyle = K.ink; x.font = `700 ${46 * sc}px Caveat`; if (!o.noQ) x.fillText(Q, bx + 40 * sc, by + 70 * sc);
+  x.font = `700 ${40 * sc}px Caveat`; if (!o.noNums) x.fillText("[" + A.join(",  ") + "]", bx + 40 * sc, by + 130 * sc);
+}
+function wide(s, o = {}) {
+  x.fillStyle = K.wall; x.fillRect(0, 0, 1080, 1920);
+  x.fillStyle = K.floor; x.fillRect(0, W.floor, 1080, 320); x.fillStyle = "rgba(0,0,0,.08)"; x.fillRect(0, W.floor, 1080, 8);
+  // the window: an empty sky
+  const [wx0, wy0, wx1, wy1] = W.win; x.fillStyle = K.frame; x.fillRect(wx0 - 16, wy0 - 16, wx1 - wx0 + 32, wy1 - wy0 + 32);
+  x.save(); x.beginPath(); x.rect(wx0, wy0, wx1 - wx0, wy1 - wy0); x.clip();
+  const sg = x.createLinearGradient(0, wy0, 0, wy1); sg.addColorStop(0, "#9dbfd1"); sg.addColorStop(1, "#cfe0e2"); x.fillStyle = sg; x.fillRect(wx0, wy0, wx1 - wx0, wy1 - wy0);
+  x.fillStyle = "#e2d3b2"; x.beginPath(); x.ellipse((wx0 + wx1) / 2 + 40, wy1 + 380, 520, 470, 0, 0, 7); x.fill();      // the film's gentle crest
+  x.fillStyle = "rgba(255,255,255,.18)"; x.beginPath(); x.ellipse((wx0 + wx1) / 2 + 40, wy1 + 380, 520, 470, 0, Math.PI * 1.2, Math.PI * 1.8); x.lineWidth = 6; x.strokeStyle = "rgba(255,255,255,.4)"; x.stroke();
+  x.restore(); x.fillStyle = K.frame; x.fillRect((wx0 + wx1) / 2 - 6, wy0, 12, wy1 - wy0); x.fillRect(wx0, (wy0 + wy1) / 2 - 6, wx1 - wx0, 12);
+  x.fillStyle = "#cfc3a9"; x.fillRect(wx0 - 30, wy1 + 16, wx1 - wx0 + 60, 18);
+  clock(W.clock[0], W.clock[1], W.clock[2], s);
+  // the whiteboard
+  const [bx0, by0, bx1, by1] = W.board; x.fillStyle = K.bframe; x.fillRect(bx0 - 14, by0 - 14, bx1 - bx0 + 28, by1 - by0 + 28);
+  x.fillStyle = K.board; x.fillRect(bx0, by0, bx1 - bx0, by1 - by0); x.fillStyle = K.tray; x.fillRect(bx0 - 10, by1 + 14, bx1 - bx0 + 20, 16);
+  boardText(bx0, by0, 1, s);
+  if (o.code) { x.font = '700 36px Caveat'; x.fillStyle = K.blue; CODE.forEach((l, i) => x.fillText(l, bx0 + 40, by0 + 200 + i * 48)); }
+  // her, at the board
+  const P = 12, sx = 400 + (o.step || 0), sy = W.floor - SHE_BODY.length * P;
+  sprite(SHE_BODY, SHE, sx, sy, P);
+  const sh = [sx + 9 * P, sy + 11 * P], hand = o.hand || [bx0 + 60, by0 + 230 + Math.sin(s * 9) * 3];
+  limb(sh[0], sh[1], hand[0], hand[1], P * 2, SHE.t, P); x.fillStyle = SHE.s; x.fillRect(Math.round(hand[0] / P) * P - P, Math.round(hand[1] / P) * P - P, P * 2, P * 2);
+  // the marker in her hand
+  x.fillStyle = "#e8e4da"; x.fillRect(hand[0] + 6, hand[1] - 30, 10, 34); x.fillStyle = o.capped ? K.blue : "#2a2a2a"; x.fillRect(hand[0] + 6, hand[1] - 36, 10, o.capped ? 14 : 8);
+  // him, at the desk in front
+  const HP = 12, hx = 60, hy = 1700 - HIM_BODY.length * HP + (o.nod ? HP : 0);
+  sprite(HIM_BODY, HIM, hx, hy, HP);
+  const tap = o.penStill ? 0 : (Math.floor(s * 2.4) % 2) * 10;
+  limb(hx + 9 * HP, hy + 11 * HP, 330, 1676, HP * 2, HIM.m, HP); x.fillStyle = HIM.s; x.fillRect(324, 1668, 24, 24);
+  x.save(); x.translate(344, 1676); x.rotate(-.9 - tap / 60); x.fillStyle = K.ink; x.fillRect(0, -4, 60, 8); x.restore();
+  x.fillStyle = "#6b4a33"; x.fillRect(0, 1690, 600, 30); x.fillStyle = "#4e3524"; x.fillRect(0, 1720, 580, 200);
+  x.fillStyle = "#d9d2c3"; x.fillRect(120, 1668, 130, 22);                                                   // a printed resume on the desk
+}
+
+// ----- close-ups -----
+function markerClose(s) {
+  x.fillStyle = K.board; x.fillRect(0, 0, 1080, 1920); x.fillStyle = K.bframe; x.fillRect(0, 1500, 1080, 40); x.fillStyle = K.tray; x.fillRect(0, 1540, 1080, 60);
+  x.fillStyle = K.wall; x.fillRect(0, 1600, 1080, 320);
+  x.font = '700 150px Caveat'; x.textAlign = "left"; x.fillStyle = K.ink; x.fillText("[-2, 1, -3, 4", 60, 520);
+  // the hand and the marker, hovering, trembling, never touching
+  const tr = Math.sin(s * 41) * 4 + Math.sin(s * 23) * 3, tipX = 600 + tr, tipY = 900 + Math.sin(s * 3) * 10;
+  x.save(); x.translate(tipX, tipY); x.rotate(.62);
+  x.fillStyle = "#2a2a2a"; x.fillRect(0, -26, 60, 52); x.fillStyle = "#e8e4da"; x.fillRect(60, -34, 330, 68); x.fillStyle = K.blue; x.fillRect(100, -34, 40, 68);
+  x.restore();
+  const P = 30; limb(tipX + 330, tipY + 230, 1200, 1500, P * 5, SHE.s, P); limb(tipX + 380, tipY + 330, 1300, 1700, P * 6, SHE.t, P);
+  x.fillStyle = SHE.S; x.fillRect(Math.round((tipX + 250) / P) * P, Math.round((tipY + 150) / P) * P, P * 4, P * 3);
+}
+function clockClose(s) { x.fillStyle = K.wall; x.fillRect(0, 0, 1080, 1920); clock(540, 980, 400, s); }
+function faceClose(s, pal, rows, P = 52, oy = 0) { x.fillStyle = K.wall2; x.fillRect(0, 0, 1080, 1920);
+  sprite(rows, pal, 540 - 8 * P, 980 - 8 * P + oy, P); }
+
+// ----- the town on the ledge -----
+const TB = { top: 330, surf: [345, 1350], tray: [1350, 1392], U: 70, BW: 84, GAP: 22 };
+const tx = (i) => 74 + i * (TB.BW + TB.GAP);
+function building(i, v, h, alpha, hi) {
+  const x0 = tx(i), up = v >= 0, top = up ? TB.tray[0] - h : TB.tray[1], body = up ? K.green : K.pink, side = up ? K.G : K.deep;
+  x.globalAlpha = alpha; x.fillStyle = body; x.fillRect(x0, top, TB.BW, h); x.fillStyle = side; x.fillRect(x0 + TB.BW - 10, top, 10, h);
+  if (up) { x.fillRect(x0, top, TB.BW, 8); } else { x.fillRect(x0, top + h - 8, TB.BW, 8); }
+  for (let r = 0; r < Math.floor(h / 35); r++) for (let c = 0; c < 2; c++) { const wy = up ? top + 18 + r * 35 : top + 10 + r * 35;
+    x.fillStyle = hi ? "#fff3a6" : (r + c + i) % 3 ? "#f8e7a0" : "rgba(0,0,0,.18)"; x.fillRect(x0 + 14 + c * 32, wy, 18, 18); }
+  x.globalAlpha = 1;
+}
+function townScene(s, o = {}) {
+  x.fillStyle = K.wall; x.fillRect(0, 0, 1080, 1920);
+  x.fillStyle = K.bframe; x.fillRect(0, TB.top, 1080, 15); x.fillStyle = K.board; x.fillRect(0, TB.surf[0], 1080, TB.surf[1] - TB.surf[0]);
+  x.fillStyle = K.tray; x.fillRect(0, TB.tray[0], 1080, TB.tray[1] - TB.tray[0]); x.fillStyle = "rgba(255,255,255,.35)"; x.fillRect(0, TB.tray[0], 1080, 6);
+  x.fillStyle = K.wall2; x.fillRect(0, TB.tray[1], 1080, 1920 - TB.tray[1]);
+  // the writing on the board
+  x.textAlign = "left"; x.fillStyle = K.ink; x.font = '700 70px Caveat';
+  x.globalAlpha = o.qAlpha ?? 1; x.fillText(Q, 74, 470); x.globalAlpha = 1;
+  x.textAlign = "center"; x.font = '700 64px Caveat';
+  const lift = o.lift ?? 0;                                       // 0: ink on the board · 1: buildings on the ledge
+  const U_ = (i) => clamp((lift - i * .05) / .6);                 // each number's own 0…1: falls until .55, then grows
+  A.forEach((v, i) => { const k = clamp(U_(i) / .55), cx = tx(i) + TB.BW / 2;
+    if (k < 1) { const y = lerp(620, TB.tray[0] - 20, in2(k)); x.globalAlpha = 1 - in2(k) * .3; x.fillStyle = k > 0 ? K.deep : K.ink; x.fillText(String(v), cx, y); x.globalAlpha = 1; } });
+  // the windows being walked, and the best stretch
+  if (o.best) { const a = tx(o.best.win[0]) - 10, b = tx(o.best.win[1]) + TB.BW + 10;
+    x.fillStyle = "rgba(63,170,82,.18)"; x.fillRect(a, 1000, b - a, 790); x.fillStyle = K.green; x.fillRect(a, TB.tray[0] - 8, b - a, 8);
+    x.font = '700 46px "Pixelify Sans"'; x.fillStyle = K.G; x.textAlign = "center"; x.fillText(`best ${o.best.sum}`, (a + b) / 2, 1850); }
+  if (o.win) { const a = tx(o.win[0]) - 6, b = tx(o.win[1]) + TB.BW + 6; x.fillStyle = "rgba(255,210,31,.26)"; x.fillRect(a, 1040, b - a, 700);
+    x.strokeStyle = "#e0b400"; x.lineWidth = 5; x.strokeRect(a, 1040, b - a, 700); }
+  A.forEach((v, i) => { if (U_(i) < .55) return; const g = out3((U_(i) - .55) / .45);
+    const h = Math.abs(v) * TB.U * g; building(i, v, h, 1, o.best && i >= o.best.win[0] && i <= o.best.win[1] && o.glow);
+    x.font = '600 42px "IBM Plex Mono"'; x.fillStyle = K.ink; x.textAlign = "center"; x.globalAlpha = g;
+    x.fillText(String(v), tx(i) + TB.BW / 2, v >= 0 ? TB.tray[0] - h - 18 : TB.tray[1] + h + 50); x.globalAlpha = 1; });
+  // her code, written after time comes back
+  if (o.code) { x.textAlign = "left"; x.font = '700 58px Caveat'; x.fillStyle = K.blue; let left = o.code;
+    CODE.forEach((l, i) => { const n = Math.min(l.length, Math.max(0, Math.floor(left))); left -= l.length; if (n > 0) x.fillText(l.slice(0, n), 74, 760 + i * 92); });
+    if (o.circle) { x.strokeStyle = K.blue; x.lineWidth = 6; x.beginPath(); x.ellipse(880, 1180, 90 * o.circle, 60 * o.circle, -.1, 0, 7 * o.circle); x.stroke();
+      x.font = '700 64px Caveat'; x.globalAlpha = clamp(o.circle * 2 - 1); x.fillText("6", 862, 1200); x.globalAlpha = 1; } }
+}
+
+// ---------- the timeline ----------
+function draw(s) {
+  x.save(); x.clearRect(0, 0, 1080, 1920);
+  // colour drains when time stops and blooms back as the numbers become a town
+  const sat = s < FREEZE[0] ? 1 : s < 11 ? .4 : lerp(.4, 1, ease((s - 11) / 3));
+  if (sat < 1) x.filter = `saturate(${sat}) brightness(${lerp(1.04, 1, sat)})`;
+  if (s < T.wide[1]) { wide(s); }
+  else if (s < T.marker[1]) markerClose(s);
+  else if (s < T.clock[1]) clockClose(s);
+  else if (s < T.worry[1]) { const k = (s - T.worry[0]) / (T.worry[1] - T.worry[0]);
+    faceClose(s, FACE_PAL(SHE, SHE.h), face(SHE, "her", { worry: 1, mouth: "down", look: [1, 0] }), 52, -k * 20);
+    const dy = 980 - 8 * 52 + 5 * 52 + in2(k) * 300; x.fillStyle = "#9fd0ec"; x.fillRect(540 + 5.5 * 52, dy, 26, 40); x.fillRect(540 + 5.5 * 52 + 6, dy - 14, 14, 14); }
+  else if (s < T.frozen[1]) { wide(s, { penStill: true }); x.filter = "none";
+    // the bee: the one thing still moving, in through the window, full colour
+    const k = ease((s - T.frozen[0] - .2) / 2.3), bxp = lerp(250, 760, k) + Math.sin(k * 7) * 50 * (1 - k), byp = lerp(560, 905, k) + Math.sin(s * 6) * 14 * (1 - k);
+    bee(bxp, byp, lerp(3, 7, k), s, false);
+    // motes hanging in the air
+    x.fillStyle = "rgba(255,255,255,.7)"; for (let i = 0; i < 14; i++) x.fillRect(80 + (i * 137) % 900, 300 + (i * 241) % 1200, 6, 6); }
+  else if (s < T.town[1]) townShot(s);
+  else if (s < T.write[1]) writeShot(s);
+  else if (s < T.him[1]) himShot(s);
+  else if (s < T.cap[1]) { const k = (s - T.cap[0]) / 3;
+    wide(s, { code: true, penStill: true, capped: k > .25, step: -out3((k - .4) / .4) * 24, hand: [lerp(860, 540, out3(k / .3)), lerp(1180, 1420, out3(k / .3))], nod: k > .55 && k < .75 }); }
+  else endShot(s);
+  x.restore(); x.filter = "none";
+  if (s < T.end[0]) caption(s);
+  grain(s);
+}
+function townShot(s) {
+  const lift = clamp((s - 11.0) / 2.6);
+  let o = { lift, qAlpha: 1 - clamp((s - 14.8) / .5) };
+  let beeAt = null, tag = null, drop = null;
+  if (s >= WALK0) { const k = Math.min(KAD.length - 1, Math.floor((s - WALK0) / STEP)), e = KAD[k], u = (s - WALK0) / STEP - k, done = s >= WALK0 + KAD.length * STEP;
+    o.best = e.best; o.win = done ? null : e.win; o.glow = done && Math.floor((s - WALK0 - KAD.length * STEP) * 6) >= 0;
+    const prev = KAD[Math.max(0, k - 1)], from = tx(prev.j) + TB.BW / 2, to = tx(e.j) + TB.BW / 2, m = k === 0 ? 1 : ease(u / .5), bxp = done ? lerp(tx(N - 1) + TB.BW / 2, (tx(BEST.win[0]) + tx(BEST.win[1]) + TB.BW) / 2, ease((s - WALK0 - KAD.length * STEP) / 1.2)) : from + (to - from) * m;
+    const roof = (j) => A[j] >= 0 ? TB.tray[0] - A[j] * TB.U : TB.tray[0];
+    const ry = lerp(roof(prev.j), roof(e.j), m);
+    const d = s - WALK0 - KAD.length * STEP, nose = [540, 516 - 8 * 40 + 11 * 40];
+    beeAt = done ? (d < 3 ? [bxp, lerp(ry - 40, 960, ease(d / 1.2)) + Math.sin(s * 8) * 6] : [lerp(bxp, nose[0], ease((d - 3) / 1.3)), lerp(960, nose[1], ease((d - 3) / 1.3)) - Math.sin(clamp((d - 3) / 1.3) * Math.PI) * 120 + (d < 4.3 ? Math.sin(s * 8) * 6 : 0)])
+      : [bxp, ry - 40 + Math.sin(s * 8) * 4]; tag = done ? null : (e.reset ? 0 : e.s); if (e.reset && !done) drop = { v: e.dropped, u };
+  } else if (s >= 12.6) { beeAt = [lerp(560, tx(0) + TB.BW / 2, ease((s - 12.6) / 3.2)), lerp(560, TB.tray[0] - 2 * TB.U - 60, ease((s - 12.6) / 3.2)) + Math.sin(s * 6) * 10]; }
+  else { beeAt = [lerp(1120, 560, ease((s - T.town[0]) / 1.6)), lerp(700, 600, ease((s - T.town[0]) / 1.6)) + Math.sin(s * 6) * 12]; }
+  townScene(s, o);
+  const late = s >= WALK0 + KAD.length * STEP + 3;
+  const drawBee = () => { if (beeAt) { bee(beeAt[0], beeAt[1], 7, s, false);
+    if (tag !== null) { const txt = (tag > 0 ? "+" : "") + tag; x.font = '600 32px "IBM Plex Mono"'; const w = Math.max(80, x.measureText(txt).width + 28);
+      x.fillStyle = tag < 0 ? K.deep : K.ink; x.fillRect(beeAt[0] - w / 2, beeAt[1] - 104, w, 50); x.fillStyle = "#f2ede2"; x.textAlign = "center"; x.fillText(txt, beeAt[0], beeAt[1] - 68); }
+    if (drop) { const fy = beeAt[1] - 104 + ease(drop.u) * 320; x.globalAlpha = 1 - clamp(drop.u * 1.2); x.fillStyle = K.deep; x.fillRect(beeAt[0] - 100, fy, 80, 50);
+      x.fillStyle = "#f2ede2"; x.font = '600 32px "IBM Plex Mono"'; x.textAlign = "center"; x.fillText(String(drop.v), beeAt[0] - 60, fy + 36); x.globalAlpha = 1; } } };
+  if (!late) drawBee();
+  // her, a giant leaning over the board: she comes closer (grows) instead of crossing the caption
+  const lean = out3((s - 14.4) / 1.8), away = in2((s - 33.2) / .9);
+  if (lean > 0 && away < 1) { const P = lerp(28, 40, lean) * (1 - away * .3), fy = 516 - 8 * P;
+    const look = s < WALK0 ? [0, 1] : [(beeAt && beeAt[0] > 540) ? 1 : 0, 1];
+    const wide_ = s > 28.3 && s < 29.6, smile = s >= 29.4, blink = Math.floor(s * 10) % 37 === 0;
+    x.globalAlpha = clamp(lean * 1.6) * (1 - away);
+    sprite(face(SHE, "her", { look, wide: wide_, mouth: wide_ ? "o" : smile ? "smile" : "flat", raise: wide_ ? 1 : 0, blink }), FACE_PAL(SHE, SHE.h), 540 - 8 * P, fy, P);
+    x.globalAlpha = 1; }
+  // when the walk is done the best stretch lights up
+  const d = s - WALK0 - KAD.length * STEP;
+  if (d >= 0) { const g = clamp(d / .8), a = tx(BEST.win[0]) - 10, b = tx(BEST.win[1]) + TB.BW + 10;
+    x.globalAlpha = .3 * g * (.7 + .3 * Math.sin(s * 5)); x.fillStyle = "#fff3a6"; x.fillRect(a, 1000, b - a, TB.tray[0] - 1000); x.globalAlpha = 1; }
+  if (late && away < 1) { x.globalAlpha = 1 - away; drawBee(); x.globalAlpha = 1; }
+}
+function writeShot(s) {
+  // the town folds back into ink, time comes back, and she writes
+  const back = clamp((s - T.write[0]) / 1.0), lift = 1 - back;
+  const chars = Math.max(0, (s - 35.6) / 3.4) * CODE.join("").length;
+  townScene(s, { lift, qAlpha: back, code: chars, circle: clamp((s - 39.1) / .6) });
+  // her hand with the marker, at the end of the line she is writing
+  if (s > 35.4) { let left = chars, li = 0, ci = 0; for (; li < CODE.length; li++) { if (left <= CODE[li].length) { ci = left; break; } left -= CODE[li].length; }
+    if (li >= CODE.length) { li = CODE.length - 1; ci = CODE[li].length; }
+    x.font = '700 58px Caveat'; const tipX = 74 + x.measureText(CODE[li].slice(0, Math.floor(ci))).width, tipY = 760 + li * 92 - 10 + Math.sin(s * 30) * 4;
+    const hx = s > 39.1 ? lerp(tipX, 880, out3((s - 39.1) / .4)) : tipX, hy = s > 39.1 ? lerp(tipY, 1160, out3((s - 39.1) / .4)) : tipY;
+    x.save(); x.translate(hx, hy); x.rotate(-.7); x.fillStyle = "#2a2a2a"; x.fillRect(0, -8, 22, 16); x.fillStyle = "#e8e4da"; x.fillRect(22, -12, 150, 24); x.fillStyle = K.blue; x.fillRect(40, -12, 18, 24); x.restore();
+    limb(hx + 150, hy + 150, hx + 520, hy + 1100, 120, SHE.t, 14); limb(hx + 110, hy + 60, hx + 190, hy + 220, 80, SHE.s, 14);
+    sprite(FIST, { s: SHE.s, S: SHE.S }, hx + 40, hy - 20, 14); }
+}
+function himShot(s) {
+  const k = (s - T.him[0]) / (T.him[1] - T.him[0]);
+  const look = k < .38 ? [1, 0] : [0, 0], raise = k > .45 ? 1 : 0, mouth = k > .62 ? "smile" : "flat";
+  faceClose(s, { ...FACE_PAL(HIM, HIM.g) }, face(HIM, "him", { glasses: true, stache: true, look, raise, mouth, blink: k > .3 && k < .34 }), 52);
+  // his hand with the pen, which stops tapping
+  const tap = k < .25 ? (Math.floor(s * 2.4) % 2) * 18 : 0;
+  x.fillStyle = "#6b4a33"; x.fillRect(0, 1640, 1080, 280); x.fillStyle = "#5a3d29"; x.fillRect(0, 1640, 1080, 14);
+  x.save(); x.translate(760, 1660 - tap); x.rotate(-.35); x.fillStyle = K.ink; x.fillRect(-190, -9, 200, 18); x.fillStyle = "#c9c2b2"; x.fillRect(-196, -9, 14, 18); x.restore();
+  limb(900, 1760, 1150, 1900, 120, HIM.m, 14); sprite(FIST, { s: HIM.s, S: HIM.S }, 740, 1600 - tap, 16);
+}
+function endShot(s) {
+  const k = s - T.end[0];
+  x.fillStyle = K.board; x.fillRect(0, 0, 1080, 1920); x.fillStyle = K.bframe; x.fillRect(1000, 0, 80, 1920); x.fillRect(0, 1640, 1080, 80); x.fillStyle = K.tray; x.fillRect(0, 1720, 1080, 70);
+  x.fillStyle = K.wall; x.fillRect(0, 1790, 1080, 130); x.fillRect(1080, 0, 0, 0);
+  // one pink pixel on the board that wasn't there before; it blooms into the tulip
+  const P = 44, gx = 540, gy = 1100;
+  const step = Math.floor((k - 1.2) * 11), SEQ = [0, 0, 1, 2, 3, 4, 5, 5, 6, 7, 8, 8, 9, 9, 9, 10, 10, 11];
+  if (step < 0) { const pulse = 1 + .15 * Math.sin(k * 5); x.fillStyle = K.pink; x.fillRect(gx - P / 2 * pulse, gy - P / 2 * pulse, P * pulse, P * pulse); }
+  else sprite(F[SEQ[Math.min(step, SEQ.length - 1)]], C, gx - 3.5 * P, gy + P / 2 - 7 * P, P);
+  x.textAlign = "center"; x.fillStyle = K.ink;
+  const a = clamp((k - 3.0) / .5); x.globalAlpha = a; x.font = '400 104px "Instrument Serif"'; x.fillText("It doesn't have", 540, 420 - (1 - a) * 20); x.fillText("to be a dream.", 540, 530 - (1 - a) * 20);
+  const b = clamp((k - 4.0) / .5); x.globalAlpha = b; x.font = '700 46px "Pixelify Sans"'; x.fillText("Tulip Labs", 540, 1420);
+  x.font = '400 28px "IBM Plex Mono"'; x.fillStyle = K.muted; x.fillText("the algorithm, the way she saw it · free", 540, 1480); x.globalAlpha = 1;
+}
+window.setT = (t) => draw(t * DUR);
+window.TIMES = { T, WALK0, STEP, FREEZE, KAD: KAD.map((e, k) => ({ at: WALK0 + k * STEP, reset: !!e.reset, s: e.s, best: e.best && e.best.sum })) };
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+document.fonts.ready.then(() => draw(+(q.get("s") ?? 20)));
+</script>
+</body>
+</html>

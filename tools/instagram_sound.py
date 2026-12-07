@@ -204,3 +204,59 @@ at(film_phrase(2.32, 3.0, 1.0) * 3.2, 14.5, pk)
 at(film_phrase(27.21, 3.9, 1.6) * 3.0, 17.2, pk)
 write(os.path.join(out, "package.wav"), pk[: int(21 * SR)])
 print("wrote package.wav")
+
+# "Interview Freeze" (brand/instagram/freeze.html, 52 s). The wall clock ticks, louder as she stalls; the pen taps.
+# At 8.0 s the tick stops dead: silence, then only the bee's buzz. The dream gets the film's piano, sparse: the numbers
+# land on the ledge one by one, the bee's steps tick softly, the resets fall with a low tone, the best stretch chimes.
+# At 35.2 s time comes back on one hard tick; the marker squeaks four lines; the pen stops; the cap snaps on;
+# the pink pixel blooms into the tulip on the film's last chord.
+def tick(tock=False, v=1.0):
+    n = int(.06 * SR); t = np.arange(n) / SR
+    nz = sosfilt(butter(2, [2600, 5200] if not tock else [1800, 3600], "bandpass", fs=SR, output="sos"), rng.uniform(-1, 1, n))
+    tone = np.sin(2 * np.pi * (1900 if not tock else 1500) * t)
+    return (nz * expenv(n, .9, .0003, .006) + tone * expenv(n, .25, .0005, .012)) * v
+
+def buzz(dur):
+    n = int(dur * SR); t = np.arange(n) / SR
+    f = 230 + 18 * np.sin(2 * np.pi * 3.1 * t) + 9 * np.sin(2 * np.pi * 7.3 * t)
+    saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
+    y = sosfilt(butter(2, [300, 2400], "bandpass", fs=SR, output="sos"), saw) * (1 + .5 * np.sin(2 * np.pi * 40 * t))
+    return y * np.clip(t / .3, 0, 1) * np.clip((dur - t) / .4, 0, 1) * .05
+
+def squeak(dur):
+    n = int(dur * SR); t = np.arange(n) / SR
+    y = sosfilt(butter(2, [2200, 6500], "bandpass", fs=SR, output="sos"), rng.uniform(-1, 1, n))
+    stroke = .5 + .5 * np.abs(np.sin(2 * np.pi * 5.5 * t + rng.uniform(0, 6))) ** 2               # letter strokes
+    return y * stroke * np.clip(t / .02, 0, 1) * np.clip((dur - t) / .03, 0, 1) * .13
+
+fz = np.zeros(int(52.5 * SR))
+for k in range(1, 8): at(tick(k % 2 == 1, .45 + .08 * k), k, fz)                 # 1 … 7 s, louder as she stalls
+for k in range(int(4.0 * 2.4) + 1):                                              # his pen, tapping while the room is shown
+    tt = k / 2.4
+    if tt < 4.0: at(click(1.8, True) * .5, tt, fz)
+for k in range(5): at(note(65.4, .5, .5, .3) * .35, 4.2 + k * .8, fz)             # her heartbeat under the close-ups
+at(buzz(2.6), 8.15, fz)                                                          # 8.0: the tick stops. only the bee
+at(film_phrase(2.32, 3.6, 1.2) * 3.0, 10.8, fz)
+U = lambda i: 11 + 2.6 * (.55 * .6 + i * .05)                                    # each number lands on the ledge
+for i in range(9): at(click(.9 + i * .06, True) * .9, U(i), fz)
+at(buzz(2.4) * .7, 12.6, fz)
+at(film_phrase(5.32, 2.9, 1.0) * 2.6, 15.8, fz)
+A = [-2, 1, -3, 4, -1, 2, 1, -5, 4]; s = 0; k = 0
+for j, v in enumerate(A):                                                         # the walk: 11 events, 1.1 s apart
+    if s < 0:
+        at(drop_tone() * .5, 16.0 + k * 1.1, fz); s = 0; k += 1
+    s += v; at(click(1.0 + max(-4, min(6, s)) * .07), 16.0 + k * 1.1, fz); k += 1
+at(film_phrase(11.69, 2.9, 1.0) * 2.6, 21.6, fz)
+at(chime() * 1.3, 28.1, fz); at(film_phrase(8.32, 3.4, 1.2) * 3.0, 28.3, fz)
+at(buzz(1.4) * .8, 31.1, fz); at(click(2.2, True) * .6, 32.4, fz)                # the bee lands on her nose
+at(whoosh(1.0, 400, 3000) * .5, 34.2, fz)                                        # the town folds back into ink
+for k in range(8, 19): at(tick(k % 2 == 1, 1.0 if k == 8 else .55), 27.2 + k, fz) # 35.2: time comes back
+line_t = [35.6 + 3.4 * sum(map(len, ["best = cur = a[0]", "for x in a[1:]:", "    cur = max(x, cur + x)", "    best = max(best, cur)"][:i])) / 78 for i in range(5)]
+for i in range(4): at(squeak(line_t[i + 1] - line_t[i] - .12), line_t[i], fz)
+at(squeak(.6), 39.1, fz)                                                         # the circle round the 6
+for k in range(2): at(click(1.8, True) * .5, 39.8 + k / 2.4, fz)                  # his pen, then it stops
+at(click(1.2) * 1.2, 43.75, fz)                                                  # the cap snaps on
+at(note(523.3, 1.2, .4) * .25, 46.4, fz)                                         # the pink pixel
+at(chime() * 1.2, 48.3, fz); at(film_phrase(27.21, 2.69, 1.4) * 3.0, 48.6, fz)
+write(os.path.join(out, "freeze.wav"), fz[: int(52 * SR)])
+print("wrote freeze.wav")
