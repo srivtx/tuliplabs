@@ -28,29 +28,6 @@
 .th-end div{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 @media (max-width:640px){.th-bar{flex-wrap:wrap;gap:10px 14px}.px-prog{flex-basis:100%;order:-1}.th-yt{margin-left:auto}}
 
-/* ---------- A · cinema band: a full-width strip of the film, silent, under the hero ---------- */
-.fb{position:relative;margin:48px 0 0;width:100vw;left:50%;transform:translateX(-50%)}
-.fb-in{position:relative;aspect-ratio:2.4/1;max-height:62vh;overflow:hidden;background:#050605;transition:aspect-ratio .7s cubic-bezier(.2,.8,.3,1),max-height .7s}
-.fb.big .fb-in{aspect-ratio:16/9;max-height:88vh}
-.fb-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block;cursor:pointer}
-.fb.big .fb-v{object-fit:contain;object-position:50% 50%}
-.fb-ui{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:18px;padding:0 max(16px,calc(50vw - 574px)) 22px;
-  background:linear-gradient(180deg,transparent,rgba(0,0,0,.55));pointer-events:none}
-.fb-ui .fb-go,.fb-ui .px-prog{pointer-events:auto}
-.fb-tag{font:12px var(--f-mono);color:rgba(243,236,215,.8);white-space:nowrap}
-.fb-tag b{color:#ff9fcd;font-weight:600}
-.fb .px-prog{display:none;align-self:center}
-.fb.big .px-prog{display:grid}
-.fb-go{all:unset;cursor:pointer;margin-left:auto;display:inline-flex;align-items:center;gap:.6em;font:700 14px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;
-  color:#1a0d14;background:var(--pink);padding:.7em 1em .78em;border-radius:.45em;box-shadow:inset 0 -.24em 0 #c2357a;transition:transform .15s}
-.fb-go:hover{transform:translateY(-2px)}
-.fb-go:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.fb-go span{font:500 12px var(--f-mono);opacity:.7;letter-spacing:0;text-transform:none}
-.fb-go svg,.f0-go svg,.btn .tri{width:.85em;height:.85em;display:block}
-.fb-go rect,.f0-go rect{fill:currentColor}
-.fb.big .fb-go{background:rgba(243,236,215,.14);color:#f2efe6;box-shadow:none}
-@media (max-width:640px){.fb-in{aspect-ratio:16/10}.fb-ui{flex-wrap:wrap;padding-bottom:14px}.fb-tag{display:none}.fb-go{margin-left:0}}
-
 /* ---------- C · fig. 0: the film is the hero's first picture ---------- */
 .f0{position:absolute;left:2%;right:2%;top:46%;transform:translateY(-58%);aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#050605;
   box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent),7px 7px 0 color-mix(in srgb,var(--pink) 60%,transparent);
@@ -62,6 +39,7 @@
 .f0:hover video{transform:scale(1.03)}
 .f0-go{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:.55em;font:700 12px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;
   color:#1a0d14;background:var(--pink);padding:.6em .8em .68em;border-radius:.4em;box-shadow:inset 0 -.22em 0 #c2357a}
+.f0-go svg{width:.85em;height:.85em;display:block}.f0-go rect{fill:currentColor}
 .f0-cap{display:none}
 .fig.film-on>figcaption{display:none}
 .fig.film-on .f0-cap{display:block}
@@ -100,4 +78,8 @@
 .fpick-k a[aria-current]{background:var(--pink);color:#1a0d14}
 .fpick-n{margin-top:9px;color:#f2efe6}.fpick-n b{color:#ff9fcd}
 .fpick-d{color:#a3a497;margin-top:2px}
-.fpick.min .fpick-k,.fpick.min .fpick-d{display:none}
+.fpick-x{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid rgba(243,236,215,.12);color:#a3a497}
+.fpick-x span{margin-right:3px}
+.fpick-x button{all:unset;cursor:pointer;padding:4px 8px;border-radius:999px;background:rgba(243,236,215,.08);color:#f2efe6}
+.fpick-x button:hover{background:rgba(243,236,215,.18)}
+.fpick.min .fpick-k,.fpick.min .fpick-d,.fpick.min .fpick-x{display:none}

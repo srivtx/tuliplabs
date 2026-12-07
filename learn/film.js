@@ -9,15 +9,14 @@
   const YT = "https://www.youtube.com/watch?v=gou06QL8I28", LEN = 30;
   const TRI = '<svg viewBox="0 0 4 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="7"/><rect x="1" y="1" width="1" height="5"/><rect x="2" y="2" width="1" height="3"/><rect x="3" y="3" width="1" height="1"/></svg>';
   const OPTS = {
-    a: ["Cinema band", "a full-width strip under the hero plays the film silently; press it and it opens up, with sound"],
     b: ["Inside the letters", "the film plays through the TULIP letters, between the simulations; press the letters for sound"],
-    c: ["Fig. 0", "the film is the hero's first picture, beside the title; the voxel drawings are 1 to 4"],
+    c: ["Fig. 0 (chosen)", "the film is the hero's first picture, beside the title; the voxel drawings are 1 to 4"],
     d: ["Lights down", "nothing new on the page; Watch the film turns the page dark, square by square"],
     e: ["Scroll the film", "a full-screen stage after the hero; scrolling plays the film frame by frame"],
     f: ["Section under the hero", "what PR #34 shipped: a poster and side text, YouTube on press"],
   };
   const q = new URLSearchParams(location.search).get("film");
-  const K = OPTS[q] ? q : "f";
+  const K = OPTS[q] ? q : "c"; // C was chosen on 2026-12-07
   const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   if (local || q) picker();
   if (K === "f") return;
@@ -115,33 +114,6 @@
     th.querySelector(".th-x").focus({ preventScroll: true });
   }
 
-  /* ---------- A · cinema band ---------- */
-  if (K === "a") {
-    const fb = document.createElement("figure"); fb.className = "fb"; fb.id = "film";
-    fb.innerHTML = `<div class="fb-in"><video class="fb-v" loop preload="none" poster="${POSTER}"></video>
-      <div class="fb-ui"><span class="fb-tag">fig. 0 · <b>the film</b> · 30 seconds</span><button class="fb-go" type="button">${TRI}Play with sound <span>0:30</span></button></div></div>`;
-    $(".ribbon").before(fb);
-    const v = fb.querySelector("video"), btn = fb.querySelector(".fb-go"), ui = fb.querySelector(".fb-ui");
-    silent(v); whenSeen(v, fb);
-    const p = prog(v); ui.insertBefore(p, btn);
-    let big = false;
-    function grow() {
-      if (big) return; big = true; fb.classList.add("big");
-      v.src = FILM; v.loop = false; v.muted = false; v.currentTime = 0; v.play().catch(() => {});
-      btn.innerHTML = "Back to silent";
-      setTimeout(() => fb.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }), 80);
-    }
-    function shrink() {
-      big = false; fb.classList.remove("big");
-      v.src = LOOP; v.loop = true; silent(v); v.play().catch(() => {});
-      btn.innerHTML = `${TRI}Play with sound <span>0:30</span>`;
-    }
-    btn.addEventListener("click", () => (big ? shrink() : grow()));
-    v.addEventListener("click", () => (big ? (v.paused ? v.play() : v.pause()) : grow()));
-    v.addEventListener("ended", () => { if (big) shrink(); });
-    watch(() => { fb.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }); setTimeout(grow, REDUCED ? 0 : 420); });
-  }
-
   /* ---------- B · inside the letters ---------- */
   if (K === "b") {
     const v = document.createElement("video"); silent(v); v.loop = true; v.preload = "auto";
@@ -164,7 +136,30 @@
     const v = scr.querySelector("video"); silent(v); whenSeen(v, scr);
     const key = document.createElement("button"); key.type = "button"; key.className = "f0-key"; key.setAttribute("aria-label", "The film");
     key.innerHTML = TRI.replace('aria-hidden="true"', "");
-    const on = (yes) => { fig.classList.toggle("film-on", yes); yes ? (!REDUCED && !SAVE && (v.src || (v.src = LOOP), v.play().catch(() => {}))) : v.pause(); };
+    // the screen arrives the way the drawings do: in pieces. A sheet of page-coloured squares clears in a random order.
+    function reveal() {
+      if (REDUCED) return;
+      scr.querySelector("canvas")?.remove();
+      const cv = document.createElement("canvas"), r = scr.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+      if (!r.width) return;
+      cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+      cv.width = r.width * dpr; cv.height = r.height * dpr; scr.appendChild(cv);
+      const x = cv.getContext("2d"); x.scale(dpr, dpr);
+      const S = Math.max(14, Math.round(r.width / 18)), cols = Math.ceil(r.width / S), rows = Math.ceil(r.height / S);
+      x.fillStyle = getComputedStyle(document.body).backgroundColor; x.fillRect(0, 0, r.width, r.height);
+      const order = Array.from({ length: cols * rows }, (_, i) => i).sort(() => Math.random() - 0.5), t0 = performance.now(), ms = 520;
+      let k = 0;
+      (function step(now) {
+        const want = Math.min(order.length, Math.ceil(((now - t0) / ms) * order.length));
+        for (; k < want; k++) { const i = order[k]; x.clearRect((i % cols) * S, ((i / cols) | 0) * S, S + 0.5, S + 0.5); }
+        if (k < order.length) requestAnimationFrame(step); else cv.remove();
+      })(t0);
+    }
+    const on = (yes) => {
+      const was = fig.classList.contains("film-on");
+      fig.classList.toggle("film-on", yes);
+      if (yes) { if (!was) reveal(); if (!REDUCED && !SAVE) { v.src || (v.src = LOOP); v.play().catch(() => {}); } } else v.pause();
+    };
     // the ▶ key sits beside the number keys, not among them: the drawing counts its keys by position
     const row = document.createElement("div"); row.className = "f0-row";
     keys.before(row); row.append(key, keys);
@@ -172,7 +167,8 @@
     keys.addEventListener("click", (e) => { if (e.target.closest("button")) on(false); });
     scr.addEventListener("click", theater);
     scr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); theater(); } });
-    fig.classList.add("film-on");
+    on(true);
+    window.TL_FILM = { screen: scr, theater };
     watch(theater);
   }
 
@@ -216,10 +212,19 @@
     const el = document.createElement("div"); el.className = "fpick";
     let min = false; try { min = sessionStorage.getItem("tl-fpick-min") === "1"; } catch (e) {}
     const [n, d] = OPTS[K];
-    el.innerHTML = `<div class="fpick-h"><span>where the film goes · choosing</span><button type="button">${min ? "open" : "hide"}</button></div>
+    el.innerHTML = `<div class="fpick-h"><span>choosing · the film and extras</span><button type="button">${min ? "open" : "hide"}</button></div>
       <div class="fpick-k">${Object.keys(OPTS).map((k) => `<a href="?film=${k}" title="${OPTS[k][0]}" ${k === K ? 'aria-current="true"' : ""}>${k.toUpperCase()}</a>`).join("")}</div>
-      <div class="fpick-n"><b>${K.toUpperCase()}</b> · ${n}</div><div class="fpick-d">${d}</div>`;
+      <div class="fpick-n"><b>${K.toUpperCase()}</b> · ${n}</div><div class="fpick-d">${d}</div>
+      <div class="fpick-x"><span>extras</span><button type="button" data-fx="bloom">logo bloom ↻</button><button type="button" data-fx="bee">bee ↻</button><button type="button" data-fx="sound"></button></div>`;
     if (min) el.classList.add("min");
+    const snd = el.querySelector('[data-fx="sound"]');
+    const label = () => { snd.textContent = window.TL_FX && TL_FX.sound.on() ? "sound: on" : "sound: off"; };
+    setTimeout(label, 0);
+    el.querySelector(".fpick-x").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b || !window.TL_FX) return;
+      if (b.dataset.fx === "sound") { document.querySelector(`.sw-theme[aria-label="Sound"] [data-s="${TL_FX.sound.on() ? "off" : "on"}"]`)?.click(); label(); }
+      else TL_FX[b.dataset.fx]();
+    });
     el.querySelector("button").addEventListener("click", (e) => {
       min = !min; el.classList.toggle("min", min); e.target.textContent = min ? "open" : "hide";
       try { sessionStorage.setItem("tl-fpick-min", min ? "1" : "0"); } catch (er) {}
