@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instagram studio · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* Every post is a 1080 × 1350 frame (reel covers 1080 × 1920), drawn in the site's own type and colours.
+   tools/instagram.py renders each [data-post] to brand/instagram/out/<id>.png. */
+:root{--bg:#0b0c0a;--ink:#f2efe6;--muted:#a3a497;--pink:#ff6fb5;--pink-soft:#f7b6d7;--deep:#d23f87;--leaf:#3faa52;--sun:#ffd21f;--cream:#f2ede2;--paper:#1d1b17;
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-body:"IBM Plex Sans",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28;font-family:var(--f-body)}
+body.render .posts{padding:0;gap:0}
+body.render{background:transparent}
+.posts{display:flex;flex-wrap:wrap;gap:40px;padding:40px}
+.post{position:relative;width:1080px;height:1350px;overflow:hidden;background:var(--bg);color:var(--ink);flex:none}
+.post.tall{height:1920px}
+.post.light{background:var(--cream);color:var(--paper)}
+/* the film's frames: flat sky on top, texture below */
+.post .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* type */
+.h{font:400 132px/0.95 var(--f-serif);letter-spacing:-.015em}
+.h i{color:var(--pink)}
+.light .h i{color:var(--deep)}
+.h.xl{font-size:190px}.h.l{font-size:150px}.h.m{font-size:104px}.h.s{font-size:84px}
+.mono{font:400 27px/1.4 var(--f-mono);color:var(--muted)}
+.mono b{color:var(--pink-soft);font-weight:600}
+.light .mono{color:#6b665b}.light .mono b{color:var(--deep)}
+.lede{font:400 38px/1.42 var(--f-body);color:color-mix(in srgb,var(--ink) 84%,transparent);max-width:30ch}
+.light .lede{color:#3d3a33}
+.pad{position:absolute;inset:84px 84px 84px 84px}
+/* the corner marks and the sign-off, as on the site */
+.foot{position:absolute;left:84px;right:84px;bottom:70px;display:flex;justify-content:space-between;align-items:center;font:400 25px var(--f-mono);color:var(--muted)}
+.light .foot{color:#6b665b}
+.sig{display:flex;align-items:center;gap:16px;font:700 34px var(--f-display);color:var(--ink);letter-spacing:.01em}
+.light .sig{color:var(--paper)}
+.sig svg{width:44px;height:44px;display:block}
+.on-film .foot,.on-film .sig{color:rgba(243,236,215,.92)}
+.on-film .foot{text-shadow:0 2px 14px rgba(0,0,0,.55)}.on-film .sig svg{filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+.steps{position:absolute;width:54px;height:54px;color:var(--pink)}
+.steps rect{fill:currentColor}
+.key{display:inline-block;font:700 40px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:#1a0d14;background:var(--pink);
+  padding:18px 26px 24px;border-radius:12px;box-shadow:inset 0 -9px 0 #c2357a,0 10px 0 rgba(0,0,0,.35);transform:rotate(-5deg)}
+.slide-n{position:absolute;right:84px;top:84px;font:400 25px var(--f-mono);color:var(--muted)}
+.chip{display:inline-flex;gap:12px;align-items:center;font:400 27px var(--f-mono);color:var(--muted)}
+.chip::before{content:"";width:14px;height:14px;background:var(--pink);border-radius:2px}
+.dot-leaf::before{background:var(--leaf)}.dot-sun::before{background:var(--sun)}
+/* a browser window for real screens of the site */
+.win{position:absolute;border-radius:22px;overflow:hidden;background:#0f100e;box-shadow:0 0 0 2px rgba(243,236,215,.12),16px 16px 0 color-mix(in srgb,var(--pink) 60%,transparent)}
+.win .bar{height:44px;background:#171915;display:flex;align-items:center;gap:10px;padding:0 18px}
+.win .bar i{width:13px;height:13px;border-radius:50%;background:#3a3d35}
+.win .bar span{margin-left:16px;font:400 19px var(--f-mono);color:#7d7f73}
+.win img{display:block;width:100%}
+.preview{display:none}
+</style>
+</head>
+<body>
+<div class="posts" id="posts"></div>
+<script>
+const LOGO = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">${[".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."]
+  .map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${{ p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" }[c]}"/>`).join("")).join("")}</svg>`;
+const STEP_A = '<svg class="steps" viewBox="0 0 3 3"><rect x="1" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/></svg>';
+const STEP_B = '<svg class="steps" viewBox="0 0 3 3"><rect x="0" y="2" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/></svg>';
+const at = (svg, css) => svg.replace('class="steps"', `class="steps" style="${css}"`);
+const sig = (left = "tuliplabs.srivtx.xyz") => `<div class="foot"><span>${left}</span><span class="sig">${LOGO}Tulip Labs</span></div>`;
+const S = "src/";
+
+/* id, classes, html. Numbers are the posting order; the grid shows the newest top left. */
+const POSTS = [
+  // 1 · launch: the film's first shot, the crest with the pink stitch
+  ["p1", "on-film", `<img class="bgimg" src="${S}film-1.5.webp" alt="">
+    <div class="pad" style="top:150px"><p class="mono" style="color:rgba(243,236,215,.75)">today · <b>free to learn</b></p>
+      <p class="h l" style="margin-top:34px;color:#f3ecd7">Tulip Labs<br>is <i>open.</i></p>
+      <p class="lede" style="margin-top:40px;color:rgba(243,236,215,.86)">Hard ideas in computer science, maths and modelling, learnt by playing with simulations.</p></div>
+    ${sig("link in bio")}`],
+
+  // 2 · the film as a reel: this is its cover
+  ["p2", "tall on-film", `<img class="bgimg" src="${S}reel-cover.webp" alt="">
+    <div class="pad" style="top:200px;text-align:center"><p class="mono" style="color:rgba(243,236,215,.75)">fig. 0 · <b>the film</b> · 30 seconds</p></div>
+    <div style="position:absolute;left:0;right:0;bottom:250px;text-align:center"><span class="sig" style="justify-content:center;color:#f3ecd7">${LOGO}Tulip Labs</span></div>`],
+
+  // 3 · carousel: the letters
+  ["p3a", "", `${at(STEP_A, "right:90px;top:330px")}
+    <div class="pad"><p class="mono"><b>231</b> chapters · <b>10</b> tracks · one garden</p>
+      <img src="${S}letters-bfs-dark.webp" alt="" style="display:block;width:100%;margin-top:120px">
+      <p class="h" style="margin-top:70px">Hard ideas<br>you can <i>poke.</i></p></div>
+    ${sig("swipe →")}`],
+  ["p3b", "", `<span class="slide-n">2 / 5</span>
+    <div class="pad"><p class="chip">running inside the letters</p>
+      <img src="${S}letters-bfs-dark.webp" alt="" style="display:block;width:100%;margin-top:150px">
+      <p class="h m" style="margin-top:90px">A breadth-first search <i>floods</i> the letters,</p>
+      <p class="mono" style="margin-top:30px">DSA · chapter 19</p></div>${sig()}`],
+  ["p3c", "", `<span class="slide-n">3 / 5</span>
+    <div class="pad"><p class="chip dot-leaf">running inside the letters</p>
+      <img src="${S}letters-life-dark.webp" alt="" style="display:block;width:100%;margin-top:150px">
+      <p class="h m" style="margin-top:90px">the Game of Life <i>lives</i> in them,</p>
+      <p class="mono" style="margin-top:30px">Complexity · chapter 6</p></div>${sig()}`],
+  ["p3d", "light", `<span class="slide-n">4 / 5</span>
+    <div class="pad"><p class="chip dot-sun">running inside the letters</p>
+      <img src="${S}letters-sand-light.webp" alt="" style="display:block;width:100%;margin-top:150px">
+      <p class="h m" style="margin-top:90px">and a sandpile <i>topples</i> through them.</p>
+      <p class="mono" style="margin-top:30px">Complexity · chapter 8</p></div>${sig()}`],
+  ["p3e", "", `<span class="slide-n">5 / 5</span>${at(STEP_B, "left:90px;bottom:250px")}
+    <div class="pad" style="top:260px"><p class="h xl">Watch it<br><i>move.</i></p>
+      <p class="lede" style="margin-top:60px">Then write the code yourself, beat the hidden tests, and watch your garden bloom.</p>
+      <p style="margin-top:80px"><span class="key">Free to learn</span></p></div>${sig("link in bio")}`],
+
+  // 4 · 5 · 6 · one sentence across the middle row, read left to right: Watch it move. · Poke it. · Build it.
+  ["p4", "on-film", `<img class="bgimg" src="${S}film-10.5.webp" alt="">
+    <div class="pad" style="top:250px;text-align:center"><p class="h xl" style="color:var(--paper)">Build <i style="color:var(--deep)">it.</i></p></div>
+    ${sig("3 / 3")}`],
+  ["p5", "on-film", `<img class="bgimg" src="${S}film-9.5.webp" alt="">
+    <div class="pad" style="top:250px;text-align:center"><p class="h xl" style="color:#fff6fb">Poke <i style="color:#1a0d14">it.</i></p></div>
+    <div class="foot" style="color:rgba(255,246,251,.85)"><span>2 / 3</span><span class="sig" style="color:#fff6fb">${LOGO}Tulip Labs</span></div>`],
+  ["p6", "on-film", `<img class="bgimg" src="${S}film-6.5.webp" alt="">
+    <div class="pad" style="top:250px;text-align:center"><p class="h xl" style="color:#eaf3ff">Watch it <i style="color:var(--pink-soft)">move.</i></p></div>
+    ${sig("1 / 3")}`],
+
+  // 7 · carousel: you build real things
+  ["p7a", "", `<img src="${S}voxel-2-dark.webp" alt="" style="position:absolute;left:150px;top:170px;width:780px;">
+    <div class="pad" style="top:auto;bottom:190px"><p class="h">Every chapter<br>is a <i>build.</i></p>
+      <p class="mono" style="margin-top:30px">fig. 2 · <b>one tulip</b>, built one row of blocks at a time</p></div>${sig("swipe →")}`],
+  ["p7b", "", `<span class="slide-n">2 / 4</span>
+    <div class="pad"><p class="h m">Rebuild git, SQL,<br>a CPU and a <i>tiny GPT.</i></p>
+      <p class="mono" style="margin-top:30px">Build your own X · <b>53</b> chapters</p></div>
+    <div class="win" style="left:84px;right:84px;top:520px"><div class="bar"><i></i><i></i><i></i><span>tuliplabs.srivtx.xyz/build</span></div><img src="${S}shot-build.webp" alt=""></div>${sig()}`],
+  ["p7c", "", `<span class="slide-n">3 / 4</span>
+    <div class="pad"><p class="h m">Push traffic at a system<br>and watch it <i>bend.</i></p>
+      <p class="mono" style="margin-top:30px">Wind Tunnel · <b>12</b> experiments</p></div>
+    <div class="win" style="left:84px;right:84px;top:520px"><div class="bar"><i></i><i></i><i></i><span>tuliplabs.srivtx.xyz/tunnel</span></div><img src="${S}shot-tunnel.webp" alt=""></div>${sig()}`],
+  ["p7d", "light", `<span class="slide-n">4 / 4</span>${at(STEP_A, "right:110px;top:300px")}
+    <div class="pad" style="top:300px"><p class="h l">See every part,<br>then <i>write it.</i></p>
+      <p class="lede" style="margin-top:60px">Each step adds one real part. Pass the last test and it ships.</p>
+      <p style="margin-top:80px"><span class="key">Start building</span></p></div>${sig("link in bio")}`],
+
+  // 8 · six tulips, sorted by height
+  ["p8", "light", `<img src="${S}voxel-3-light.webp" alt="" style="position:absolute;left:90px;top:230px;width:900px;">
+    <div class="pad"><p class="mono">fig. 3 · <b>six tulips</b></p></div>
+    <div class="pad" style="top:auto;bottom:190px"><p class="h">Sorted by <i>height.</i></p>
+      <p class="mono" style="margin-top:26px">DSA · from Big-O to Codeforces, one pattern at a time</p></div>${sig()}`],
+
+  // 9 · the garden
+  ["p9", "", `<img src="${S}voxel-4-dark.webp" alt="" style="position:absolute;left:110px;top:200px;width:860px;">
+    <div class="pad"><p class="mono">fig. 4 · <b>your garden</b></p></div>
+    <div class="pad" style="top:auto;bottom:190px"><p class="h">Keep <i>growing.</i></p>
+      <p class="mono" style="margin-top:26px">every chapter you finish blooms</p></div>${sig()}`],
+];
+const only = new URLSearchParams(location.search).get("post");
+if (only) document.body.classList.add("render");
+document.getElementById("posts").innerHTML = POSTS.filter(([id]) => !only || id === only)
+  .map(([id, cls, html]) => `<section class="post ${cls}" data-post="${id}">${html}</section>`).join("");
+</script>
+</body>
+</html>
