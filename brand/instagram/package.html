@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#KillTheSheet · Here lies the highest package · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* #KillTheSheet funeral no. 2: the highest package, as a 1080 × 1920 reel.
+   The billboard's pole is one student's bar, drawn to the same scale as everyone else's (8 px per lakh):
+   the camera rides it down 7 200 px to the other 99. An example batch of 100, so the maths is exact:
+   one ₹9 crore offer drags the average far above almost everyone; the median stays with the middle student.
+   The headstone joins the sheet's grave from funeral no. 1. setT(0…1) scrubs it; ?s=<seconds> shows one moment. */
+:root{--cream:#f3ecd7;--ink:#1d1b17;--pink:#ff6fb5;--deep:#d23f87;--sun:#ffd21f;--leaf:#5fd16f;--muted:rgba(243,236,215,.7);
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0b0c0a;color:var(--cream)}
+canvas{position:absolute;inset:0}
+.L{position:absolute;left:0;right:0;text-align:center;transform-origin:50% 0}
+.serif{font:400 124px/.95 var(--f-serif);letter-spacing:-.015em;text-shadow:0 0 18px #0b0c0a,0 0 36px #0b0c0a,0 0 60px #0b0c0a}
+.L .mono{text-shadow:0 0 10px #0b0c0a,0 0 22px #0b0c0a}
+.serif i{color:var(--pink)}
+.serif u{text-decoration:none;color:var(--sun)}
+.serif em{font-style:italic;color:var(--leaf)}
+.mono{font:400 28px/1.45 var(--f-mono);color:var(--muted);letter-spacing:.02em}
+.mono b{color:var(--pink);font-weight:600}
+.key{display:inline-block;font:700 44px/1 var(--f-display);letter-spacing:.04em;color:#1a0d14;background:var(--pink);
+  padding:18px 28px 26px;border-radius:12px;box-shadow:inset 0 -9px 0 #c2357a,0 10px 0 rgba(0,0,0,.3);transform:rotate(-4deg)}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display)}
+.sig svg{width:42px;height:42px}
+</style>
+</head>
+<body>
+<section class="post" data-post="pkg-reel">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="L" id="top" style="top:300px"><p class="mono">#killthesheet</p></div>
+  <div class="L" id="h-a" style="top:380px"><p class="serif">₹9 crore ka<br><u>package.</u></p>
+    <p class="mono" style="margin-top:30px">this season's record campus offer · reported</p></div>
+  <div class="L" id="h-b" style="top:380px"><p class="serif">Tumhara<br><i>kitna</i> hai?</p>
+    <p class="mono" style="margin-top:30px">the other 99 students in the batch</p></div>
+  <div class="L" id="h-c" style="top:380px"><p class="serif">The average:<br><u id="avg-t">₹18 L.</u></p>
+    <p class="mono" style="margin-top:30px"><b id="below-t">93 of 100</b> students earn less than that</p></div>
+  <div class="L" id="h-d" style="top:380px"><p class="serif">The middle student:<br><em id="med-t">₹8 L.</em></p>
+    <p class="mono" style="margin-top:30px">that's the median. one giant offer can't move it</p></div>
+  <div class="L" id="h-x" style="top:380px"><p class="serif">The billboard shows<br><u>one</u> student.</p>
+    <p class="mono" style="margin-top:30px">1 of 100. the other 99 aren't on it</p></div>
+  <div class="L" id="h-e" style="top:380px"><p class="serif">Here lies<br>the highest package.</p></div>
+  <div class="L" id="h-f" style="top:380px"><p class="serif">Rankings use<br>the <em>median.</em></p>
+    <p class="mono" style="margin-top:30px">India's NIRF ranking scores median salary, not the highest</p>
+    <p class="mono" style="margin-top:6px;font-size:24px">why one giant breaks the average: probability, chapter 6 · free</p></div>
+  <div class="L" id="h-share" style="top:1600px"><p><span class="key">#KillTheSheet</span></p>
+    <p class="mono" style="margin-top:40px;font-size:29px;color:#f3ecd7">send this to the friend choosing a college<br>by its highest package</p>
+    <p style="margin-top:22px"><span class="sig" id="sig" style="color:#f3ecd7"></span></p></div>
+</section>
+<script>
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c", s: "#8a5a3b" };
+const LEAF = ["g..G..g", "gg.G.gg", ".ggGgg."];
+const TULIP = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", ...LEAF];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${TULIP.map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#e8f4ff" };
+
+// an example batch of 100: 99 offers spread around ₹8 L (lognormal, deterministic), and one ₹9 crore
+const zq = (p) => { const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239],
+  b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572], c = [-.007784894002430293, -.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783],
+  d = [.007784695709041462, .3224671290700398, 2.445134137142996, 3.754408661907416], q = p < .5 ? p : 1 - p, t = Math.sqrt(-2 * Math.log(q));
+  const z = (((((c[0] * t + c[1]) * t + c[2]) * t + c[3]) * t + c[4]) * t + c[5]) / ((((d[0] * t + d[1]) * t + d[2]) * t + d[3]) * t + 1);
+  return p < .5 ? z : -z; };
+const RAW = Array.from({ length: 99 }, (_, i) => Math.round(Math.min(46, Math.max(3.6, 8 * Math.exp(.55 * zq((i + .5) / 99)))) * 10) / 10);
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const ORDER = RAW.map((v) => [v, rnd()]).sort((a, b) => a[1] - b[1]).map((a) => a[0]);
+const GIANT = 900, GI = 95;                                         // ₹9 crore = 900 lakh, standing 96th in the row
+const V = [...ORDER.slice(0, GI), GIANT, ...ORDER.slice(GI)];
+const SORTED = V.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]), RANK = Array(100); SORTED.forEach(([, i], r) => (RANK[i] = r));
+const AVG = V.reduce((a, b) => a + b, 0) / 100, MED = (SORTED[49][0] + SORTED[50][0]) / 2, BELOW = V.filter((v) => v < AVG).length;
+const AVG_NO = (V.reduce((a, b) => a + b, 0) - GIANT + MED) / 100;
+document.getElementById("avg-t").textContent = `₹${AVG.toFixed(1)} L.`;
+document.getElementById("med-t").textContent = `₹${MED.toFixed(1)} L.`;
+document.getElementById("below-t").textContent = `${BELOW} of 100`;
+window.FACTS = { AVG, MED, BELOW, AVG_NO, MAX99: Math.max(...RAW), MIN: Math.min(...RAW) };
+
+const DUR = 21, K = 12;                                             // 12 px per lakh
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+const lerp = (a, b, t) => a + (b - a) * t, clamp = (v) => Math.min(1, Math.max(0, v));
+const ease = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; }, out3 = (v) => 1 - (1 - clamp(v)) ** 3;
+const mix = (a, b, t) => { const h = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); const A = h(a), B = h(b);
+  return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(",")})`; };
+function sprite(rows, pal, px, py, P, flip) { rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c];
+  x.fillRect(Math.round(px + (flip ? r.length - 1 - i : i) * P), Math.round(py + j * P), P, P); })); }
+function headstone(px, py, P, lines) {
+  const W = 20, H = 24, top = [6, 3, 2, 1, 1];
+  for (let j = 0; j < H; j++) { const a = top[j] ?? 0;
+    for (let i = a; i < W - a; i++) { const edge = i === a || i === W - 1 - a || j === 0;
+      x.fillStyle = edge ? "#34352f" : i > W - 5 - a ? "#4f514a" : "#6a6c64"; x.fillRect(px + i * P, py + j * P, P, P); } }
+  x.textAlign = "center"; x.fillStyle = "#2a2b26"; const cx = px + W * P / 2;
+  lines.forEach(([txt, font, yy]) => { x.font = font.replace(/(\d*\.?\d+)\*/, (m, f) => `${f * P}px `); x.fillText(txt, cx, py + yy * P); });
+}
+function candle(px, py, P, t, k, alpha = 1) {
+  x.globalAlpha = alpha; const f = Math.floor(t * 9 + k * 3) % 3, flame = [["..y..", ".yoy.", ".yoy."], [".y...", ".yoy.", ".yoy."], ["...y.", ".yoy.", ".yoy."]][f];
+  sprite(flame, { y: "#ffd21f", o: "#ff8a3d" }, px, py, P);
+  for (let j = 3; j < 9; j++) { x.fillStyle = "#efe6cf"; x.fillRect(px + P, py + j * P, P * 3, P); x.fillStyle = "#cfc4a8"; x.fillRect(px + P * 3, py + j * P, P, P); }
+  const g = x.createRadialGradient(px + P * 2.5, py + P * 1.5, 0, px + P * 2.5, py + P * 1.5, P * 9);
+  g.addColorStop(0, "rgba(255,190,90,.22)"); g.addColorStop(1, "rgba(255,190,90,0)"); x.fillStyle = g; x.fillRect(px - P * 7, py - P * 8, P * 19, P * 19); x.globalAlpha = 1;
+}
+const STARS = Array.from({ length: 70 }, (_, i) => [((i * 7919) % 1080), ((i * 104729) % 1920), (i % 3) + 1]);
+function billboard(px, by, s, cracked) {                                // on top of the pole at px, bottom edge at by
+  const w = 600, h = 300, cx = Math.min(px, 1080 - w / 2 - 20 + CAMX), X0 = cx - w / 2, Y0 = by - h - 40;
+  x.fillStyle = "#3a3a36"; x.fillRect(px - 40, Y0 + h, 12, 40); x.fillRect(px + 28, Y0 + h, 12, 40); x.fillRect(px - 40, Y0 + h + 28, 80, 12);     // the bracket
+  x.fillStyle = "#1a0d14"; x.fillRect(X0, Y0, w, h); x.fillStyle = "#d23f87"; x.fillRect(X0, Y0, w, 12); x.fillRect(X0, Y0 + h - 12, w, 12); x.fillRect(X0, Y0, 12, h); x.fillRect(X0 + w - 12, Y0, 12, h);
+  for (let i = 0; i < 20; i++) { const on = (i + Math.floor(s * 6)) % 2 === 0; x.fillStyle = on ? "#ffd21f" : "#6b5a1a";
+    x.fillRect(X0 + 18 + i * 29, Y0 + 22, 12, 12); x.fillRect(X0 + 18 + i * 29, Y0 + h - 34, 12, 12); }
+  x.textAlign = "center"; x.fillStyle = "#f3ecd7"; x.font = '700 30px "Pixelify Sans"'; x.fillText("HIGHEST PACKAGE", cx, Y0 + 84);
+  x.fillStyle = "#ffd21f"; x.font = '700 104px "Pixelify Sans"'; x.fillText("₹9 CRORE!", cx, Y0 + 186);
+  x.fillStyle = "#ff6fb5"; x.font = '700 30px "Pixelify Sans"'; x.fillText("PLACEMENTS 2026", cx, Y0 + 238);
+  if (cracked) { x.strokeStyle = "#0b0c0a"; x.lineWidth = 8; x.beginPath(); x.moveTo(cx - 40, Y0); x.lineTo(cx + 10, Y0 + 110); x.lineTo(cx - 30, Y0 + 180); x.lineTo(cx + 30, Y0 + h); x.stroke(); }
+}
+function ground(gy) {
+  if (gy > 1920) return;
+  const a = Math.floor(CAMX / 12) * 12 - 24;
+  x.fillStyle = "#1a1511"; x.fillRect(a, gy, 1140, 1920 - gy); x.fillStyle = "#120e0b"; x.fillRect(a, gy + 22, 1140, 6);
+  x.fillStyle = "#22361f"; for (let gx = a; gx < a + 1140; gx += 12) x.fillRect(gx, gy - (((gx / 12) % 3) === 0 ? 12 : 0), 12, 22);
+}
+
+// the timeline, in seconds
+const T = { a: [0, 2.7], pan: [2.6, 6.0], b: [4.9, 6.9], c: [7.0, 9.7], d: [9.8, 12.7], sink: [12.8, 14.3], e: [14.2, 16.2], cam: [12.9, 14.2], f: [16.5, 21] };
+let CAMX = 0;
+function draw(s) {
+  x.clearRect(0, 0, 1080, 1920);
+  const offY = lerp(1270 + GIANT * K, 1500, ease((s - T.pan[0]) / (T.pan[1] - T.pan[0])));
+  const camX = CAMX = lerp(0, 834, ease((s - T.cam[0]) / (T.cam[1] - T.cam[0])));
+  const shake = s > 14.25 && s < 14.7 ? Math.sin(s * 95) * 9 * (1 - (s - 14.25) / .45) : 0;
+  // the night, with stars sliding past as the camera rides down the pole
+  x.fillStyle = "#0b0c0a"; x.fillRect(0, 0, 1080, 1920);
+  STARS.forEach(([sx, sy, sz], i) => { const y = ((sy + (offY - 1500) * .06) % 1920 + 1920) % 1920;
+    if (y > offY - 80 || (sx > 100 && sx < 980 && y > 280 && y < 760)) return; x.globalAlpha = .3 + .3 * Math.sin(s * 2 + i); x.fillStyle = "#f3ecd7"; x.fillRect(sx - camX * .2, y, sz * 3, sz * 3); });
+  x.globalAlpha = 1;
+  x.save(); x.translate(-camX + shake, 0);
+  // the row: 100 bars, 9 px wide; the sort puts each in its rank
+  const sortT = out3((s - 10.0) / 1.0), barsOut = clamp((s - 14.6) / .6);
+  const su = clamp((s - T.sink[0]) / (T.sink[1] - T.sink[0])), sinkT = su < .53 ? .86 * ease(su / .53) : .86 + .14 * ((su - .53) / .47) ** 2;
+  let poleX = 0, poleTop = 0;
+  V.forEach((v, i) => { const pos = lerp(i, RANK[i], sortT), bx = 40 + pos * 10;
+    if (i === GI) { poleX = bx + 4.5; poleTop = -GIANT * K * (1 - sinkT); return; }
+    const g = out3((s - 4.9 - (i % 20) * .025) / .6); if (g <= 0) return;
+    const h = v * K * g; let col = "#cfc6b1";
+    if (s > 7.4) col = v < AVG ? mix("#cfc6b1", "#ff6fb5", clamp((s - 7.4) / .5)) : "#5fd16f";
+    if (s > 11.1 && Math.abs(RANK[i] - 49.5) < 1) col = "#5fd16f";
+    x.globalAlpha = 1 - barsOut; x.fillStyle = col; x.fillRect(bx, offY - h, 9, h); x.globalAlpha = 1; });
+  // the giant: a gold pole up to the billboard, with the crores marked on the way down
+  if (poleTop < -2) { const top = offY + poleTop; x.fillStyle = "#ffd21f"; x.fillRect(poleX - 4.5, top, 9, offY - top);
+    x.fillStyle = "rgba(255,210,31,.18)"; x.fillRect(poleX - 14, top, 28, offY - top);
+    if (s < 7.5) { x.font = '700 30px "Pixelify Sans"'; x.textAlign = "left";
+      for (let c = 1; c <= 8; c++) { const y = offY - c * 100 * K; if (y < -40 || y > 1960) continue;
+        x.fillStyle = "#ffd21f"; x.fillRect(poleX - 40, y - 3, 26, 6); x.fillStyle = "rgba(243,236,215,.75)"; x.textAlign = "right"; x.fillText(`₹${c} crore`, poleX - 52, y + 10); } } }
+  if (s < T.sink[1] + .02) { const bb = offY + poleTop; if (bb > -400 && bb < 2300) billboard(poleX, Math.min(bb, offY + 360 * clamp((s - T.sink[1] + .25) / .25)), s, s > 12.9); }
+  // the average: dragged up by the one giant
+  if (s > 7.0 && s < 15) { const ay = offY - AVG * K, a = clamp((s - 7.0) / .4) * (1 - barsOut) * (s > 11 ? .55 : 1);
+    x.globalAlpha = a; x.strokeStyle = "#ffd21f"; x.lineWidth = 5; x.setLineDash([18, 12]); x.beginPath(); x.moveTo(30, ay); x.lineTo(1050, ay); x.stroke(); x.setLineDash([]);
+    x.font = '700 34px "Pixelify Sans"'; x.textAlign = "left"; x.fillStyle = "#ffd21f"; x.fillText(`average ₹${AVG.toFixed(1)} L`, 40, ay - 18); x.globalAlpha = 1; }
+  // the median: the middle student
+  if (s > 11.0 && s < 15) { const my = offY - MED * K, a = clamp((s - 11.0) / .4) * (1 - barsOut);
+    x.globalAlpha = a; x.strokeStyle = "#5fd16f"; x.lineWidth = 5; x.beginPath(); x.moveTo(30, my); x.lineTo(1050, my); x.stroke();
+    x.font = '700 34px "Pixelify Sans"'; x.textAlign = "left"; x.fillStyle = "#5fd16f"; x.fillText(`median ₹${MED.toFixed(1)} L`, 40, my - 18); x.globalAlpha = 1; }
+  ground(offY);
+  // the grave where the pole went down, then its stone; the sheet's grave from funeral no. 1 beside it
+  const GX = 1034, gy = 1500;
+  if (s > 14.3) { const rise = out3((s - 14.3) / .4), M = ["....mmmmmmmmmmmm....", "..mmmmmmmmmmmmmmmm..", "mmmmmmmmmmmmmmmmmmmm"];
+    x.save(); x.beginPath(); x.rect(-2000, 0, 5000, gy + 1); x.clip(); sprite(M, { m: "#2b2119" }, GX - 140, gy - 42 * rise, 14); x.restore();
+    if (s < 15) { x.globalAlpha = 1 - (s - 14.3) / .7; x.fillStyle = "#6b5a46"; for (let k = 0; k < 14; k++) { const t = s - 14.3, dx = (k - 7) * 22 * (1 + t * 4), dy = -60 * Math.sin(k * 1.3 + 1) * (1 - t) - 20; x.fillRect(GX + dx, gy + dy, 10, 10); } x.globalAlpha = 1; } }
+  const P = 13;
+  if (s > 14.5) { const up = out3((s - 14.5) / .5), sy = gy - 24 * P * up;
+    x.save(); x.beginPath(); x.rect(-2000, 0, 5000, gy); x.clip();
+    headstone(1194, sy, P, [["R.I.P.", '700 4.4*"Pixelify Sans"', 8.4], ["THE HIGHEST", '700 2.1*"Pixelify Sans"', 12.2], ["PACKAGE", '700 2.1*"Pixelify Sans"', 14.6],
+      ["₹9 crore", '400 1.7*"IBM Plex Mono"', 17.6], ["paid to 1 student", '400 1.35*"IBM Plex Mono"', 20.4]]);
+    x.restore();
+    candle(1140, gy - 9 * P, P, s, 0, clamp((s - 15) / .4)); candle(1462, gy - 9 * P, P, s, 1, clamp((s - 15.1) / .4)); }
+  {
+    headstone(1530, gy - 24 * P, P, [["R.I.P.", '700 4.4*"Pixelify Sans"', 8.4], ["THE SHEET", '700 2.1*"Pixelify Sans"', 12.6], ["2019 – 2026", '400 1.7*"IBM Plex Mono"', 15.8],
+      ["solved 455", '400 1.35*"IBM Plex Mono"', 19], ["understood 0", '400 1.35*"IBM Plex Mono"', 20.8]]);
+    sprite(TULIP, C, 1800, gy - 10 - 7 * 10, 10);
+  }
+  // the bee: in for the median, then to the new stone
+  if (s > 10.2) { let bx, by; const mx = 40 + 49.5 * 10;
+    if (s < 12.8) { const k = out3((s - 10.2) / 1.0); bx = lerp(1180, mx - 63, k); by = lerp(900, offY - MED * K - 230, k) + Math.sin(s * 6) * 8; }
+    else { const k = ease((s - 12.8) / 2.2); bx = lerp(mx - 63, 1324 - 63, k); by = lerp(offY - MED * K - 230, gy - 24 * P - 150, k) + Math.sin(s * 5) * 8; }
+    sprite(Math.floor(s * 18) % 2 ? BEE_UP : BEE_DN, BC, bx, by, 14, false);
+    if (s > 11.0 && s < 12.8) { x.globalAlpha = clamp((s - 11.0) / .3); x.fillStyle = "#3faa52"; x.fillRect(bx + 63 - 70, by + 110, 140, 54); x.font = '700 32px "Pixelify Sans"'; x.textAlign = "center"; x.fillStyle = "#f3ecd7"; x.fillText(`₹${MED.toFixed(1)} L`, bx + 63, by + 148); x.globalAlpha = 1; }
+  }
+  x.restore();
+  // the words
+  const show = (id, o, sc = 1) => { const e = document.getElementById(id); e.style.opacity = o; e.style.transform = `scale(${sc})`; };
+  const fade = (s, [a, b]) => clamp((s - a) / .35) * (1 - clamp((s - b) / .3));
+  show("top", clamp((s - .1) / .4) * (1 - clamp((s - T.f[0] + .3) / .3) * 0));
+  show("h-a", fade(s, T.a), .94 + .06 * out3(s / 2));
+  show("h-b", fade(s, T.b), .94 + .06 * out3((s - T.b[0]) / 1.5));
+  show("h-c", fade(s, T.c));
+  show("h-d", fade(s, T.d));
+  show("h-x", fade(s, [12.85, 14.0]));
+  show("h-e", fade(s, T.e), .94 + .06 * out3((s - T.e[0]) / 1.5));
+  show("h-f", clamp((s - T.f[0]) / .35), .94 + .06 * out3((s - T.f[0]) / 1.5));
+  show("h-share", clamp((s - 17.6) / .5));
+}
+window.setT = (t) => draw(t * DUR);
+window.TIMES = { T, DUR };
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+document.fonts.ready.then(() => draw(+(q.get("s") ?? 8)));
+</script>
+</body>
+</html>

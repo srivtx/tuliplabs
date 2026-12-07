@@ -163,3 +163,44 @@ at(film_phrase(8.32, 3.4, 1.2) * 3.0, 18.9, d2)
 at(film_phrase(27.21, 4.2, 1.6) * 3.0, 22.6, d2)
 write(os.path.join(out, "day2.wav"), d2[: int(27 * SR)])
 print("wrote day2.wav")
+
+# #KillTheSheet funeral no. 2, the highest package (brand/instagram/package.html, 21 s).
+# A neon hum and a bright two-note sting for the billboard; a falling whoosh as the camera rides the pole down, with a
+# tick at each crore marker it passes; the batch pops up; a low tone when 92 of 100 turn pink under the average;
+# a clatter of clicks while the bars sort, the chime on the median; the billboard cracks, falls, thuds into its grave,
+# and the film's piano plays it out.
+def hum(dur):
+    n = int(dur * SR); t = np.arange(n) / SR
+    x = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((120, .5), (240, .3), (360, .15))) * (1 + .3 * np.sin(2 * np.pi * 6 * t))
+    return x * np.clip(t / .2, 0, 1) * np.clip((dur - t) / .8, 0, 1) * .05
+
+def whoosh(dur, f0=4000, f1=300):
+    n = int(dur * SR); t = np.arange(n) / SR; out = np.zeros(n); noise = rng.uniform(-1, 1, n); step = int(.02 * SR)
+    for i in range(0, n, step):                                              # a band-pass sliding down, block by block
+        fc = f0 * (f1 / f0) ** (i / n); seg = noise[max(0, i - 2000): i + step]
+        y = sosfilt(butter(2, [fc * .7, fc * 1.4], "bandpass", fs=SR, output="sos"), seg)[-(min(step, n - i)):]
+        out[i:i + len(y)] = y
+    return out * np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 1.5 * .5
+
+def thud():
+    n = int(.8 * SR); t = np.arange(n) / SR
+    x = np.sin(2 * np.pi * np.cumsum(70 * (40 / 70) ** np.clip(t / .3, 0, 1)) / SR) * np.exp(-t / .18) * .9
+    at(crack() * .8, 0, x); return x
+
+pk = np.zeros(int(21.5 * SR))
+at(hum(3.0), 0, pk); at(chime() * 1.2, 0.35, pk)
+at(whoosh(3.4), 2.6, pk)
+ease_io = lambda v: 2 * v * v if v < .5 else 1 - (-2 * v + 2) ** 2 / 2
+offs = [(t, 1270 + 900 * 12 + (1500 - 1270 - 900 * 12) * ease_io(min(1, max(0, (t - 2.6) / 3.4)))) for t in np.arange(2.6, 6.0, 0.002)]
+for c in range(8, 0, -1):                                                    # the crore markers crossing mid-screen
+    hit = next((t for t, o in offs if o - c * 1200 <= 960), None)
+    if hit: at(click(1.3, True), hit, pk)
+for k in range(10): at(click(0.8 + k * .05, True) * .7, 4.9 + k * .055, pk)  # the batch pops up
+at(click(1.5), 7.0, pk); at(drop_tone() * .8, 7.4, pk)
+for k in range(24): at(click(0.9 + k * .03, True) * .6, 10.0 + k * .04, pk)   # the sort
+at(chime(), 11.0, pk)
+at(crack() * .7, 12.9, pk); at(thud(), 14.25, pk); at(crack() * .5, 14.55, pk)
+at(film_phrase(2.32, 3.0, 1.0) * 3.2, 14.5, pk)
+at(film_phrase(27.21, 3.9, 1.6) * 3.0, 17.2, pk)
+write(os.path.join(out, "package.wav"), pk[: int(21 * SR)])
+print("wrote package.wav")
