@@ -55,6 +55,13 @@ body.render{background:transparent}
 .win .bar span{margin-left:16px;font:400 19px var(--f-mono);color:#7d7f73}
 .win img{display:block;width:100%}
 .preview{display:none}
+/* the "open" carousel (o1-o7): the first set cleaned into one post. One count, and the footer on a chip so it reads over any photo */
+.o .foot{left:72px;right:72px;bottom:62px}
+.o .foot>span{background:rgba(11,12,10,.72);color:rgba(243,236,215,.92);padding:8px 16px;border-radius:10px;text-shadow:none}
+.o .foot .sig{color:#f3ecd7}
+.o.chip-light .foot>span{background:rgba(247,244,236,.9);color:#6b665b}
+.o.chip-light .foot .sig{color:var(--paper)}
+.o .sig svg{width:40px;height:40px;filter:none}
 </style>
 </head>
 <body>
@@ -148,6 +155,38 @@ const POSTS = [
     <div class="pad" style="top:auto;bottom:190px"><p class="h">Keep <i>growing.</i></p>
       <p class="mono" style="margin-top:26px">every chapter you finish blooms</p></div>${sig()}`],
 ];
+
+/* The first set as one carousel, cleaned: the dotted letters and the reel cover left out, the method in order
+   (watch, poke, build), the figures numbered 1-3, one slide count, and the link on the last slide. */
+const N = 7, foot = (n) => `<div class="foot"><span>${n === 1 ? "swipe →" : `${n} / ${N}`}</span><span class="sig">${LOGO}Tulip Labs</span></div>`;
+POSTS.push(
+  ["o1", "o on-film", `<img class="bgimg" src="${S}film-1.5.webp" alt="">
+    <div class="pad" style="top:150px"><p class="mono" style="color:rgba(243,236,215,.75)">today · <b>free to learn</b></p>
+      <p class="h l" style="margin-top:34px;color:#f3ecd7">Tulip Labs<br>is <i>open.</i></p>
+      <p class="lede" style="margin-top:40px;color:rgba(243,236,215,.86)">Hard ideas in computer science, maths and modelling, learnt by playing with simulations.</p></div>
+    ${foot(1)}`],
+  ["o2", "o on-film", `<img class="bgimg" src="${S}film-6.5.webp" alt="">
+    <div class="pad" style="top:250px;text-align:center"><p class="h xl" style="color:#eaf3ff">Watch it <i style="color:var(--pink-soft)">move.</i></p></div>
+    ${foot(2)}`],
+  ["o3", "o on-film", `<img class="bgimg" src="${S}film-9.5.webp" alt="">
+    <div class="pad" style="top:250px;text-align:center"><p class="h xl" style="color:#fff6fb">Poke <i style="color:#1a0d14">it.</i></p></div>
+    ${foot(3)}`],
+  ["o4", "o on-film chip-light", `<img class="bgimg" src="${S}film-10.5.webp" alt="">
+    <div class="pad" style="top:250px;text-align:center"><p class="h xl" style="color:var(--paper)">Build <i style="color:var(--deep)">it.</i></p></div>
+    ${foot(4)}`],
+  ["o5", "o", `<img src="${S}voxel-2-dark.webp" alt="" style="position:absolute;left:150px;top:170px;width:780px;">
+    <div class="pad" style="top:auto;bottom:190px"><p class="h">Every chapter<br>is a <i>build.</i></p>
+      <p class="mono" style="margin-top:30px">fig. 1 · <b>one tulip</b>, built one row of blocks at a time</p></div>${foot(5)}`],
+  ["o6", "o light chip-light", `<img src="${S}voxel-3-light.webp" alt="" style="position:absolute;left:90px;top:230px;width:900px;">
+    <div class="pad"><p class="mono">fig. 2 · <b>six tulips</b></p></div>
+    <div class="pad" style="top:auto;bottom:190px"><p class="h">Sorted by <i>height.</i></p>
+      <p class="mono" style="margin-top:26px">DSA · from Big-O to Codeforces, one pattern at a time</p></div>${foot(6)}`],
+  ["o7", "o", `<img src="${S}voxel-4-dark.webp" alt="" style="position:absolute;left:110px;top:170px;width:860px;">
+    <div class="pad"><p class="mono">fig. 3 · <b>your garden</b></p></div>
+    <div class="pad" style="top:auto;bottom:190px"><p class="h">Keep <i>growing.</i></p>
+      <p class="mono" style="margin-top:26px">every chapter you finish blooms</p></div>
+    <p style="position:absolute;right:96px;top:760px"><span class="key">link in bio</span></p>${foot(7)}`],
+);
 const only = new URLSearchParams(location.search).get("post");
 if (only) document.body.classList.add("render");
 document.getElementById("posts").innerHTML = POSTS.filter(([id]) => !only || id === only)
