@@ -260,3 +260,30 @@ at(note(523.3, 1.2, .4) * .25, 46.4, fz)                                        
 at(chime() * 1.2, 48.3, fz); at(film_phrase(27.21, 2.69, 1.4) * 3.0, 48.6, fz)
 write(os.path.join(out, "freeze.wav"), fz[: int(52 * SR)])
 print("wrote freeze.wav")
+
+# #KillTheSheet part two, "455 / 455" (brand/instagram/ticks.html, 20 s). The last seven boxes tick (pencil clicks),
+# a small chime: done. "Two Sum." Keys rattle, the answer chimes. "Now it's sorted": a low tone, the boxes shuffle,
+# the pencil strikes the hash map out. Silence, a heartbeat. Then one tick falls and lands, ten more, then all of them:
+# a rain of soft clicks timed to each tick's own landing (brand/instagram/ticks-land.json: [fall, land] per tick, exported from the page's FALL and SLOT_OF). The bee comes in on
+# the film's piano; each pointer step clicks; 3 + 11 chimes; day comes on the film's last chord.
+import json
+land = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "brand", "instagram", "ticks-land.json")))
+tk = np.zeros(int(20.5 * SR))
+for k in range(7): at(click(1.1 + k * .06, True) * .8, .15 + k * .12, tk)
+at(chime(), 1.05, tk)
+for k in range(9): at(click(1.6 + (k % 3) * .1, True) * .35, 2.75 + k * .08 + rng.uniform(0, .02), tk)   # typing
+at(chime() * .8, 3.55, tk)
+at(drop_tone() * .9, 5.55, tk)
+for k in range(7): at(click(.8 + k * .05, True) * .45, 5.85 + k * .1, tk)                          # the boxes shuffle
+at(pencil(0, .35) * 1.4, 6.8, tk)                                                              # the strike
+for t0 in (7.6, 8.25): at(note(65.4, .5, .6, .3) * .45, t0, tk)                                # a heartbeat
+for f, l in land:
+    at(click(rng.uniform(.75, 1.5), True) * (.9 if f < 9 else .55 if f < 10.3 else .16), l, tk)    # every landing
+    if f < 10.3: at(click(2.2, True) * .25, f, tk)                                                 # the first eleven come loose
+at(note(98, 1.6, .7, .4) * .5, 10.2, tk)                                                       # "0 ideas."
+at(film_phrase(2.32, 3.6, 1.2) * 3.0, 12.4, tk)
+for t0, p in ((13.5, 1.2), (14.4, 1.0), (15.3, 1.35)): at(click(p), t0, tk)
+at(chime() * 1.2, 15.4, tk)
+at(film_phrase(27.21, 2.69, 1.4) * 3.0, 16.8, tk)
+write(os.path.join(out, "ticks.wav"), tk[: int(20 * SR)])
+print("wrote ticks.wav")

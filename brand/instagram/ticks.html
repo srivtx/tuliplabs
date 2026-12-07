@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>455 / 455 · #KillTheSheet · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* #KillTheSheet, part two: "455 / 455" (1080 × 1920, 20 s). The funeral's night and serif, a new story.
+   A sheet with every box ticked. The interviewer asks Two Sum and gets it in four seconds. Then one line changes
+   ("Now it's sorted. No extra memory."), the ticks fall off the sheet and pile up on the floor, and the bee walks
+   two pointers across the sorted array. Day comes, and the tulip grows out of the pile of ticks.
+   setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+:root{--cream:#f3ecd7;--ink:#1d1b17;--pink:#ff6fb5;--deep:#d23f87;--green:#3faa52;--muted:rgba(243,236,215,.7);
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0b0c0a;color:var(--cream)}
+.post canvas{position:absolute;inset:0;width:100%;height:100%}
+.layer{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.serif{font:400 128px/.95 var(--f-serif);letter-spacing:-.015em}
+.serif i{color:var(--pink)}
+.quote{font-style:italic}
+.mono{font:400 30px/1.4 var(--f-mono);color:var(--muted);letter-spacing:.02em}
+.mono b{color:var(--pink);font-weight:600}
+.mono .ok{color:var(--green);font-weight:600}
+.key{display:inline-block;font:700 40px/1 var(--f-display);letter-spacing:.04em;color:#1a0d14;background:var(--pink);
+  padding:16px 26px 24px;border-radius:12px;box-shadow:inset 0 -9px 0 #c2357a,0 10px 0 rgba(0,0,0,.3);transform:rotate(-4deg)}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display)}
+.sig svg{width:42px;height:42px}
+.day{color:var(--ink)}.day .mono{color:#6b665b}.day .serif i{color:var(--deep)}.day .mono b{color:var(--deep)}
+</style>
+</head>
+<body>
+<section class="post" data-post="ticks">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="layer" id="tag" style="top:250px;opacity:1"><p class="mono">#killthesheet</p></div>
+  <div class="layer" id="h-ready" style="top:330px"><p class="serif"><span id="count">448</span> / 455.<br><i>Ready.</i></p></div>
+  <div class="layer" id="s-ready" style="top:600px"><p class="mono">every box on the sheet, ticked</p></div>
+  <div class="layer" id="h-two" style="top:330px"><p class="mono" style="margin-bottom:18px">the interviewer:</p><p class="serif quote">“Two Sum.”</p></div>
+  <div class="layer" id="s-two" style="top:600px"><p class="mono">hash map · answered in 4 seconds <span class="ok">✓</span></p></div>
+  <div class="layer" id="h-one" style="top:330px"><p class="mono" style="margin-bottom:18px">one more line:</p><p class="serif quote" style="font-size:112px">“Now it's sorted.<br>No extra memory.”</p></div>
+  <div class="layer" id="s-one" style="top:640px"><p class="mono">he'd memorised the <b>other</b> answer</p></div>
+  <div class="layer" id="h-zero" style="top:330px"><p class="serif">455 answers.<br>0 <i>ideas.</i></p></div>
+  <div class="layer" id="h-see" style="top:330px"><p class="serif">Or just<br><i>see</i> it.</p></div>
+  <div class="layer" id="s-see" style="top:600px"><p class="mono">too big: right steps in · too small: left steps in</p></div>
+  <div class="layer" id="h-end" style="top:300px"><p class="serif" style="font-size:116px">Don't collect<br>answers. <i>See</i> them.</p></div>
+  <div class="layer" id="s-end" style="top:540px"><p class="mono">computer science you can watch move · free</p>
+    <p style="margin-top:34px"><span class="key">#KillTheSheet</span></p></div>
+  <div class="layer" id="share" style="top:790px"><p class="mono" style="font-size:32px;color:var(--ink)">send this to the friend on problem 312</p>
+    <p style="margin-top:22px"><span class="sig" id="sig"></span></p></div>
+</section>
+<script>
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+const lerp = (a, b, t) => a + (b - a) * t, clamp = (v) => Math.min(1, Math.max(0, v));
+const ease = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; }, out3 = (v) => 1 - (1 - clamp(v)) ** 3;
+const mix = (a, b, t) => { const h = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); const A = h(a), B = h(b);
+  return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], clamp(t)))).join(",")})`; };
+const DUR = 20;
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c", s: "#8a5a3b" };
+const LEAF = ["g..G..g", "gg.G.gg", ".ggGgg."];
+const F = [
+  [".......", ".......", ".......", ".......", ".......", ".......", "...G..."],
+  [".......", ".......", ".......", ".......", ".......", "...G...", "...G..."],
+  [".......", ".......", ".......", ".......", "...G...", "...G...", "..gGg.."],
+  [".......", ".......", ".......", ".......", "...G...", ".g.G.g.", ".ggGgg."],
+  [".......", ".......", ".......", ".......", ...LEAF],
+  [".......", ".......", ".......", "...p...", ...LEAF],
+  [".......", ".......", "...p...", "..ppp..", ...LEAF],
+  [".......", "...p...", "..ppp..", "..ppp..", ...LEAF],
+  ["...p...", "..ddd..", "..ppp..", ".ppppp.", ...LEAF],
+  ["...p...", ".pdpdp.", ".pyyyp.", ".ppypp.", ...LEAF],
+  [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", ...LEAF]];
+const HOLD = [1, 1, 1, 1, 2, 1, 1, 2, 3, 2, 1], SEQ = F.flatMap((f, i) => Array(HOLD[i]).fill(i));
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#e8f4ff" };
+function sprite(rows, pal, px, py, P, flip) { rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c];
+  x.fillRect(Math.round(px + (flip ? r.length - 1 - i : i) * P), Math.round(py + j * P), P, P); })); }
+const LOGO = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${F[10].map((r, yy) => [...r].map((c, xx) => c === "." ? "" : `<rect x="${xx}" y="${yy}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>`;
+document.getElementById("sig").innerHTML = LOGO + "Tulip Labs";
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ---------- the timeline ----------
+const T = { ready: [0, 2.3], two: [2.5, 5.3], one: [5.5, 8.4], zero: [8.6, 12.2], see: [12.4, 16.3], day: 16.4 };
+
+// ---------- the sheet: 455 boxes, 21 across ----------
+const COLS = 21, N = 455, CELL = 28, SX = (1080 - COLS * CELL) / 2, SY = 770, ROWS = Math.ceil(N / COLS);
+const cellXY = (i) => [SX + (i % COLS) * CELL + CELL / 2, SY + Math.floor(i / COLS) * CELL + CELL / 2];
+const tickedAt = (i) => i < N - 7 ? -1 : .15 + (i - (N - 7)) * .12;                  // the last seven tick on screen
+// who falls when: one, then ten, then everything
+const FALL = []; { const order = Array.from({ length: N }, (_, i) => i).sort(() => rnd() - .5); const first = 220;
+  order.splice(order.indexOf(first), 1); order.unshift(first);
+  order.forEach((i, k) => FALL[i] = k === 0 ? 8.9 : k <= 10 ? 9.6 + (k - 1) * .07 : 10.35 + (k - 11) / (N - 11) * 1.4 + rnd() * .15); }
+// where they land: a heap on the floor, built from the bottom row up
+const FLOOR = 1800, SLOT = []; { const rows = []; let r = 0, left = N;
+  while (left > 0) { const n = Math.min(left, Math.max(3, Math.round(58 * Math.sqrt(Math.max(0, 1 - r / 12.5))))); rows.push(n); left -= n; r++; }
+  rows.forEach((n, r) => { const w = n * 16, row = [];
+    for (let k = 0; k < n; k++) row.push([540 - w / 2 + k * 16 + 8 + (rnd() - .5) * 8, FLOOR - 10 - r * 12 + (rnd() - .5) * 6, (rnd() - .5) * 1.4]);
+    row.sort(() => rnd() - .5); SLOT.push(...row); }); }
+const byFall = Array.from({ length: N }, (_, i) => i).sort((a, b) => FALL[a] - FALL[b]), SLOT_OF = []; byFall.forEach((i, k) => SLOT_OF[i] = SLOT[k]);
+function check(cx, cy, sz, rot, col, w) { x.save(); x.translate(cx, cy); x.rotate(rot); x.strokeStyle = col; x.lineWidth = w; x.lineCap = "square"; x.lineJoin = "miter";
+  x.beginPath(); x.moveTo(-sz * .45, 0); x.lineTo(-sz * .1, sz * .35); x.lineTo(sz * .5, -sz * .4); x.stroke(); x.restore(); }
+function tickPos(i, s) {                                                               // a falling tick: gravity, a little drift, a spin
+  const [x0, y0] = cellXY(i), [x1, y1, r1] = SLOT_OF[i], u = s - FALL[i];
+  if (u <= 0) return null; const dur = Math.sqrt(2 * (y1 - y0) / 2600), k = clamp(u / dur);
+  if (k >= 1) { const b = u - dur, bounce = b < .25 ? Math.sin(b / .25 * Math.PI) * 10 * (1 - b / .25) : 0; return [x1, y1 - bounce, r1]; }
+  return [lerp(x0, x1, k), y0 + (y1 - y0) * k * k, r1 * k + Math.sin(k * 9 + i) * .4 * (1 - k)];
+}
+function drawSheet(s, day, dim) {
+  const w = COLS * CELL + 40, h = ROWS * CELL + 40, x0 = SX - 20, y0 = SY - 20;
+  x.globalAlpha = dim * (1 - clamp((s - T.day) / .6));
+  const glow = x.createRadialGradient(540, y0 + h / 2, 50, 540, y0 + h / 2, 560); glow.addColorStop(0, "rgba(63,170,82,.16)"); glow.addColorStop(1, "rgba(63,170,82,0)");
+  x.fillStyle = glow; x.fillRect(0, y0 - 220, 1080, h + 440);
+  x.fillStyle = "#f2efe6"; x.fillRect(x0, y0, w, h); x.fillStyle = "#d9d3c2"; x.fillRect(x0, y0 + h - 6, w, 6);
+  x.fillStyle = "rgba(255,111,181,.85)"; x.fillRect(x0 - 14, y0 - 12, 70, 26); x.fillRect(x0 + w - 56, y0 - 12, 70, 26);   // tape
+  for (let i = 0; i < N; i++) { const [cx, cy] = cellXY(i);
+    x.strokeStyle = "#a9a393"; x.lineWidth = 2; x.strokeRect(cx - 9, cy - 9, 18, 18);
+    if (s >= tickedAt(i) && !(s > FALL[i])) check(cx, cy, 18, 0, "#2f9147", 4); }
+  x.globalAlpha = 1;
+}
+
+// ---------- the array on the desk ----------
+const RAW = [8, 3, 15, 1, 11, 6, 4], SORTED = [...RAW].sort((a, b) => a - b), TGT = 14;
+const BX = (k) => 148 + k * 114, BY = 1470, BW = 100;
+function drawArray(s, day) {
+  const a = clamp((s - 2.6) / .4) * (1 - clamp((s - T.day - .2) / .5)); if (a <= 0) return;
+  const sortK = ease((s - 5.8) / .8);
+  x.globalAlpha = a;
+  x.font = '600 30px "IBM Plex Mono"'; x.textAlign = "left"; x.fillStyle = mix("#9a9483", "#6b665b", day);
+  x.fillText("target = 14", 148, BY - 22);
+  RAW.forEach((v, i) => { const j = SORTED.indexOf(v), bx = lerp(BX(i), BX(j), sortK), lift = Math.sin(sortK * Math.PI) * (i % 2 ? 60 : -60);
+    let fill = "#23231f", ink = "#f3ecd7", edge = "#4a4a42";
+    if (s > 3.7 && s < 5.6 && (v === 3 || v === 11)) { fill = "#24803c"; edge = "#3faa52"; }
+    const hit = beeHit(s); if (hit && hit.on.includes(j) && sortK >= 1) { fill = hit.col; edge = hit.edge; }
+    x.fillStyle = edge; x.fillRect(bx - 4, BY + lift - 4, BW + 8, BW + 8); x.fillStyle = fill; x.fillRect(bx, BY + lift, BW, BW);
+    x.fillStyle = ink; x.font = '600 48px "IBM Plex Mono"'; x.textAlign = "center"; x.fillText(String(v), bx + BW / 2, BY + lift + 66); });
+  // the answer that worked, and the line that kills it
+  const ans = clamp((s - 3.5) / .3) * (1 - clamp((s - 8.4) / .4));
+  if (ans > 0) { x.globalAlpha = a * ans; x.font = '600 32px "IBM Plex Mono"'; x.textAlign = "left"; x.fillStyle = "#e9e4d4"; x.fillText("seen = {}   →   3 + 11", 148, BY + BW + 64);
+    const strike = clamp((s - 6.8) / .35); if (strike > 0) { x.strokeStyle = "#ff6fb5"; x.lineWidth = 6; x.beginPath(); x.moveTo(140, BY + BW + 53); x.lineTo(140 + 190 * strike, BY + BW + 53); x.stroke(); } }
+  x.globalAlpha = 1;
+}
+// the bee's walk: L and R start at the ends; too big, R steps in; too small, L steps in; 3 + 11 = 14
+const WALK = [{ at: 13.5, l: 0, r: 6 }, { at: 14.4, l: 0, r: 5 }, { at: 15.3, l: 1, r: 5 }];
+function walkAt(s) { let w = null; WALK.forEach((e) => { if (s >= e.at) w = e; }); return w; }
+function beeHit(s) { const w = walkAt(s); if (!w || s > T.day + .2) return null; const sum = SORTED[w.l] + SORTED[w.r];
+  return sum === TGT ? { on: [w.l, w.r], col: "#24803c", edge: "#3faa52" } : { on: [w.l, w.r], col: "#3a2230", edge: "#ff6fb5" }; }
+function drawPointers(s) {
+  const w = walkAt(s); if (!w || s > T.day + .3) return;
+  const prev = WALK[Math.max(0, WALK.indexOf(w) - 1)], m = out3((s - w.at) / .35);
+  [["L", lerp(BX(prev.l), BX(w.l), m)], ["R", lerp(BX(prev.r), BX(w.r), m)]].forEach(([lab, bx]) => {
+    const cx = bx + BW / 2; x.fillStyle = "#ff6fb5";
+    for (let r = 0; r < 4; r++) x.fillRect(cx - (4 - r) * 6, BY + BW + 22 + r * 8, (4 - r) * 12, 8);      // a pixel arrow pointing up
+    x.font = '700 34px "IBM Plex Mono"'; x.textAlign = "center"; x.fillText(lab, cx, BY + BW + 92); });
+  const sum = SORTED[w.l] + SORTED[w.r], txt = `${SORTED[w.l]} + ${SORTED[w.r]} = ${sum}  ${sum > TGT ? "too big" : sum < TGT ? "too small" : "✓"}`;
+  x.globalAlpha = clamp((s - w.at - .15) / .2); x.font = '600 46px "IBM Plex Mono"'; x.textAlign = "center";
+  x.fillStyle = sum === TGT ? "#3faa52" : "#ff6fb5"; x.fillText(txt, 540, BY - 80); x.globalAlpha = 1;
+}
+
+// ---------- the scene ----------
+function draw(s) {
+  const day = ease((s - T.day) / .6);
+  x.fillStyle = mix("#0b0c0a", "#f2ede2", day); x.fillRect(0, 0, 1080, 1920);
+  x.globalAlpha = 1 - day; for (let i = 0; i < 40; i++) { const sx = (i * 7919) % 1080, sy = 90 + (i * 104729) % 1650;
+    if (sy > 200 && sy < 720 && sx > 80 && sx < 1000) continue; x.globalAlpha = (1 - day) * (.25 + .3 * Math.sin(s * 2 + i)); x.fillStyle = "#f3ecd7"; x.fillRect(sx, sy, 6, 6); } x.globalAlpha = 1;
+  // the floor
+  x.fillStyle = mix("#15130f", "#d8c9a8", day); x.fillRect(0, FLOOR, 1080, 1920 - FLOOR); x.fillStyle = mix("#26231c", "#c4b38f", day); x.fillRect(0, FLOOR, 1080, 8);
+  // the sheet dims while the array is being solved, and goes when it's empty
+  const dim = s < 2.5 ? 1 : s < 8.5 ? lerp(1, .55, clamp((s - 2.5) / .5)) : s < 12.0 ? 1 : lerp(1, 0, clamp((s - 12.0) / .7));
+  drawSheet(s, day, dim);
+  drawArray(s, day); drawPointers(s);
+  // the ticks in the air and on the heap
+  for (let i = 0; i < N; i++) { const p = tickPos(i, s); if (!p) continue; check(p[0], p[1], 20, p[2], mix("#3faa52", "#2f9147", day), 4.5); }
+  // the tulip out of the heap
+  const k = Math.floor((s - (T.day + .5)) * 11); if (k >= 0) { const BP = 40; sprite(F[SEQ[Math.min(k, SEQ.length - 1)]], C, 540 - 3.5 * BP, FLOOR - 120 - 7 * BP, BP); }
+  // the bee: in from the dark, onto the array, then up onto the tulip
+  if (s > 12.3) { let bx, by; const inn = ease((s - 12.3) / 1.1);
+    const w = walkAt(s), mid = w ? (BX(w.l) + BX(w.r) + BW) / 2 : 540;
+    bx = lerp(1180, mid, inn); by = lerp(900, BY - 210, inn) + Math.sin(s * 6) * 8;
+    if (w) { const prev = WALK[Math.max(0, WALK.indexOf(w) - 1)], m = out3((s - w.at) / .35); bx = lerp((BX(prev.l) + BX(prev.r) + BW) / 2, mid, m); }
+    if (s > T.day + 1.6) { const up = ease((s - T.day - 1.6) / 1.2); by = lerp(by, FLOOR - 120 - 7 * 40 - 70, up); bx = lerp(bx, 610, up); }
+    sprite(Math.floor(s * 18) % 2 ? BEE_UP : BEE_DN, BC, bx - 63, by - 49, 14, false); }
+}
+const show = (id, a, sc = 1) => { const el = document.getElementById(id); el.style.opacity = a; el.style.transform = `scale(${sc})`; el.style.transformOrigin = "50% 0"; };
+const win = (s, [a, b], fin = .3, fout = .3) => clamp((s - a) / fin) * (1 - clamp((s - b) / fout));
+function drawAll(s) {
+  draw(s);
+  document.querySelector('[data-post="ticks"]').classList.toggle("day", s > T.day + .3);
+  document.getElementById("count").textContent = Math.min(455, 448 + (s < .15 ? 0 : 1 + Math.floor((s - .15) / .12)));
+  show("h-ready", s < T.ready[1] ? 1 : 1 - clamp((s - T.ready[1]) / .2), 1);
+  show("s-ready", win(s, [1.1, T.ready[1]], .3, .2));
+  show("h-two", win(s, T.two, .25, .2), .96 + .04 * ease((s - T.two[0]) / 1.5));
+  show("s-two", win(s, [3.7, T.two[1]], .3, .2));
+  show("h-one", win(s, T.one, .25, .2), .96 + .04 * ease((s - T.one[0]) / 2));
+  show("s-one", win(s, [7.3, T.one[1]], .3, .2));
+  const z = document.getElementById("h-zero"); z.querySelector("p").innerHTML = s < 10.2 ? "455 answers.<br>&nbsp;" : "455 answers.<br>0 <i>ideas.</i>";
+  show("h-zero", win(s, T.zero, .25, .2));
+  show("h-see", win(s, T.see, .3, .25), .94 + .06 * ease((s - T.see[0]) / 2));
+  show("s-see", win(s, [13.6, T.see[1]], .3, .25));
+  show("h-end", clamp((s - T.day - 1.6) / .4), .92 + .08 * ease((s - T.day - 1.6) / 1.4));
+  show("s-end", clamp((s - T.day - 2.2) / .4));
+  show("share", clamp((s - T.day - 2.6) / .4));
+}
+window.setT = (t) => drawAll(t * DUR);
+window.FACTS = { N, FALL_LAST: Math.max(...FALL), slots: SLOT.length, peak: Math.min(...SLOT.map((p) => p[1])) };
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+document.fonts.ready.then(() => drawAll(+(q.get("s") ?? 10)));
+</script>
+</body>
+</html>
