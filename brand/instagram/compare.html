@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare studio · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@700&display=swap">
+<style>
+/* "Most courses / Tulip Labs": one carousel, two layouts to choose from.
+   A · split: the same macro photo, grey and out of focus for most courses, sharp and in colour for us.
+   B · strike: the sharp photo, the old phrase small and struck through, the new one large.
+   ?layout=a|b shows one layout, &post=<id> one frame, &t=0…1 a moment of its motion (1 = finished). */
+:root{--ink:#1d1b17;--pink:#ff6fb5;--deep:#d23f87;--muted:#6b665b;--t:1;
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-body:"IBM Plex Sans",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28;font-family:var(--f-body)}
+.posts{display:flex;flex-wrap:wrap;gap:40px;padding:40px}
+body.render .posts{padding:0;gap:0}
+.post{position:relative;width:1080px;height:1350px;overflow:hidden;flex:none;background:#000;color:var(--ink)}
+.post.dark{color:#f3ecd7;--muted:rgba(243,236,215,.7);--deep:var(--pink)}
+.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 78%;
+  transform:scale(calc(1.06 - .06 * var(--t)));transform-origin:50% 80%}
+/* the words grow, like the film's */
+.grow{transform:scale(calc(.9 + .1 * var(--e, 1)));transform-origin:50% 100%}
+.serif{font:400 140px/.95 var(--f-serif);letter-spacing:-.015em}
+.serif i{color:var(--deep)}
+.mono{font:400 26px/1.4 var(--f-mono);color:var(--muted);letter-spacing:.02em}
+/* the strike is drawn left to right, on every line the phrase wraps to */
+.old{font:400 66px/1.12 var(--f-serif);color:var(--muted);padding:0 4px;
+  background:linear-gradient(var(--pink),var(--pink)) no-repeat 0 60%/calc(100% * var(--s, 1)) 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.foot{position:absolute;left:72px;right:72px;bottom:62px;display:flex;justify-content:space-between;align-items:center;font:400 24px var(--f-mono);color:var(--muted)}
+/* the footer sits on a small chip so it reads over any photo */
+.foot>span{background:rgba(247,244,236,.9);padding:8px 16px;border-radius:10px}
+.dark .foot>span{background:rgba(11,12,10,.82)}
+.sig{display:flex;align-items:center;gap:14px;font:700 32px var(--f-display);color:var(--ink)}
+.dark .sig{color:#f3ecd7}
+.sig svg{width:40px;height:40px;display:block}
+.n{position:absolute;right:72px;top:72px;font:400 24px var(--f-mono);color:var(--muted)}
+
+/* ---- B · strike ---- */
+.b .copy{position:absolute;left:72px;right:72px;top:150px;text-align:center}
+.b .copy .mono{margin-bottom:22px}
+.b .copy .serif{margin-top:46px}
+
+/* ---- A · split ---- */
+.a .half{position:absolute;top:0;bottom:0;width:50%;overflow:hidden}
+.a .half .ph{width:200%;max-width:none}
+.a .L{left:0}.a .R{right:0}
+.a .R .ph{left:-100%}
+.a .L .ph{filter:grayscale(1) blur(calc(16px * var(--t))) contrast(.85) brightness(1.04)}
+.a .line{position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.a .line::after{content:"";position:absolute;left:50%;top:56%;width:34px;height:34px;margin:-17px 0 0 -17px;background:var(--pink);border-radius:6px;box-shadow:inset 0 -5px 0 #c2357a}
+.a .col{position:absolute;top:150px;width:50%;padding:0 46px 0 60px}
+.a .col.r{left:50%;padding:0 60px 0 46px}
+.a .col .serif{font-size:96px}
+.a .col .old{font-size:70px;line-height:1.02}
+.a .col .mono{margin-bottom:26px}
+.a .L .shade{position:absolute;inset:0;background:rgba(255,255,255,.18)}
+.dark.a .L .shade{background:rgba(0,0,0,.25)}
+
+.cta-key{display:inline-block;font:700 40px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:#1a0d14;background:var(--pink);
+  padding:18px 26px 24px;border-radius:12px;box-shadow:inset 0 -9px 0 #c2357a,0 10px 0 rgba(0,0,0,.25);transform:rotate(-4deg)}
+.big-logo{width:150px;height:150px;display:block;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="posts" id="posts"></div>
+<script>
+const LOGO = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">${[".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."]
+  .map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${{ p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" }[c]}"/>`).join("")).join("")}</svg>`;
+const G = "gen/";
+// [id, photo, dark sky?, old phrase, new phrase (with <i>), slide label]
+const SLIDES = [
+  ["c1", "sand.jpg", false, "Explain it.", "Here, you <i>poke</i> it.", "swipe →"],
+  ["c2", "watercolour.jpg", false, "Read a page about it.", "Watch it <i>move.</i>", "2 / 6"],
+  ["c3", "blocks.jpg", false, "Copy the answer.", "Build it, <i>part by part.</i>", "3 / 6"],
+  ["c4", "led.jpg", true, "Pass the sample test.", "Beat the <i>hidden</i> one.", "4 / 6"],
+  ["c5", "tulips.jpg", false, "Get a certificate.", "Grow a <i>garden.</i>", "5 / 6"],
+];
+const sig = (left) => `<div class="foot"><span>${left}</span><span class="sig">${LOGO}Tulip Labs</span></div>`;
+function B([id, ph, dark, old, neu, label]) {
+  return `<section class="post b ${dark ? "dark" : ""}" data-post="b-${id}"><img class="ph" src="${G}${ph}" alt="">
+    <div class="copy"><p class="mono">most courses</p><span class="old">${old}</span>
+      <p class="serif grow">${neu}</p></div>${sig(label)}</section>`;
+}
+function A([id, ph, dark, old, neu, label]) {
+  return `<section class="post a ${dark ? "dark" : ""}" data-post="a-${id}">
+    <div class="half L"><img class="ph" src="${G}${ph}" alt=""><div class="shade"></div></div>
+    <div class="half R"><img class="ph" src="${G}${ph}" alt=""></div><div class="line"></div>
+    <div class="col"><p class="mono">most courses</p><span class="old">${old}</span></div>
+    <div class="col r"><p class="mono">tulip labs</p><p class="serif grow">${neu}</p></div>${sig(label)}</section>`;
+}
+// the last slide is the same in both: the clean mark, one line, one key
+const END = (l) => `<section class="post ${l}" data-post="${l}-c6" style="background:#f2ede2"><img class="ph" src="${G}sand.jpg" alt="">
+  <div style="position:absolute;left:0;right:0;top:170px;text-align:center">${LOGO.replace("<svg", '<svg class="big-logo"')}
+    <p class="serif grow" style="margin-top:56px">Free to <i>learn.</i></p>
+    <p class="mono" style="margin-top:30px">computer science, maths and modelling · in your browser</p>
+    <p style="margin-top:64px"><span class="cta-key">link in bio</span></p></div>
+  <div class="foot"><span>6 / 6</span><span>tuliplabs.srivtx.xyz</span></div></section>`;
+const q = new URLSearchParams(location.search), lay = q.get("layout"), only = q.get("post");
+let html = "";
+if (!lay || lay === "a") html += SLIDES.map(A).join("") + END("a");
+if (!lay || lay === "b") html += SLIDES.map(B).join("") + END("b");
+document.getElementById("posts").innerHTML = html;
+if (only) { document.body.classList.add("render"); document.querySelectorAll("[data-post]").forEach((p) => { if (p.dataset.post !== only) p.remove(); }); }
+/* motion: t runs 0 → 1 over the clip. The photo settles, the strike draws, then the new words grow in. */
+const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+window.setT = (t) => {
+  const r = document.documentElement.style;
+  r.setProperty("--t", t);
+  r.setProperty("--s", ease((t - 0.08) / 0.3));
+  r.setProperty("--e", ease((t - 0.35) / 0.65));
+  document.querySelectorAll(".grow").forEach((g) => { g.style.opacity = Math.min(1, Math.max(0, (t - 0.3) / 0.15)); });
+};
+setT(+(q.get("t") ?? 1));
+</script>
+</body>
+</html>
