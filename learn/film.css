@@ -1,0 +1,103 @@
+/* The film on the home page. Six placements to choose from (?film=a…f); once one is picked the rest go. */
+
+/* ---------- shared: the 30-square progress row. One square is one second of the film. ---------- */
+.px-prog{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;flex:1;min-width:0}
+.px-prog button{height:9px;border:0;padding:0;border-radius:2px;cursor:pointer;background:rgba(243,236,215,.16);
+  background-image:linear-gradient(90deg,var(--pink) calc(var(--p,0) * 100%),transparent 0);transition:transform .12s}
+.px-prog button:hover{transform:scaleY(1.6)}
+.px-prog button.done{background:var(--pink)}
+
+/* ---------- shared: the theater. The page goes dark one square at a time, then the film rises. ---------- */
+.th{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px}
+.th-px{position:absolute;inset:0;width:100%;height:100%;display:block}
+.th-stage{position:relative;width:min(100%,calc((100vh - 140px) * 16 / 9),1240px);opacity:0;transform:translateY(22px) scale(.97);
+  transition:opacity .45s,transform .7s cubic-bezier(.2,.8,.3,1)}
+.th.on .th-stage{opacity:1;transform:none}
+.th-v{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;cursor:pointer;
+  box-shadow:0 0 0 1px rgba(243,236,215,.1),8px 8px 0 rgba(255,111,181,.55)}
+.th-bar{display:flex;align-items:center;gap:14px;margin-top:18px;font:12px var(--f-mono);color:#a3a497}
+.th-bar button.w,.th-bar a{all:unset;cursor:pointer;color:#f2efe6;white-space:nowrap}
+.th-bar button.w:hover,.th-bar a:hover{color:var(--pink)}
+.th-bar button.w:focus-visible,.th-bar a:focus-visible{outline:2px solid var(--pink);outline-offset:3px;border-radius:2px}
+.th-t{font-variant-numeric:tabular-nums;white-space:nowrap}
+.th-x kbd{font:inherit;border:1px solid rgba(243,236,215,.25);border-radius:4px;padding:1px 5px;margin-left:6px;color:#a3a497}
+.th-end{position:absolute;inset:0 0 auto 0;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  border-radius:10px;background:rgba(5,6,5,.72);opacity:0;pointer-events:none;transition:opacity .5s}
+.th.ended .th-end{opacity:1;pointer-events:auto}
+.th-end p{margin:0;font:400 clamp(26px,3.6vw,46px)/1 var(--f-serif);color:#f2efe6}
+.th-end div{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+@media (max-width:640px){.th-bar{flex-wrap:wrap;gap:10px 14px}.px-prog{flex-basis:100%;order:-1}.th-yt{margin-left:auto}}
+
+/* ---------- A · cinema band: a full-width strip of the film, silent, under the hero ---------- */
+.fb{position:relative;margin:48px 0 0;width:100vw;left:50%;transform:translateX(-50%)}
+.fb-in{position:relative;aspect-ratio:2.4/1;max-height:62vh;overflow:hidden;background:#050605;transition:aspect-ratio .7s cubic-bezier(.2,.8,.3,1),max-height .7s}
+.fb.big .fb-in{aspect-ratio:16/9;max-height:88vh}
+.fb-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block;cursor:pointer}
+.fb.big .fb-v{object-fit:contain;object-position:50% 50%}
+.fb-ui{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:18px;padding:0 max(16px,calc(50vw - 574px)) 22px;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.55));pointer-events:none}
+.fb-ui .fb-go,.fb-ui .px-prog{pointer-events:auto}
+.fb-tag{font:12px var(--f-mono);color:rgba(243,236,215,.8);white-space:nowrap}
+.fb-tag b{color:#ff9fcd;font-weight:600}
+.fb .px-prog{display:none;align-self:center}
+.fb.big .px-prog{display:grid}
+.fb-go{all:unset;cursor:pointer;margin-left:auto;display:inline-flex;align-items:center;gap:.6em;font:700 14px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;
+  color:#1a0d14;background:var(--pink);padding:.7em 1em .78em;border-radius:.45em;box-shadow:inset 0 -.24em 0 #c2357a;transition:transform .15s}
+.fb-go:hover{transform:translateY(-2px)}
+.fb-go:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.fb-go span{font:500 12px var(--f-mono);opacity:.7;letter-spacing:0;text-transform:none}
+.fb-go svg,.f0-go svg,.btn .tri{width:.85em;height:.85em;display:block}
+.fb-go rect,.f0-go rect{fill:currentColor}
+.fb.big .fb-go{background:rgba(243,236,215,.14);color:#f2efe6;box-shadow:none}
+@media (max-width:640px){.fb-in{aspect-ratio:16/10}.fb-ui{flex-wrap:wrap;padding-bottom:14px}.fb-tag{display:none}.fb-go{margin-left:0}}
+
+/* ---------- C · fig. 0: the film is the hero's first picture ---------- */
+.f0{position:absolute;left:2%;right:2%;top:46%;transform:translateY(-58%);aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#050605;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent),7px 7px 0 color-mix(in srgb,var(--pink) 60%,transparent);
+  opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;cursor:pointer}
+.fig.film-on .f0{opacity:1;visibility:visible;transition:opacity .35s}
+.fig.film-on>svg{opacity:0;transition:opacity .25s}
+.fig>svg{transition:opacity .35s}
+.f0 video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s cubic-bezier(.2,.8,.3,1)}
+.f0:hover video{transform:scale(1.03)}
+.f0-go{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:.55em;font:700 12px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;
+  color:#1a0d14;background:var(--pink);padding:.6em .8em .68em;border-radius:.4em;box-shadow:inset 0 -.22em 0 #c2357a}
+.f0-cap{display:none}
+.fig.film-on>figcaption{display:none}
+.fig.film-on .f0-cap{display:block}
+.fig.film-on .fig-keys button[aria-pressed="true"]:not(.f0-key){background:var(--soft);color:var(--muted);box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
+.f0-row{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin-top:10px}
+.f0-row .fig-keys{margin-top:0}
+.f0-key{width:24px;height:22px;border:0;border-radius:5px;cursor:pointer;display:grid;place-items:center;color:var(--muted);background:var(--soft);
+  box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--ink) 14%,transparent);transition:background .2s,color .2s,transform .1s}
+.f0-key:hover{color:var(--ink)}.f0-key:active{transform:translateY(2px)}
+.f0-key svg{width:7px;height:11px}
+.f0-key rect{fill:currentColor}
+.fig.film-on .f0-key{background:var(--pink);color:#1a0d14;box-shadow:inset 0 -3px 0 #c2357a}
+
+/* ---------- E · scroll the film: a tall stage; scrolling plays it, frame by frame ---------- */
+.fs{position:relative;height:340vh;background:#050605}
+.fs-stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.fs-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.fs-ui{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:18px;padding:0 max(16px,calc(50vw - 574px)) 26px;font:12px var(--f-mono);color:rgba(243,236,215,.8)}
+.fs-ui b{color:#ff9fcd;font-weight:600}
+.fs-ui .px-prog button{pointer-events:none}
+.fs-go{all:unset;cursor:pointer;white-space:nowrap;color:#f2efe6;border:1px solid rgba(243,236,215,.3);border-radius:999px;padding:7px 13px}
+.fs-go:hover{border-color:var(--pink);color:var(--pink)}
+.fs-hint{position:absolute;left:50%;top:22px;transform:translateX(-50%);font:12px var(--f-mono);color:rgba(243,236,215,.6);transition:opacity .4s}
+.fs.moved .fs-hint{opacity:0}
+@media (max-width:640px){.fs-ui{flex-wrap:wrap}.fs-ui .px-prog{flex-basis:100%;order:-1}}
+.fs.still{height:auto}.fs.still .fs-stick{position:relative;height:auto;aspect-ratio:16/9}
+
+/* ---------- the picker: temporary, only while choosing ---------- */
+.fpick{position:fixed;left:14px;bottom:14px;z-index:250;width:min(330px,calc(100vw - 28px));padding:12px 14px 13px;border-radius:12px;
+  background:rgba(14,15,13,.94);color:#f2efe6;font:12px/1.45 var(--f-mono);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 1px rgba(243,236,215,.1);backdrop-filter:blur(8px)}
+.fpick-h{display:flex;justify-content:space-between;color:#a3a497;margin-bottom:8px}
+.fpick-h button{all:unset;cursor:pointer;color:#a3a497}.fpick-h button:hover{color:#fff}
+.fpick-k{display:flex;gap:5px}
+.fpick-k a{flex:1;text-align:center;padding:6px 0 7px;border-radius:6px;background:rgba(243,236,215,.08);color:#f2efe6;text-decoration:none;font:700 13px var(--f-display)}
+.fpick-k a:hover{background:rgba(243,236,215,.16)}
+.fpick-k a[aria-current]{background:var(--pink);color:#1a0d14}
+.fpick-n{margin-top:9px;color:#f2efe6}.fpick-n b{color:#ff9fcd}
+.fpick-d{color:#a3a497;margin-top:2px}
+.fpick.min .fpick-k,.fpick.min .fpick-d{display:none}
