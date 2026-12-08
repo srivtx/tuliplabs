@@ -514,3 +514,91 @@ at(bee_sting(.7), 38.3, ai); at(wings(1.6, .6), 38.3, ai)                       
 at(wings(1.3, .6), 41.3, ai); at(bee_sting(), 42.6, ai)                                          # and lands by the logo
 write(os.path.join(out, "ai.wav"), ai[: int(44 * SR)])
 print("wrote ai.wav")
+
+# "4.4 m short" (brand/instagram/bungee.html, 44 s): its own sound, a wooden marimba. Its tune is a C major scale that
+# falls one step for every stretch of height she falls (timed from the chapter's own physics, run again below).
+# The formula's jump falls C6 … D5 and stops one step above home: the lowest point, a dull jolt, silence. The air:
+# wind that swells with her speed. The friend's sheet crumples. The simulation's tries each get a note, stepping down
+# to C5 as the dots step down to the tea. The second jump falls the whole scale, lands on C5 with a splash and a warm C
+# major chord, and bounces up in a little arpeggio. The bee's sting and wings, then the film's final chord.
+def marimba(f, dur=1.2, v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    y = np.sin(2 * np.pi * f * t) * np.exp(-t / .5) + .35 * np.sin(2 * np.pi * 3.93 * f * t) * np.exp(-t / .07) \
+        + .12 * np.sin(2 * np.pi * 9.5 * f * t) * np.exp(-t / .012)
+    return y * np.clip(t / .002, 0, 1) * np.clip((dur - t) / .2, 0, 1) * .18 * v
+def calc_beep(v=1.0):
+    n = int(.07 * SR); t = np.arange(n) / SR
+    return np.where((t * 2200) % 1 < .5, 1.0, -1.0) * expenv(n, .09 * v, .002, .03)
+def noise_band(dur, lo, hi, env):
+    n = int(dur * SR); y = sosfilt(butter(2, [lo, hi], "bandpass", fs=SR, output="sos"), rng.uniform(-1, 1, n))
+    return y * env(np.arange(n) / SR)
+def bjump(k):                                                                 # the chapter's model: gravity, drag, the cord
+    M, G, H, L, CD, dt = 75, 9.8, 80, 25, 9.8 / 3600, 1 / 2000
+    y, v, out = H, 0.0, []
+    for i in range(int(12 / dt)):
+        f = H - y; a = -G - CD * v * abs(v) + (k * (f - L) if f > L else 0) / M; v += a * dt; y += v * dt; out.append((i * dt, y, v))
+    return out
+def fall_notes(tr, notes, depth):
+    low = min(range(len(tr)), key=lambda i: tr[i][1]); times = []
+    for k in range(len(notes)):
+        target = max(80 - depth * k / (len(notes) - 1), tr[low][1])
+        times.append(next(tr[i][0] for i in range(low + 1) if tr[i][1] <= target + 1e-9) if k else 0.0)
+    return times, tr[low][0]
+def wind_for(tr, t_end, v=1.0):                                               # wind as loud as she is fast
+    n = int(t_end * SR); t = np.arange(n) / SR
+    sp = np.interp(t, [p[0] for p in tr], [abs(p[2]) for p in tr]) / 30
+    return sosfilt(butter(2, [350, 1800], "bandpass", fs=SR, output="sos"), rng.uniform(-1, 1, n)) * sp * .5 * v
+def crumple(dur=.9, v=1.0):
+    out = np.zeros(int(dur * SR))
+    for _ in range(46):
+        n = int(rng.uniform(.004, .02) * SR)
+        at(sosfilt(butter(2, 2500, "highpass", fs=SR, output="sos"), rng.uniform(-1, 1, n)) * expenv(n, rng.uniform(.05, .18) * v, .001, .006), rng.uniform(0, dur - .05), out)
+    return out
+def splash(v=1.0):
+    n = int(.9 * SR); t = np.arange(n) / SR
+    y = sosfilt(butter(2, 2400, fs=SR, output="sos"), rng.uniform(-1, 1, n)) * expenv(n, .45 * v, .004, .14)
+    for k in range(5): at(drip(.8), .18 + k * .11, y)
+    return y
+T1, T2, HOLD1 = 13.2, 29.6, 1.4
+J1 = bjump(2 * 75 * 9.8 * 80 / 55 ** 2); J2 = bjump(34.74)
+SCALE = ["C6", "B5", "A5", "G5", "F5", "E5", "D5", "C5"]
+bg = np.zeros(int(44.5 * SR))
+for k, n in enumerate(("C5", "E5", "G5", "C6")): at(marimba(NOTE[n], 1.4, .8), .3 + k * .28, bg)  # the hook, a scale's promise
+at(noise_band(4.0, 250, 900, lambda t: .05 * np.clip(t / 1, 0, 1) * np.clip((4 - t) / 1, 0, 1)), 0, bg)   # air up there
+for k, n in enumerate(("G5", "E5", "C5")): at(marimba(NOTE[n], 1.2, .6), 4.1 + k * .22, bg)       # the stunt
+at(noise_band(2.0, 300, 1200, lambda t: .08 * np.sin(np.pi * t / 2)), 5.8, bg)                    # the camera drops to the tea
+for t0 in (9.2, 9.9, 10.6): at(calc_beep(), t0, bg)                                                 # the formula, on a calculator
+at(calc_beep(1.3), 11.4, bg); at(calc_beep(1.3), 11.48, bg)
+at(drum(.35), 12.0, bg); at(click(.8) * .5, 12.0, bg)                                               # full marks: the stamp
+for k, n in enumerate(("C5", "E5", "G5")): at(marimba(NOTE[n], .8, .5), 12.05 + k * .08, bg)
+for k in range(15): at(marimba(NOTE["G4" if k % 2 else "C4"], .9, .45), 1.6 + k * .75, bg)        # a patient pulse while the bet is set up
+at(noise_band(3.0, 2500, 6000, lambda t: .012 * np.sin(np.pi * t / 3)), 6.2, bg)                    # the tea's steam
+at(click(1.2, True) * .25, 12.65, bg)                                                               # she crouches
+times, low1 = fall_notes(J1, SCALE[:7], 80 - 4.36)                                                  # jump 1: stops at D5
+for t, n in zip(times, SCALE[:7]): at(marimba(NOTE[n], 1.0 if n != "D5" else 2.2, .9), T1 + t, bg)
+at(wind_for(J1, low1, 1.0), T1, bg)
+taut = next(p[0] for p in J1 if 80 - p[1] > 25)
+at(bend(pluck(55, 1.2, .995, .5, .9), .9, .1), T1 + taut, bg)                                       # the cord catches
+at(drum(.5), T1 + low1, bg)                                                                          # the jolt; then nothing
+at(glide(300, 180, .6, .8), T1 + low1 + HOLD1, bg)                                                  # she bounces back up
+at(noise_band(3.8, 300, 1400, lambda t: .32 * np.clip(t / .5, 0, 1) * np.clip((3.8 - t) / .6, 0, 1)), 20.6, bg)  # the air
+at(marimba(NOTE["D5"], 1.6, .5), 21.6, bg); at(marimba(NOTE["D5"], 1.6, .35), 23.0, bg)           # still one step short
+for i in range(60): at(click(2.4, True) * .05, 24.7 + i * .03, bg)                                  # the simulation stepping
+for i, n in enumerate(("G5", "F5", "E5", "D5", "C5")): at(marimba(NOTE[n], 1.0, .7), 25.0 + i * .8, bg)  # each try
+at(crumple(), 25.3, bg); at(click(.6, True) * .3, 28.3, bg)                                         # the sheet, then the bin's floor
+at(click(1.2, True) * .25, 29.05, bg)                                                               # she crouches again
+times, low2 = fall_notes(J2, SCALE, 80)                                                             # jump 2: the whole scale
+for t, n in zip(times, SCALE): at(marimba(NOTE[n], 1.0, .9), T2 + t, bg)
+at(wind_for(J2, low2, 1.0), T2, bg)
+taut = next(p[0] for p in J2 if 80 - p[1] > 25)
+at(bend(pluck(52, 1.2, .995, .5, .9), .9, .1), T2 + taut, bg)
+at(splash(), T2 + low2, bg)                                                                          # dunked
+for n in ("C3", "G3", "C4", "E4", "G4"): at(marimba(NOTE[n], 2.6, .55), T2 + low2 + .03, bg)       # home, a warm chord
+for k in range(6): at(click(1.6, True) * .2, T2 + low2 + .3 + k * .14, bg)                          # the friend claps
+at(glide(200, 420, .5, .8), T2 + low2 + 1.0, bg)                                                    # the bounce
+for k, n in enumerate(("C5", "E5", "G5", "C6")): at(marimba(NOTE[n], 1.2, .6), 36.8 + k * .3, bg)
+at(bee_sting(.7), 38.6, bg); at(wings(1.3, .6), 38.6, bg)                                          # the bee leaves the cart
+at(film_phrase(27.21, 2.69, 1.4) * 1.0, 40.0, bg)
+at(wings(1.3, .6), 41.0, bg); at(bee_sting(), 42.3, bg)                                            # and lands by the logo
+write(os.path.join(out, "bungee.wav"), bg[: int(44 * SR)])
+print("wrote bungee.wav", round(low1, 2), round(low2, 2))
