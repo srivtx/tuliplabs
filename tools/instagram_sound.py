@@ -287,3 +287,39 @@ at(chime() * 1.2, 15.4, tk)
 at(film_phrase(27.21, 2.69, 1.4) * 3.0, 16.8, tk)
 write(os.path.join(out, "ticks.wav"), tk[: int(20 * SR)])
 print("wrote ticks.wav")
+
+# "The Rat Effect" (brand/instagram/rats.html, 26 s). Dusk in Hanoi on the film's piano; each caught rat squeaks and
+# its tail lands in the basket with a coin's clink, faster and faster. The coins stop: a tailless rat scurries out
+# and squeaks once at us. The reveal on the next phrase; two scissor snips, two coins. The match cut turns the coin's
+# clink into the site's tick click, a rain of them while tails become ticks; the rat runs over the keys. The Goodhart
+# line gets a phrase; the last line lands on the film's final chord; one squeak, and it runs.
+def coin(v=1.0):
+    n = int(.35 * SR); t = np.arange(n) / SR
+    return sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in ((2093, .5, .09), (3322, .35, .06), (5274, .2, .04))) * v * .5
+def squeak(v=1.0):
+    n = int(.09 * SR); t = np.arange(n) / SR; f = 3000 + 1600 * np.sin(np.pi * t / .09)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * expenv(n, .18 * v, .005, .03)
+def scurry(t0, dur, buf, v=1.0):
+    for k in range(int(dur / .045)): at(click(2.4 + rng.uniform(-.3, .3), True) * .25 * v, t0 + k * .045 + rng.uniform(0, .01), buf)
+def snip():
+    n = int(.12 * SR); y = sosfilt(butter(2, [3000, 9000], "bandpass", fs=SR, output="sos"), rng.uniform(-1, 1, n))
+    out = np.zeros(int(.2 * SR)); at(y * expenv(n, .5, .001, .012), 0, out); at(y * expenv(n, .4, .001, .01), .07, out); return out
+
+rt = np.zeros(int(26.5 * SR))
+at(film_phrase(2.32, 3.4, 1.2) * 2.6, .2, rt)
+tails = [1.0, 1.7, 2.4] + [3.2 + k * .085 + .025 for k in range(43)]
+for k, t0 in enumerate(tails):
+    if k < 12 or k % 2 == 0: at(squeak(.8 if k < 3 else .35), t0 - .3, rt)
+    at(coin(1.0 if k < 3 else .55), t0 + .6, rt)
+scurry(7.4, 1.4, rt); at(squeak(1.3), 9.2, rt)
+at(film_phrase(8.32, 3.4, 1.2) * 2.8, 10.4, rt)
+for t0 in (12.0, 13.4): at(snip(), t0, rt); at(squeak(.9), t0 + .08, rt); at(coin(.8), t0 + .7, rt)
+at(coin(.9), 15.0, rt); at(click(1.4) * .9, 15.05, rt)                                       # the match cut: clink, then tick
+for k in range(120): at(click(rng.uniform(.9, 1.6), True) * .22, 15.25 + k / 120 * 2.2 + .5 + rng.uniform(0, .02), rt)
+scurry(17.3, 1.2, rt, 1.3)
+at(film_phrase(11.69, 2.9, 1.0) * 2.6, 19.1, rt)
+for k in range(10): at(click(1.5, True) * .25, 19.2 + k * (1 / 6), rt)                            # the count keeps farming
+at(film_phrase(27.21, 2.69, 1.4) * 3.0, 23.2, rt)
+at(squeak(1.2), 24.4, rt); scurry(24.6, .8, rt, 1.2)
+write(os.path.join(out, "rats.wav"), rt[: int(26 * SR)])
+print("wrote rats.wav")
