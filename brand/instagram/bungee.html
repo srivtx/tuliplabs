@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4.4 m short · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* "4.4 m short" (1080 × 1920, 44 s). A bet on a formula, lost on camera.
+   Every JEE aspirant knows mgh = ½kx². The stunt (our ModSim chapter 26): a 75 kg jumper on an 80 m crane with a 25 m
+   cord dunks a biscuit in a beaker of tea at the bottom; a friend has bet on his formula sheet. The formula says k = 38.9 N/m. She jumps, in real time, and stops
+   4.4 m above the tea (read off the measuring pole): the formula forgot the air. The chapter's simulation, with drag from a 60 m/s terminal
+   velocity, finds 34.7 N/m; she jumps again and dunks, and the friend crumples his sheet. A formula is a model with things left out.
+   The physics below is the chapter's own model, integrated here; PLAN-bungee.md has the numbers re-run.
+   The jumper and the friend are generated sprites cut to our palette (art/px/jump-*, friend-*); everything else is drawn here. The bee rests by
+   the little tulip on the lab cart and flies to the logo at the end. setT(0…1) scrubs it; ?s=<seconds> shows one moment. */
+:root{--ink:#16202a;--cream:#f3ecd7;--pink:#ff6fb5;--dpink:#c2185b;
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#8fb7c2;color:var(--ink)}
+.post canvas{position:absolute;inset:0;width:100%;height:100%}
+.sprites{display:none}
+.layer{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.serif{font:400 100px/.98 var(--f-serif);letter-spacing:-.015em}
+.serif i{color:var(--dpink)}
+.mono{font:400 30px/1.4 var(--f-mono);color:rgba(22,32,42,.75);letter-spacing:.02em}
+.dark .serif{color:var(--cream)} .dark .serif i{color:var(--pink)} .dark .mono{color:rgba(243,236,215,.75)}
+.card{position:absolute;left:480px;width:560px;text-align:left;opacity:0;background:var(--cream);border:4px solid var(--ink);padding:22px 30px;
+  font:400 34px/1.5 var(--f-mono);color:var(--ink);box-shadow:10px 10px 0 rgba(22,32,42,.25)}
+.card .big{font:600 54px/1.2 var(--f-mono)}
+.card .ok{color:#24803c;font-weight:600}
+.card .stamp{display:inline-block;margin-top:8px;border:4px solid var(--dpink);color:var(--dpink);padding:2px 16px;font:600 30px var(--f-mono);transform:rotate(-6deg)}
+.card p{opacity:0}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display);color:var(--cream)}
+.sig svg{width:42px;height:42px}
+</style>
+</head>
+<body>
+<section class="post" data-post="bungee">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="sprites">
+    <img id="jump-stand" src="art/px/jump-stand.png"><img id="jump-dive" src="art/px/jump-dive.png">
+    <img id="jump-miss" src="art/px/jump-miss.png"><img id="jump-dunk" src="art/px/jump-dunk.png">
+    <img id="jump-crouch" src="art/px/jump-crouch.png"><img id="jump-leap" src="art/px/jump-leap.png"><img id="jump-fallA" src="art/px/jump-fallA.png"><img id="jump-fallB" src="art/px/jump-fallB.png"><img id="jump-reach" src="art/px/jump-reach.png"><img id="jump-cheer" src="art/px/jump-cheer.png"><img id="friend-smug" src="art/px/friend-smug.png"><img id="friend-shock" src="art/px/friend-shock.png"><img id="friend-crumple" src="art/px/friend-crumple.png"><img id="friend-cheer" src="art/px/friend-cheer.png"><img id="friend-ball" src="art/px/friend-ball.png">
+  </div>
+  <div class="layer" id="tag1" style="top:250px"><p class="mono">physics, 80 m up</p></div>
+  <div class="layer" id="h1" style="top:320px"><p class="serif">Every JEE aspirant<br>knows this <i>formula.</i></p></div>
+  <div class="card" id="c1" style="top:700px"><p class="big" style="opacity:1">mgh = ½ k x²</p></div>
+  <div class="layer" id="h2" style="top:250px"><p class="serif" style="font-size:92px">The stunt: dunk a biscuit<br>in the <i>tea.</i></p></div>
+  <div class="layer" id="s2" style="top:448px"><p class="mono">80 m crane · 25 m cord · 75 kg · tea at the bottom</p></div>
+  <div class="layer" id="h3" style="top:250px"><p class="serif">The formula says:</p></div>
+  <div class="card" id="c2" style="top:640px">
+    <p id="c2a">m g h = ½ k x²</p><p id="c2b">x = 80 − 25 = 55 m</p><p id="c2c">k = 2·75·9.8·80 / 55²</p>
+    <p id="c2d" class="big">k = 38.9 N/m</p><p id="c2e"><span class="stamp">full marks</span></p></div>
+  <div class="layer" id="h4" style="top:250px"><p class="serif">38.9 N/m. <i>Jump.</i></p></div>
+  <div class="layer" id="h5" style="top:250px"><p class="serif" style="font-size:150px"><i>4.4 m</i> short.</p></div>
+  <div class="layer" id="h6" style="top:250px"><p class="serif">The formula forgot<br>the <i>air.</i></p></div>
+  <div class="layer" id="s6" style="top:448px"><p class="mono">drag took energy the formula never counted</p></div>
+  <div class="layer" id="h7" style="top:250px"><p class="serif">A simulation<br>doesn't <i>forget.</i></p></div>
+  <div class="layer" id="s7" style="top:448px"><p class="mono">gravity + the cord + the air, step by step</p></div>
+  <div class="layer" id="h8" style="top:250px"><p class="serif">34.7 N/m. <i>Jump.</i></p></div>
+  <div class="layer" id="h9" style="top:250px"><p class="serif" style="font-size:150px"><i>Dunked.</i></p></div>
+  <div class="layer" id="h10" style="top:250px"><p class="serif" style="font-size:90px">A formula is a model<br>with things <i>left out.</i></p></div>
+  <div class="layer" id="s10" style="top:448px"><p class="mono">exams reward the formula · the world runs the simulation</p></div>
+  <div class="layer dark" id="h11" style="top:500px"><p class="serif" style="font-size:118px">Don't memorise<br>the world.<br><i>Model it.</i></p></div>
+  <div class="layer dark" id="s11" style="top:900px"><p class="mono" style="color:var(--cream)">send this to the friend with the formula sheet</p>
+    <p style="margin-top:26px"><span class="sig" id="sig"></span></p></div>
+  <div class="layer dark" id="src" style="top:1840px"><p class="mono" style="font-size:22px;color:rgba(243,236,215,.45)">the jump is Tulip Labs' Modeling &amp; Simulation, chapter 26 · try every cord yourself</p></div>
+</section>
+<script>
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+x.imageSmoothingEnabled = false;
+const lerp = (a, b, t) => a + (b - a) * t, clamp = (v) => Math.min(1, Math.max(0, v));
+const ease = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; }, out3 = (v) => 1 - (1 - clamp(v)) ** 3;
+const DUR = 44;
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO_ROWS = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO_ROWS.map((r, yy) => [...r].map((c, xx) => c === "." ? "" : `<rect x="${xx}" y="${yy}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+function spr(name, cx, by, P, a = 1) {
+  const im = document.getElementById(name); if (!im || !im.naturalWidth) return; const w = im.naturalWidth * P, h = im.naturalHeight * P;
+  x.globalAlpha = a; x.drawImage(im, Math.round(cx - w / 2), Math.round(by - h), w, h); x.globalAlpha = 1; return h;
+}
+function rows(R, pal, x0, y0, P) { R.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c];
+  x.fillRect(Math.round(x0 + i * P), Math.round(y0 + j * P), P, P); })); }
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#e8f4ff" };
+const bee = (cx, cy, P, s) => rows(Math.floor(s * 18) % 2 ? BEE_UP : BEE_DN, BC, cx - 4.5 * P, cy - 3.5 * P, P);
+
+// ---------- the chapter's model: gravity, drag from a 60 m/s terminal velocity, a cord that pulls only when stretched ----------
+const M = 75, G = 9.8, H = 80, L = 25, CD = G / 60 ** 2, DT = 1 / 480;
+function jump(k) { const ys = [H]; let y = H, v = 0, low = H, lowT = 0;
+  for (let i = 1; i <= 12 / DT; i++) { const f = H - y, a = -G - CD * v * Math.abs(v) + (f > L ? k * (f - L) : 0) / M; v += a * DT; y += v * DT; ys.push(y);
+    if (y < low) { low = y; lowT = i * DT; } }
+  return { ys, low, lowT }; }
+const K_FORMULA = 2 * M * G * H / (H - L) ** 2;                                                        // 38.876…
+const J1 = jump(K_FORMULA);
+let lo = 20, hi = 60; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (jump(m).low > 0) hi = m; else lo = m; }
+const K_SIM = (lo + hi) / 2, J2 = jump(K_SIM);                                                         // 34.74…
+const yAt = (J, t) => J.ys[Math.min(J.ys.length - 1, Math.max(0, Math.round(t / DT)))];
+const TRIES = [38.9, 37.5, 36.4, 35.4, +K_SIM.toFixed(1)].map((k) => [k, jump(k).low]);
+
+// ---------- the world: one red crane in a flat sky, the drop, a lab test rig at the foot ----------
+const AX = 380, TOPY = 606, Y0 = 1706, PXM = (Y0 - TOPY) / H, GROUND = 1790;
+const wy = (m) => Y0 - m * PXM;
+let CAM = [540, 960, 1], PY = 600;
+const setCam = () => { const [cx, cy, z] = CAM; x.setTransform(z, 0, 0, z, 540 - cx * z, 960 - cy * z); };
+function crane() {
+  const R = "#c8323c", RD = "#9e2430";
+  x.fillStyle = R; x.fillRect(110, 560, 14, GROUND - 560); x.fillRect(170, 560, 14, GROUND - 560);                 // the tower
+  x.fillStyle = RD; for (let y = 580; y < GROUND; y += 60) { x.save(); x.translate(117, y); x.rotate(.78); x.fillRect(0, -3, 88, 6); x.restore();
+    x.save(); x.translate(177, y); x.rotate(2.36); x.fillRect(0, -3, 88, 6); x.restore(); }
+  x.fillStyle = R; x.fillRect(40, 548, 400, 14); x.fillRect(40, 588, 400, 10);                                     // the jib
+  x.fillStyle = RD; for (let xx = 50; xx < 430; xx += 40) { x.save(); x.translate(xx, 560); x.rotate(.79); x.fillRect(0, -3, 40, 6); x.restore(); }
+  x.fillStyle = "#2a2f36"; x.fillRect(40, 520, 60, 40);                                                            // counterweight
+  x.fillStyle = "#e8d9a8"; x.fillRect(128, 500, 52, 50); x.fillStyle = "#16202a"; x.fillRect(136, 510, 36, 20);     // the cab
+  x.fillStyle = "#5b636b"; x.fillRect(340, 598, 90, 8);                                                            // the jump platform
+}
+function ground() {
+  x.fillStyle = "#b9b4a6"; x.fillRect(-400, GROUND, 1900, 600); x.fillStyle = "#9d988a"; x.fillRect(-400, GROUND, 1900, 8);   // a concrete test pad
+  x.fillStyle = "#e2c23a"; for (let xx = AX - 120; xx < AX + 120; xx += 40) x.fillRect(xx, GROUND + 18, 22, 8);        // its hazard stripe
+}
+function rig(s) {                                                                                                  // the target: a lab stool, a beaker of tea, a pole marked in metres
+  x.fillStyle = "#5b636b"; x.fillRect(AX - 42, 1764, 84, 10); x.fillRect(AX - 36, 1774, 8, GROUND - 1774); x.fillRect(AX + 28, 1774, 8, GROUND - 1774);
+  x.fillRect(AX - 36, 1772 + (GROUND - 1774) * .6, 72, 5);
+  x.fillStyle = "#a8642c"; x.fillRect(AX - 28, 1712, 56, 52);                                                      // the tea
+  x.fillStyle = "#c98a4e"; x.fillRect(AX - 28, 1712, 56, 5);
+  x.fillStyle = "rgba(232,244,255,.95)"; x.fillRect(AX - 34, 1694, 6, 70); x.fillRect(AX + 28, 1694, 6, 70); x.fillRect(AX - 34, 1758, 68, 6);
+  x.fillRect(AX - 40, 1694, 8, 5);                                                                                  // the lip
+  x.fillStyle = "rgba(255,255,255,.8)"; for (let i = 0; i < 4; i++) x.fillRect(AX + 14, 1726 + i * 9, 10, 2);       // graduations
+  const PX = AX - 110; x.fillStyle = "#2a2f36"; x.fillRect(PX + 4, wy(8.5), 4, GROUND - wy(8.5));                   // the measuring pole, 0 m at the tea
+  for (let m = 0; m < 8; m++) { x.fillStyle = m % 2 ? "#16202a" : "#f3ecd7"; x.fillRect(PX - 6, wy(m + 1), 18, PXM); }
+  x.fillStyle = "#16202a"; x.font = '600 15px "IBM Plex Mono"'; x.textAlign = "right";
+  for (let m = 0; m <= 8; m += 2) { x.fillRect(PX - 14, wy(m) - 1, 8, 3); x.fillText(m + " m", PX - 18, wy(m) + 5); }
+  x.textAlign = "left";
+}
+function cart(s) {                                                                                                 // a lab cart with the laptop, the little tulip, the bee
+  x.fillStyle = "#5b636b"; x.fillRect(760, 1690, 190, 10); x.fillRect(768, 1700, 8, 80); x.fillRect(934, 1700, 8, 80); x.fillRect(768, 1748, 174, 6);
+  x.fillStyle = "#2a2f36"; x.fillRect(762, 1778, 18, 12); x.fillRect(930, 1778, 18, 12);
+  x.fillStyle = "#c9ccd3"; x.fillRect(790, 1682, 96, 8); x.fillStyle = "#2a2f36"; x.fillRect(800, 1626, 76, 56);     // the laptop
+  x.fillStyle = "#16202a"; x.fillRect(804, 1630, 68, 48);
+  x.fillStyle = "#3faa52"; for (let i = 0; i < 12; i++) { const u = i / 11, yy = 1640 + 30 * u * u; x.fillRect(808 + i * 5, Math.round(yy), 4, 4); }
+  x.fillStyle = "#8a4a2c"; x.fillRect(910, 1678, 16, 12); x.fillStyle = "#a65a34"; x.fillRect(908, 1676, 20, 4);   // a small tulip, a detail
+  rows(["...p...", "..ppp..", "..ppp..", ".ppppp.", "g..G..g", "gg.G.gg", ".ggGgg."], C, 907.5, 1655, 3);
+  if (s < 38.6) bee(936, 1648 + Math.sin(s * 3) * 2, 3, s);
+}
+// the jumper and her cord. Real physics the whole way: she falls, the cord catches, she bounces back up.
+// Each jump holds a beat at its lowest point (a frozen still), then the physics carries on.
+const T1 = 13.2, T2 = 29.6, HOLD1 = 1.4, HOLD2 = 1.0;
+function pose(s) {
+  const two = s >= 28.9, J = two ? J2 : J1, T = two ? T2 : T1, HOLD = two ? HOLD2 : HOLD1, tt = s - T;
+  const t = tt <= 0 ? 0 : tt < J.lowT ? tt : tt < J.lowT + HOLD ? J.lowT : tt - HOLD;
+  const y = yAt(J, t), fallen = H - y;
+  return { two, J, T, tt, t, y, py: wy(y), taut: fallen > L, fallen, atLow: tt >= J.lowT && tt < J.lowT + HOLD };
+}
+function jumper(s, P) {
+  let a = 1; if (!P.two && s > 28.3) a = 1 - clamp((s - 28.3) / .4); if (P.two) a = clamp((s - 28.9) / .3);
+  if (P.tt <= 0) { spr(P.tt > -.55 ? "jump-crouch" : "jump-stand", AX, 598, 3, a); return; }
+  let name;
+  if (P.t < .32) name = "jump-leap";
+  else if (!P.taut) name = Math.floor(s / .13) % 2 ? "jump-fallA" : "jump-fallB";
+  else if (P.two) name = P.tt > P.J.lowT + .25 ? "jump-cheer" : "jump-dunk";
+  else name = P.atLow ? "jump-reach" : "jump-miss";
+  const im = document.getElementById(name), hh = (im && im.naturalHeight || 50) * 3;
+  const bob = P.atLow ? Math.sin((P.tt - P.J.lowT) * 9) * 3 * Math.exp(-(P.tt - P.J.lowT) * 2) : 0;   // the cord's last quiver
+  const py = P.py + bob, ankle = py - hh + 6;
+  x.globalAlpha = a; x.strokeStyle = "#c8323c"; x.lineWidth = P.taut ? 5 : 4; x.beginPath(); x.moveTo(AX, 602);
+  if (P.taut) x.lineTo(AX, ankle); else { const sag = Math.min(60, (L - P.fallen) * 3); x.quadraticCurveTo(AX + sag, (602 + ankle) / 2 + sag, AX, ankle); }
+  x.stroke(); x.globalAlpha = 1;
+  spr(name, AX, py, 3, a);
+}
+function friend(s) {                                                                                              // the friend with the formula sheet
+  const m1 = T1 + J1.lowT, m2 = T2 + J2.lowT, FX = 660;
+  let name = "friend-smug", hop = 0;
+  if (s > m1 + .12) { name = "friend-shock"; hop = Math.max(0, Math.sin((s - m1 - .12) * 10)) * 16 * Math.exp(-(s - m1) * 2.2); }
+  if (s > 25.2) name = "friend-crumple";
+  if (s > m2 + .2) { name = "friend-cheer"; hop = Math.abs(Math.sin((s - m2) * 7)) * 12 * (s < 39 ? 1 : 0); }
+  spr(name, FX, GROUND + 4 - hop, 3);
+  if (s > 27.6) { const u = clamp((s - 27.6) / .7), bx = lerp(FX - 10, FX + 70, u), by = lerp(1680, GROUND + 2, u) - Math.sin(u * Math.PI) * 90;  // he throws it away
+    spr("friend-ball", bx, by, 2); }
+}
+function steam(s) {                                                                                                // the tea is hot
+  x.fillStyle = "rgba(255,255,255,.55)";
+  for (let i = 0; i < 9; i++) { const u = ((s * .55 + i / 9) % 1), sx = AX - 12 + (i % 3) * 12 + Math.sin(u * 7 + i) * 8, sy = 1712 - u * 110;
+    x.globalAlpha = (1 - u) * .8; x.fillRect(Math.round(sx), Math.round(sy), 6, 6); }
+  x.globalAlpha = 1;
+}
+function wind(s, a) {                                                                                              // the air she falls through
+  if (a <= 0) return; x.fillStyle = `rgba(255,255,255,${.75 * a})`;
+  for (let i = 0; i < 26; i++) { const sx = AX - 150 + (i * 53) % 300, sy = 1900 - ((s * 520 + i * 97) % 760); x.fillRect(sx, sy, 4, 34 + (i % 3) * 14); }
+}
+function splash(s, t0) {
+  const u = s - t0; if (u < 0 || u > 1.4) return;
+  for (let i = 0; i < 22; i++) { const ang = -Math.PI / 2 + (i / 21 - .5) * 2.2, sp = 260 + (i % 5) * 60, px = AX + Math.cos(ang) * sp * u, py = Y0 - 6 + Math.sin(ang) * sp * u + 700 * u * u;
+    if (py > 1764) continue; x.fillStyle = i % 3 ? "#b07a4a" : "#e9d3b0"; x.fillRect(px - 5, py - 5, 10, 10); }
+}
+function bracket(a, label) {                                                                                       // the gap between biscuit and tea
+  if (a <= 0) return; const top = wy(J1.low), bot = Y0;
+  x.globalAlpha = a; x.fillStyle = "#e2504a"; x.fillRect(AX + 70, top, 6, bot - top); x.fillRect(AX + 56, top, 34, 6); x.fillRect(AX + 56, bot - 6, 34, 6);
+  x.font = '600 34px "IBM Plex Mono"'; x.textAlign = "left"; x.fillText(label, AX + 100, (top + bot) / 2 + 12); x.globalAlpha = 1;
+}
+// the simulation's search, as a chart on a card
+function chart(s, a) {
+  if (a <= 0) return; const X0 = 490, Y = 640, W = 540, Hc = 640;
+  x.globalAlpha = a; x.fillStyle = "rgba(22,32,42,.25)"; x.fillRect(X0 + 10, Y + 10, W, Hc); x.fillStyle = "#f3ecd7"; x.fillRect(X0, Y, W, Hc);
+  x.strokeStyle = "#16202a"; x.lineWidth = 4; x.strokeRect(X0 + 2, Y + 2, W - 4, Hc - 4);
+  x.fillStyle = "#16202a"; x.font = '600 28px "IBM Plex Mono"'; x.textAlign = "left"; x.fillText("lowest point, with air", X0 + 28, Y + 52);
+  const px = (k) => X0 + 70 + (39.5 - k) / (39.5 - 34) * (W - 130), py = (m) => Y + 140 + (5 - m) / 6 * (Hc - 230);
+  x.fillStyle = "#c2185b"; for (let xx = X0 + 50; xx < X0 + W - 40; xx += 24) x.fillRect(xx, py(0) - 2, 12, 4);
+  x.font = '400 24px "IBM Plex Mono"'; x.fillText("the tea", X0 + W - 150, py(0) + 34);
+  x.fillStyle = "rgba(22,32,42,.6)"; x.fillText("k (N/m) →  softer", X0 + 28, Y + Hc - 34);
+  TRIES.forEach(([k, m], i) => { const t0 = 25.0 + i * .8; if (s < t0) return; const q = out3((s - t0) / .3);
+    x.fillStyle = i === TRIES.length - 1 ? "#24803c" : "#16202a"; x.fillRect(px(k) - 9 * q, py(m) - 9 * q, 18 * q, 18 * q);
+    x.font = '600 24px "IBM Plex Mono"'; x.textAlign = "center"; x.fillText(k.toFixed(1), px(k), py(m) - 22);
+    if (i === TRIES.length - 1 || i === 0) { x.font = '400 22px "IBM Plex Mono"'; x.fillText(`${m >= 0 ? "+" : ""}${m.toFixed(1)} m`, px(k), py(m) + 44); } });
+  x.textAlign = "left"; x.globalAlpha = 1;
+}
+// the camera
+function camAt(s) {
+  const FULL = [540, 960, 1], TOP = [AX + 60, 520, 2.2], CUP = [AX + 60, 1620, 2.2], LOW = [AX + 80, 1600, 2.2], AIR = [AX + 120, Math.max(1100, Math.min(1420, PY + 260)), 1.5];
+  const seg = (a, b, t0, t1) => { const u = ease((s - t0) / (t1 - t0)); return a.map((v, i) => lerp(v, b[i], u)); };
+  if (s < 4.0) return FULL; if (s < 5.0) return seg(FULL, TOP, 4.0, 5.0); if (s < 5.8) return TOP; if (s < 7.8) return seg(TOP, CUP, 5.8, 7.8);
+  if (s < 8.3) return CUP; if (s < 9.1) return seg(CUP, FULL, 8.3, 9.1);
+  if (s < 18.5) return FULL; if (s < 19.3) return seg(FULL, LOW, 18.5, 19.3); if (s < 20.4) return LOW; if (s < 21.2) return seg(LOW, AIR, 20.4, 21.2);
+  if (s < 24.2) return AIR; if (s < 24.9) return seg(AIR, FULL, 24.2, 24.9);
+  if (s < 35.1) return FULL; if (s < 35.8) return seg(FULL, LOW, 35.1, 35.8); if (s < 36.3) return LOW; if (s < 37.1) return seg(LOW, FULL, 36.3, 37.1);
+  return FULL;
+}
+function draw(s) {
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#8fb7c2"; x.fillRect(0, 0, 1080, 1920);
+  const P = pose(s); PY = P.py;
+  CAM = camAt(s);
+  const sh = (t0) => s > t0 ? 16 * Math.exp(-(s - t0) * 7) : 0, k = sh(T1 + J1.lowT) + sh(T2 + J2.lowT);
+  CAM = [CAM[0] + Math.sin(s * 71) * k, CAM[1] + Math.cos(s * 53) * k, CAM[2]]; setCam();
+  x.fillStyle = "#8fb7c2"; x.fillRect(-1200, -1200, 3500, 4400);
+  crane(); ground(); rig(s); cart(s); steam(s); friend(s);
+  jumper(s, P);
+  wind(s, clamp((s - 20.6) / .4) * (1 - clamp((s - 24.0) / .4)));
+  bracket(clamp((s - 18.6) / .25) * (1 - clamp((s - 19.85) / .2)), "4.4 m");
+  splash(s, T2 + J2.lowT);
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  chart(s, clamp((s - 24.6) / .3) * (1 - clamp((s - 29.2) / .3)));
+  // the bee: at the end it leaves the stall and lands by the logo
+  if (s >= 38.6 && s < 39.9) { const u = ease((s - 38.6) / 1.2); bee(lerp(936, 1160, u), lerp(1648, 640, u) - Math.sin(u * Math.PI) * 80, lerp(3, 8, u), s); }
+  if (s >= 39.4) { x.fillStyle = `rgba(11,12,10,${clamp((s - 39.4) / .5)})`; x.fillRect(0, 0, 1080, 1920); }
+  if (s >= 41.0) { const Lg = logoAt(), k = ease((s - 41.0) / 1.3); bee(lerp(1170, Lg[0], k), lerp(640, Lg[1], k) + Math.sin(s * 5) * 7 * (1 - k * .5), 8, s); }
+}
+let LOGO;
+function logoAt() { if (LOGO) return LOGO; const r = document.getElementById("sig").getBoundingClientRect(), pr = document.querySelector(".post").getBoundingClientRect();
+  return (LOGO = [r.right - pr.left + 56, r.top - pr.top + r.height / 2]); }
+const show = (id, a, sc = 1) => { const el = document.getElementById(id); el.style.opacity = a; el.style.transform = `scale(${sc})`; el.style.transformOrigin = "50% 0"; };
+const win = (s, a, b, fi = .3, fo = .25) => clamp((s - a) / fi) * (1 - clamp((s - b) / fo));
+const grow = (s, a, d = 3) => .96 + .04 * ease((s - a) / d);
+function drawAll(s) {
+  draw(s);
+  show("tag1", win(s, -1, 3.8));
+  show("h1", win(s, -1, 3.8, .3, .25), grow(s, 0, 4)); show("c1", win(s, -1, 3.8));
+  show("h2", win(s, 4.0, 8.6), grow(s, 4)); show("s2", win(s, 4.6, 8.6));
+  show("h3", win(s, 8.9, 12.9), grow(s, 8.9)); show("c2", win(s, 8.9, 12.9));
+  [["c2a", 9.2], ["c2b", 9.9], ["c2c", 10.6], ["c2d", 11.4], ["c2e", 12.0]].forEach(([id, t0]) => { document.getElementById(id).style.opacity = clamp((s - t0) / .25); });
+  show("h4", win(s, 13.0, 18.3), grow(s, 13, 5));
+  show("h5", win(s, 18.5, 20.4, .15), .9 + .1 * out3((s - 18.5) / .4));
+  show("h6", win(s, 20.6, 24.3), grow(s, 20.6)); show("s6", win(s, 21.4, 24.3));
+  show("h7", win(s, 24.5, 29.2), grow(s, 24.5, 4)); show("s7", win(s, 25.2, 29.2));
+  show("h8", win(s, 29.4, 34.9), grow(s, 29.4, 5));
+  show("h9", win(s, 35.1, 36.5, .15), .9 + .1 * out3((s - 35.1) / .4));
+  show("h10", win(s, 36.7, 39.3), grow(s, 36.7)); show("s10", win(s, 37.3, 39.3));
+  show("h11", clamp((s - 39.8) / .35), .9 + .1 * ease((s - 39.8) / 1.6));
+  show("s11", clamp((s - 40.5) / .4)); show("src", clamp((s - 40.7) / .4));
+}
+window.setT = (t) => drawAll(t * DUR);
+window.FACTS = { k_formula: +K_FORMULA.toFixed(2), miss_m: +J1.low.toFixed(2), miss_t: +J1.lowT.toFixed(2), k_sim: +K_SIM.toFixed(2), dunk_t: +J2.lowT.toFixed(2), tries: TRIES.map(([k, m]) => [k, +m.toFixed(2)]) };
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => i.onload = i.onerror = r)))).then(() => drawAll(+(q.get("s") ?? 19)));
+</script>
+</body>
+</html>
