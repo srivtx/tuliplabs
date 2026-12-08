@@ -433,3 +433,69 @@ at(film_phrase(27.21, 2.69, 1.4) * 1.0, 55.4, r2)
 at(squeak(1.1), 56.4, r2)
 write(os.path.join(out, "rats.wav"), r2[: int(58 * SR)])
 print("wrote rats.wav")
+
+# "Same AI. Same bug." (brand/instagram/ai.html, 44 s): its own sound, a soft 2 AM electric piano (FM, a tine on top).
+# The motif is four notes, A3 C4 E4 D4, and the story is whether it gets home to A. The app grows: the four notes rise
+# under the users counting up. 2:07: both phones buzz, the music stops. Upstairs every [FAIL] gets a dull two-note thud
+# and the motif again, never resolving, a little lower and slower each time, while keys clatter and the AI's replies
+# blip. Downstairs: quiet reading, one high note at the loop inside a loop, and at [OK] the motif finally lands on A
+# with a warm chord. Lights out: a switch. The study: a faint tick per student, a rising tone for CS knowledge, a falling
+# one for AI use. The motif once more, resolved and slow; then the film's final chord.
+def epiano(f, dur=1.8, v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    I = .4 + 2.6 * np.exp(-t / .18)
+    body = np.sin(2 * np.pi * f * t + I * np.sin(2 * np.pi * f * t)) * np.exp(-t / .9)
+    tine = np.sin(2 * np.pi * f * 14 * t) * np.exp(-t / .03) * .25
+    return (body + tine) * np.clip(t / .004, 0, 1) * np.clip((dur - t) / .25, 0, 1) * .16 * v
+def buzz(dur=1.0, v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    y = np.sign(np.sin(2 * np.pi * 155 * t)) * (np.sin(2 * np.pi * 9 * t) > -.2)
+    return sosfilt(butter(2, [120, 900], "bandpass", fs=SR, output="sos"), y) * .2 * v * np.clip((dur - t) / .05, 0, 1)
+def blip(v=1.0):
+    out = np.zeros(int(.3 * SR))
+    for k, f in enumerate((880, 1320)):
+        n = int(.12 * SR); t = np.arange(n) / SR; at(np.sin(2 * np.pi * f * t) * expenv(n, .08 * v, .003, .04), k * .06, out)
+    return out
+def thud(v=1.0):
+    out = np.zeros(int(.6 * SR))
+    for k, f in enumerate((NOTE["D3"], NOTE["A2"])): at(epiano(f, .5, 1.3 * v), k * .14, out)
+    return out
+def glide(f0, f1, dur=.8, v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR; f = f0 * (f1 / f0) ** (t / dur)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.clip(t / .05, 0, 1) * np.clip((dur - t) / .3, 0, 1) * .07 * v
+def keys(t0, nchar, buf, cps=38, v=1.0):
+    for k in range(nchar): at(click(2.2 + rng.uniform(-.4, .4), True) * .16 * v, t0 + k / cps + rng.uniform(0, .01), buf)
+MOTIF = ["A3", "C4", "E4", "D4"]
+def motif(t0, buf, step=.42, down=1.0, v=1.0, home=False):
+    for k, n in enumerate(MOTIF): at(epiano(NOTE[n] * down, 1.6, v), t0 + k * step, buf)
+    if home:
+        at(epiano(NOTE["C4"], 1.6, v), t0 + 4 * step, buf)
+        for n in ("A2", "E3", "A3", "C4"): at(epiano(NOTE[n], 3.0, v * .7), t0 + 5 * step + .02, buf)
+
+ai = np.zeros(int(44.5 * SR))
+hum = sosfilt(butter(2, 90, fs=SR, output="sos"), rng.uniform(-1, 1, int(8.4 * SR))); at(hum * .35 * np.clip((8.4 - np.arange(len(hum)) / SR) / .05, 0, 1), 0, ai)
+for n in ("A2", "E3", "G3", "C4"): at(epiano(NOTE[n], 3.6, .6), .3, ai)                          # 2 AM, a soft chord
+motif(4.3, ai, step=.5, v=.9)
+for k in range(24): at(click(1.8, True) * .1, 5.0 + 2.6 * (k / 24) ** .6, ai)                     # users counting up
+for t0 in (8.4, 9.4): at(buzz(.7), t0, ai)                                                          # both phones
+TOPT = [(11.3, 22), (13.7, 22), (16.1, 14), (18.4, 21)]
+for t0, nc in TOPT: keys(t0, nc, ai)
+for t0 in (12.1, 14.5, 16.8, 19.2): at(blip(.9), t0, ai)
+for k, t0 in enumerate((13.0, 15.4, 17.7, 20.1)):                                                   # never home
+    at(thud(.8), t0, ai); motif(t0 + .35, ai, step=.3 + k * .05, down=2 ** (-k / 24), v=.55)
+for t0, nc in ((11.3, 20), (13.3, 18), (16.5, 37), (17.5, 34)): keys(t0, nc, ai, v=.8)
+at(epiano(NOTE["E5"], 1.4, .8), 15.3, ai)                                                           # the loop inside a loop
+at(blip(.8), 18.4, ai)
+motif(19.2, ai, step=.3, v=.9, home=True)                                                           # [OK]: home at last
+at(click(.9) * .8, 21.4, ai)                                                                        # lights out downstairs
+for k in range(4): at(click(3.0, True) * .12, 21.6 + k * 1.0, ai)                                   # the clock upstairs
+at(epiano(NOTE["A3"], 1.4, .6), 25.4, ai); at(epiano(NOTE["A4"], 1.4, .6), 26.0, ai)               # the reveal
+for i in range(100): at(click(2.6, True) * .06, 28.6 + i * .012, ai)                                # one tick per student
+at(glide(330, 660, .8, 2.5), 30.6, ai); at(glide(440, 260, .8, 2.5), 32.8, ai)
+for k, n in enumerate(("E4", "A4", "C5")): at(epiano(NOTE[n], 1.6, .8), 30.6 + k * .2, ai)       # CS knowledge: up
+for k, n in enumerate(("C4", "A3", "E3")): at(epiano(NOTE[n], 1.6, .8), 32.8 + k * .2, ai)       # AI use: down
+for n in ("A2", "E3"): at(epiano(NOTE[n], 2.4, .5), 28.5, ai)
+motif(36.4, ai, step=.6, v=.7, home=True)
+at(film_phrase(27.21, 2.69, 1.4) * 1.0, 40.3, ai)
+write(os.path.join(out, "ai.wav"), ai[: int(44 * SR)])
+print("wrote ai.wav")
