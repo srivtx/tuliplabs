@@ -685,3 +685,23 @@ at(bee_sting(.7), 29.2, d3); at(wings(1.6, .6), 29.2, d3); at(bee_sting(), 30.8,
 for n in ("G5", "C6"): at(glock(NOTE[n], 2.4, .5), 31.4, d3)
 write(os.path.join(out, "day2-v3.wav"), d3[: int(33 * SR)])
 print("wrote day2-v3.wav")
+
+# day 2, v4 (brand/instagram/day2.html, 34 s): v3's sound until the race ends; then 100 000 numbers, a step = 1 cm: a ping
+# as the bee's whole race shows up as one dot (1 km), a counter whirring while the sheet's line wraps the Earth
+# (about 50 000 km), a soft landing when it closes; the message, the film chord, the bee flying in to the logo.
+B4 = (20.4, 25.2)
+d4 = d3[: int(20.4 * SR)].copy(); d4 = np.concatenate([d4, np.zeros(int(14 * SR))])
+g4 = glock(NOTE["C4"], 1.2, .6); at(g4[int((B4[0] - FF3[1] - .02) * SR):], B4[0], d4)                 # v3's last note rings on, uncut
+at(glide(300, 600, .6, .9), B4[0] + .3, d4)                                                          # the globe comes up
+at(glock(NOTE["E6"], 1.4, .9), B4[0] + 1.6, d4); at(glock(NOTE["B6"], 1.4, .6), B4[0] + 1.7, d4)     # the bee: 1 km
+n = int(2.6 * SR); t = np.arange(n) / SR; f = 70 + 260 * (t / 2.6) ** 1.5
+whirr = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .5 + np.sin(2 * np.pi * np.cumsum(f * 2) / SR) * .3
+at(sosfilt(butter(2, 1400, fs=SR, output="sos"), whirr) * np.clip(t / .2, 0, 1) * np.clip((2.6 - t) / .15, 0, 1) * .08, B4[0] + 1.0, d4)
+for k in range(44): at(woodblock(.4), B4[0] + 1.0 + 2.6 * (k / 44) ** .7, d4)
+at(drum(.35), B4[0] + 3.6, d4); at(epiano(NOTE["C3"], 1.6, .8), B4[0] + 3.62, d4)                    # once round, and then some
+for k, n in enumerate(("C5", "E5", "G5", "C6", "E6")): at(glock(NOTE[n], 1.8, .7), 25.5 + k * .32, d4)
+at(film_phrase(27.21, 2.69, 1.4) * 1.0, 29.3, d4)
+at(bee_sting(.7), 30.0, d4); at(wings(1.6, .6), 30.0, d4); at(bee_sting(), 31.6, d4)
+for n in ("G5", "C6"): at(glock(NOTE[n], 2.4, .5), 32.2, d4)
+write(os.path.join(out, "day2-v4.wav"), d4[: int(34 * SR)])
+print("wrote day2-v4.wav")
