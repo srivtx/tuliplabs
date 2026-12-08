@@ -497,5 +497,20 @@ for k, n in enumerate(("C4", "A3", "E3")): at(epiano(NOTE[n], 1.6, .8), 32.8 + k
 for n in ("A2", "E3"): at(epiano(NOTE[n], 2.4, .5), 28.5, ai)
 motif(36.4, ai, step=.6, v=.7, home=True)
 at(film_phrase(27.21, 2.69, 1.4) * 1.0, 40.3, ai)
+# v2: the brand inside the story. The hook types itself; the camera's two push-ins get a soft pop; and the bee gets
+# its own two-note sting (the same in every reel from now on: a rising fifth, E6 then B6) and a wing hum while it flies.
+def bee_sting(v=1.0):
+    out = np.zeros(int(.5 * SR))
+    for k, f in enumerate((NOTE["E6"], NOTE["B6"])):
+        n = int(.25 * SR); t = np.arange(n) / SR; at(np.sin(2 * np.pi * f * t) * expenv(n, .09 * v, .004, .07), k * .09, out)
+    return out
+def wings(dur, v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    y = sosfilt(butter(2, [180, 420], "bandpass", fs=SR, output="sos"), rng.uniform(-1, 1, n)) * (1 + .6 * np.sin(2 * np.pi * 230 * t))
+    return y * np.clip(t / .3, 0, 1) * np.clip((dur - t) / .4, 0, 1) * .5 * v
+keys(.15, 25, ai, cps=16, v=.7)
+for t0 in (15.2, 19.3): at(glide(500, 900, .18, 1.2), t0, ai)
+at(bee_sting(), 21.8, ai); at(wings(3.0, .8), 21.8, ai)
+at(wings(1.3, .6), 41.3, ai); at(bee_sting(), 42.6, ai)
 write(os.path.join(out, "ai.wav"), ai[: int(44 * SR)])
 print("wrote ai.wav")
