@@ -106,7 +106,7 @@ const minus = (n) => String(n).replace("-", "−");
 
 function draw(s) {
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 1920);
-  const endA = clamp((s - END) / .5), msg = clamp((s - MSG) / .4) * (1 - endA), dim = (1 - endA) * (1 - .96 * msg);
+  const endA = clamp((s - END) / .5), msgIn = clamp((s - MSG) / .4), msg = msgIn * (1 - clamp((s - END + .45) / .4)), dim = (1 - endA) * (1 - .96 * msgIn);
   const rowA = 1 - clamp((s - (RC.t0 - .8)) / .5);                  // the row of numbers leaves when the race begins
   const toBee = ease((s - SH.end + .1) / .5);                       // the row rises a little to make room for the boxes
   const RY = lerp(ROW_S, ROW_H, toBee);
