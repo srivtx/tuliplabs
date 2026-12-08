@@ -46,8 +46,8 @@ body.render{background:transparent}
     <img id="jump-miss" src="art/px/jump-miss.png"><img id="jump-dunk" src="art/px/jump-dunk.png">
     <img id="jump-crouch" src="art/px/jump-crouch.png"><img id="jump-leap" src="art/px/jump-leap.png"><img id="jump-fallA" src="art/px/jump-fallA.png"><img id="jump-fallB" src="art/px/jump-fallB.png"><img id="jump-reach" src="art/px/jump-reach.png"><img id="jump-cheer" src="art/px/jump-cheer.png"><img id="friend-smug" src="art/px/friend-smug.png"><img id="friend-shock" src="art/px/friend-shock.png"><img id="friend-crumple" src="art/px/friend-crumple.png"><img id="friend-cheer" src="art/px/friend-cheer.png"><img id="friend-ball" src="art/px/friend-ball.png">
   </div>
-  <div class="layer" id="tag1" style="top:250px"><p class="mono">physics, 80 m up</p></div>
-  <div class="layer" id="h1" style="top:320px"><p class="serif">Every JEE aspirant<br>knows this <i>formula.</i></p></div>
+  <div class="layer" id="tag1" style="top:180px"><p class="mono">physics, 80 m up</p></div>
+  <div class="layer" id="h1" style="top:240px"><p class="serif">Every JEE aspirant<br>knows this <i>formula.</i></p></div>
   <div class="card" id="c1" style="top:700px"><p class="big" style="opacity:1">mgh = ½ k x²</p></div>
   <div class="layer" id="h2" style="top:250px"><p class="serif" style="font-size:92px">The stunt: dunk a biscuit<br>in the <i>tea.</i></p></div>
   <div class="layer" id="s2" style="top:448px"><p class="mono">80 m crane · 25 m cord · 75 kg · tea at the bottom</p></div>
@@ -55,14 +55,14 @@ body.render{background:transparent}
   <div class="card" id="c2" style="top:640px">
     <p id="c2a">m g h = ½ k x²</p><p id="c2b">x = 80 − 25 = 55 m</p><p id="c2c">k = 2·75·9.8·80 / 55²</p>
     <p id="c2d" class="big">k = 38.9 N/m</p><p id="c2e"><span class="stamp">full marks</span></p></div>
-  <div class="layer" id="h4" style="top:250px"><p class="serif">38.9 N/m. <i>Jump.</i></p></div>
-  <div class="layer" id="h5" style="top:250px"><p class="serif" style="font-size:150px"><i>4.4 m</i> short.</p></div>
+  <div class="layer" id="h4" style="top:250px;left:330px;right:20px;text-align:left"><p class="serif">38.9 N/m. <i>Jump.</i></p></div>
+  <div class="layer" id="h5" style="top:250px;left:420px;right:20px;text-align:left"><p class="serif" style="font-size:132px"><i>4.4 m</i> short.</p></div>
   <div class="layer" id="h6" style="top:250px"><p class="serif">The formula forgot<br>the <i>air.</i></p></div>
   <div class="layer" id="s6" style="top:448px"><p class="mono">drag took energy the formula never counted</p></div>
   <div class="layer" id="h7" style="top:250px"><p class="serif">A simulation<br>doesn't <i>forget.</i></p></div>
   <div class="layer" id="s7" style="top:448px"><p class="mono">gravity + the cord + the air, step by step</p></div>
-  <div class="layer" id="h8" style="top:250px"><p class="serif">34.7 N/m. <i>Jump.</i></p></div>
-  <div class="layer" id="h9" style="top:250px"><p class="serif" style="font-size:150px"><i>Dunked.</i></p></div>
+  <div class="layer" id="h8" style="top:250px;left:330px;right:20px;text-align:left"><p class="serif">34.7 N/m. <i>Jump.</i></p></div>
+  <div class="layer" id="h9" style="top:250px;left:420px;right:20px;text-align:left"><p class="serif" style="font-size:150px"><i>Dunked.</i></p></div>
   <div class="layer" id="h10" style="top:250px"><p class="serif" style="font-size:90px">A formula is a model<br>with things <i>left out.</i></p></div>
   <div class="layer" id="s10" style="top:448px"><p class="mono">exams reward the formula · the world runs the simulation</p></div>
   <div class="layer dark" id="h11" style="top:500px"><p class="serif" style="font-size:118px">Don't memorise<br>the world.<br><i>Model it.</i></p></div>
@@ -176,9 +176,13 @@ function friend(s) {                                                            
   const m1 = T1 + J1.lowT, m2 = T2 + J2.lowT, FX = 660;
   let name = "friend-smug", hop = 0;
   if (s > m1 + .12) { name = "friend-shock"; hop = Math.max(0, Math.sin((s - m1 - .12) * 10)) * 16 * Math.exp(-(s - m1) * 2.2); }
-  if (s > 25.2) name = "friend-crumple";
+  if (s > 25.2) name = "friend-crumple"; if (s > 27.6) name = "friend-shock";
   if (s > m2 + .2) { name = "friend-cheer"; hop = Math.abs(Math.sin((s - m2) * 7)) * 12 * (s < 39 ? 1 : 0); }
   spr(name, FX, GROUND + 4 - hop, 3);
+  const la = win(s, 6.6, 8.6, .35, .3);
+  if (la > 0) { x.globalAlpha = la; x.fillStyle = "#16202a"; x.font = '600 19px "IBM Plex Mono"'; x.textAlign = "center";
+    x.fillText("the friend", FX, 1610); x.font = '400 16px "IBM Plex Mono"'; x.fillText("with the formula sheet", FX, 1632);
+    x.fillRect(FX - 1, 1640, 3, 22); x.textAlign = "left"; x.globalAlpha = 1; }
   if (s > 27.6) { const u = clamp((s - 27.6) / .7), bx = lerp(FX - 10, FX + 70, u), by = lerp(1680, GROUND + 2, u) - Math.sin(u * Math.PI) * 90;  // he throws it away
     spr("friend-ball", bx, by, 2); }
 }
@@ -190,7 +194,7 @@ function steam(s) {                                                             
 }
 function wind(s, a) {                                                                                              // the air she falls through
   if (a <= 0) return; x.fillStyle = `rgba(255,255,255,${.75 * a})`;
-  for (let i = 0; i < 26; i++) { const sx = AX - 150 + (i * 53) % 300, sy = 1900 - ((s * 520 + i * 97) % 760); x.fillRect(sx, sy, 4, 34 + (i % 3) * 14); }
+  for (let i = 0; i < 26; i++) { const sx = AX - 150 + (i * 53) % 300, sy = 1900 - ((s * 520 + i * 97) % 760); const len = 34 + (i % 3) * 14; if (sy + len < GROUND - 4) x.fillRect(sx, sy, 4, len); }
 }
 function splash(s, t0) {
   const u = s - t0; if (u < 0 || u > 1.4) return;
@@ -210,23 +214,27 @@ function chart(s, a) {
   x.fillStyle = "#16202a"; x.font = '600 28px "IBM Plex Mono"'; x.textAlign = "left"; x.fillText("lowest point, with air", X0 + 28, Y + 52);
   const px = (k) => X0 + 70 + (39.5 - k) / (39.5 - 34) * (W - 130), py = (m) => Y + 140 + (5 - m) / 6 * (Hc - 230);
   x.fillStyle = "#c2185b"; for (let xx = X0 + 50; xx < X0 + W - 40; xx += 24) x.fillRect(xx, py(0) - 2, 12, 4);
-  x.font = '400 24px "IBM Plex Mono"'; x.fillText("the tea", X0 + W - 150, py(0) + 34);
+  x.font = '400 24px "IBM Plex Mono"'; x.fillText("the tea", X0 + 50, py(0) + 34);
   x.fillStyle = "rgba(22,32,42,.6)"; x.fillText("k (N/m) →  softer", X0 + 28, Y + Hc - 34);
   TRIES.forEach(([k, m], i) => { const t0 = 25.0 + i * .8; if (s < t0) return; const q = out3((s - t0) / .3);
     x.fillStyle = i === TRIES.length - 1 ? "#24803c" : "#16202a"; x.fillRect(px(k) - 9 * q, py(m) - 9 * q, 18 * q, 18 * q);
     x.font = '600 24px "IBM Plex Mono"'; x.textAlign = "center"; x.fillText(k.toFixed(1), px(k), py(m) - 22);
-    if (i === TRIES.length - 1 || i === 0) { x.font = '400 22px "IBM Plex Mono"'; x.fillText(`${m >= 0 ? "+" : ""}${m.toFixed(1)} m`, px(k), py(m) + 44); } });
+    if (i === TRIES.length - 1 || i === 0) { x.font = '400 22px "IBM Plex Mono"'; const last = i === TRIES.length - 1; x.textAlign = last ? "left" : "center"; x.fillText(last ? "dunked" : `${m.toFixed(1)} m above`, last ? px(k) + 18 : px(k), last ? py(m) + 8 : py(m) + 44); } });
   x.textAlign = "left"; x.globalAlpha = 1;
 }
 // the camera
 function camAt(s) {
-  const FULL = [540, 960, 1], TOP = [AX + 60, 520, 2.2], CUP = [AX + 60, 1620, 2.2], LOW = [AX + 80, 1600, 2.2], AIR = [AX + 120, Math.max(1100, Math.min(1420, PY + 260)), 1.5];
+  const FULL = [540, 960, 1], TOP = [AX + 60, 520, 2.2], CUP = [AX + 120, 1640, 1.8], LOW = [AX + 80, 1600, 2.2];
+  const FOLLOW = [AX + 180, Math.max(700, Math.min(1560, PY + 120)), 1.5];                     // rides down with her
+  const AIR = [AX + 120, 900, 1.1];                                                            // pulls back as she flies up to 67 m
   const seg = (a, b, t0, t1) => { const u = ease((s - t0) / (t1 - t0)); return a.map((v, i) => lerp(v, b[i], u)); };
-  if (s < 4.0) return FULL; if (s < 5.0) return seg(FULL, TOP, 4.0, 5.0); if (s < 5.8) return TOP; if (s < 7.8) return seg(TOP, CUP, 5.8, 7.8);
-  if (s < 8.3) return CUP; if (s < 9.1) return seg(CUP, FULL, 8.3, 9.1);
-  if (s < 18.5) return FULL; if (s < 19.3) return seg(FULL, LOW, 18.5, 19.3); if (s < 20.4) return LOW; if (s < 21.2) return seg(LOW, AIR, 20.4, 21.2);
+  if (s < 4.0) return FULL; if (s < 5.0) return seg(FULL, TOP, 4.0, 5.0); if (s < 5.8) return TOP; if (s < 7.6) return seg(TOP, CUP, 5.8, 7.6);
+  if (s < 8.4) return CUP; if (s < 9.1) return seg(CUP, FULL, 8.4, 9.1);
+  if (s < 13.3) return FULL; if (s < 14.1) return seg(FULL, FOLLOW, 13.3, 14.1); if (s < 17.9) return FOLLOW; if (s < 18.6) return seg(FOLLOW, LOW, 17.9, 18.6);
+  if (s < 20.4) return LOW; if (s < 21.2) return seg(LOW, AIR, 20.4, 21.2);
   if (s < 24.2) return AIR; if (s < 24.9) return seg(AIR, FULL, 24.2, 24.9);
-  if (s < 35.1) return FULL; if (s < 35.8) return seg(FULL, LOW, 35.1, 35.8); if (s < 36.3) return LOW; if (s < 37.1) return seg(LOW, FULL, 36.3, 37.1);
+  if (s < 29.7) return FULL; if (s < 30.5) return seg(FULL, FOLLOW, 29.7, 30.5); if (s < 34.5) return FOLLOW; if (s < 35.1) return seg(FOLLOW, LOW, 34.5, 35.1);
+  if (s < 36.3) return LOW; if (s < 37.1) return seg(LOW, FULL, 36.3, 37.1);
   return FULL;
 }
 function draw(s) {
