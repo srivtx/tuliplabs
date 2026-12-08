@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Rat Effect · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* "The Rat Effect" (1080 × 1920, 26 s). A true story, then a match cut.
+   Hanoi, 1902: the colonial city paid one cent per rat tail. Tails poured in; then rats with no tails turned up, and
+   rat farms outside town (historian Michael G. Vann, "Of Rats, Rice, and Race", 2003). The basket of tails becomes
+   a grid of green ticks: 2026, one tick per problem. When a count becomes the goal, people farm the count.
+   setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+:root{--cream:#f3ecd7;--pink:#ff6fb5;--muted:rgba(243,236,215,.72);
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0b0c0a;color:var(--cream)}
+.post canvas{position:absolute;inset:0;width:100%;height:100%}
+.layer{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.serif{font:400 104px/.98 var(--f-serif);letter-spacing:-.015em}
+.serif i{color:var(--pink)}
+.mono{font:400 30px/1.4 var(--f-mono);color:var(--muted);letter-spacing:.02em}
+.mono b{color:var(--pink);font-weight:600}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display)}
+.sig svg{width:42px;height:42px}
+</style>
+</head>
+<body>
+<section class="post" data-post="rats-v1">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="layer" id="tag1" style="top:250px"><p class="mono">a true story</p></div>
+  <div class="layer" id="tag2" style="top:250px"><p class="mono">#killthesheet</p></div>
+  <div class="layer" id="h1" style="top:325px"><p class="serif">Hanoi, 1902.<br>One cent per <i>rat tail.</i></p></div>
+  <div class="layer" id="s1" style="top:560px"><p class="mono">the city paid for every tail brought in</p></div>
+  <div class="layer" id="h2" style="top:325px"><p class="serif">The tails<br>poured in.</p></div>
+  <div class="layer" id="h3" style="top:325px"><p class="serif">Then they saw rats<br>with <i>no tails.</i></p></div>
+  <div class="layer" id="h4" style="top:325px"><p class="serif" style="font-size:86px">They weren't catching rats.<br>They were <i>farming tails.</i></p></div>
+  <div class="layer" id="s4" style="top:530px"><p class="mono">cut the tail · let it go · let it breed</p></div>
+  <div class="layer" id="h5" style="top:325px"><p class="serif">2026.<br>One tick per <i>problem.</i></p></div>
+  <div class="layer" id="h6" style="top:325px"><p class="serif" style="font-size:84px">When a count becomes the goal,<br>people <i>farm the count.</i></p></div>
+  <div class="layer" id="s6" style="top:530px"><p class="mono">Goodhart's law</p></div>
+  <div class="layer" id="h7" style="top:520px"><p class="serif" style="font-size:168px">Catch the <i>rat.</i></p></div>
+  <div class="layer" id="s7" style="top:760px"><p class="mono" style="color:var(--cream)">send this to the friend with the 400-day streak</p>
+    <p style="margin-top:26px"><span class="sig" id="sig"></span></p></div>
+  <div class="layer" id="src" style="top:1830px"><p class="mono" style="font-size:22px;color:rgba(243,236,215,.45)">Hanoi, 1902: the rat bounty, from the archives, by historian Michael G. Vann</p></div>
+</section>
+<script>
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+const lerp = (a, b, t) => a + (b - a) * t, clamp = (v) => Math.min(1, Math.max(0, v));
+const ease = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; }, out3 = (v) => 1 - (1 - clamp(v)) ** 3, in2 = (v) => clamp(v) ** 2;
+const mix = (a, b, t) => { const h = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); const A = h(a), B = h(b);
+  return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], clamp(t)))).join(",")})`; };
+const DUR = 26;
+let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function sprite(rows, pal, px, py, P, flip) { rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c];
+  x.fillRect(Math.round(px + (flip ? r.length - 1 - i : i) * P), Math.round(py + j * P), P, P); })); }
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO_ROWS = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO_ROWS.map((r, yy) => [...r].map((c, xx) => c === "." ? "" : `<rect x="${xx}" y="${yy}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+
+// ---------- the cast ----------
+const RAT_A = [
+  "..............ee....",
+  ".........bbbbbeeb...",
+  ".......bbbbbbbbbkb..",
+  "......bbbbbbbbbbbbbn",
+  "tt....bbbbbbbbbbbbb.",
+  "..tt..BbbbbbbbbbbB..",
+  "....ttBBBBBBBBBBB...",
+  "........f.f...f.f..."];
+const RAT_B = [...RAT_A.slice(0, 7), ".......f...f.f...f.."];
+const RP = { b: "#8a7a6c", B: "#66584c", e: "#e2a0ab", k: "#111", n: "#ff8fc4", t: "#e0a596", f: "#e0a596" };
+const tailless = (rows) => rows.map((r) => r.replace(/t/g, "."));
+// a rat: running or still, with or without its tail, facing right unless flip; the blink closes its eye
+function rat(cx, by, P, o = {}) {
+  let rows = o.run ? (Math.floor(o.s * 14) % 2 ? RAT_A : RAT_B) : RAT_A;
+  if (o.noTail) rows = tailless(rows);
+  if (o.blink) rows = rows.map((r) => r.replace("k", "b"));
+  const hop = o.run ? (Math.floor(o.s * 14) % 2) * P * .5 : 0;
+  sprite(rows, RP, cx - 10 * P, by - 8 * P - hop, P, o.flip);
+  if (o.stub && o.noTail) { x.fillStyle = "#c7655a"; x.fillRect(o.flip ? cx + 4 * P : cx - 5 * P, by - 4 * P - hop, P, P); }   // where the tail was
+}
+function tail(x0, y0, x1, y1, k, w = 7) {                                        // a cut tail in flight: a curl along an arc
+  const px = lerp(x0, x1, k), py = lerp(y0, y1, k) - Math.sin(k * Math.PI) * 260;
+  x.strokeStyle = "#e0a596"; x.lineWidth = w; x.lineCap = "round"; x.beginPath();
+  for (let i = 0; i <= 8; i++) { const a = i / 8, tx = px + Math.cos(k * 12 + a * 4) * 30 * a, ty = py + Math.sin(k * 12 + a * 4) * 30 * a; i ? x.lineTo(tx, ty) : x.moveTo(tx, ty); }
+  x.stroke();
+}
+
+// ---------- the city at dusk: the film's flat sky, tube houses with tiled roofs ----------
+const GROUND = 1500;
+const HOUSES = []; { let hx = -20; while (hx < 1100) { const w = 110 + Math.floor(rnd() * 4) * 20, h = 260 + Math.floor(rnd() * 6) * 40;
+  HOUSES.push({ x: hx, w, h, win: Array.from({ length: 6 }, () => rnd() < .45) }); hx += w + 6; } }
+function city(s, a) {
+  x.globalAlpha = a;
+  HOUSES.forEach((H, i) => { const top = GROUND - H.h;
+    x.fillStyle = "#1b1424"; x.fillRect(H.x, top, H.w, H.h);
+    // the roof: a pixel tile pattern, the film's macro texture in miniature
+    for (let r = 0; r < 4; r++) for (let c = 0; c < H.w / 12; c++) { x.fillStyle = (r + c) % 2 ? "#3a2230" : "#4a2a36"; x.fillRect(H.x + c * 12 - r * 3, top - 48 + r * 12, 12, 12); }
+    x.fillStyle = "#2a1c2c"; x.fillRect(H.x - 8, top - 4, H.w + 16, 10);
+    H.win.forEach((on, k) => { if (!on) return; const wx = H.x + 18 + (k % 2) * (H.w - 60), wy = top + 50 + Math.floor(k / 2) * 80;
+      x.fillStyle = `rgba(255,196,110,${.75 + .2 * Math.sin(s * 1.3 + i + k)})`; x.fillRect(wx, wy, 24, 36); x.fillStyle = "#1b1424"; x.fillRect(wx + 10, wy, 4, 36); }); });
+  // the street
+  x.fillStyle = "#2b2230"; x.fillRect(0, GROUND, 1080, 420); x.fillStyle = "#3a2e3a"; x.fillRect(0, GROUND, 1080, 10);
+  for (let i = 0; i < 30; i++) { x.fillStyle = "rgba(255,255,255,.04)"; x.fillRect((i * 137) % 1080, GROUND + 40 + (i * 53) % 340, 18, 6); }
+  x.globalAlpha = 1;
+}
+const GRATE = [540, 1640];
+function grate(a) { const [gx, gy] = GRATE; x.globalAlpha = a;
+  x.fillStyle = "#111014"; x.fillRect(gx - 120, gy - 34, 240, 68); x.fillStyle = "#4a4550";
+  x.fillRect(gx - 128, gy - 40, 256, 10); x.fillRect(gx - 128, gy + 30, 256, 10);
+  for (let i = 0; i < 9; i++) x.fillRect(gx - 118 + i * 29, gy - 32, 10, 64);
+  x.globalAlpha = 1; }
+const BASKET = [890, 1690];
+function basket(fill, a) { const [bx, by] = BASKET; x.globalAlpha = a;
+  // the tails heaped inside
+  for (let i = 0; i < Math.min(60, fill); i++) { const ang = i * 2.4, r = 10 + (i % 7) * 11; x.strokeStyle = "#e0a596"; x.lineWidth = 6; x.lineCap = "round";
+    x.beginPath(); x.arc(bx + Math.cos(ang) * r, by - 60 - Math.min(40, fill / 2) + Math.sin(ang) * 14, 16, ang, ang + 2.4); x.stroke(); }
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 12; c++) { x.fillStyle = (r + c) % 2 ? "#a97c45" : "#8a6234"; x.fillRect(bx - 96 + c * 16 + (r === 0 ? -4 : 0), by - 70 + r * 16, 16, 16); }
+  x.fillStyle = "#6e4c27"; x.fillRect(bx - 104, by - 76, 208, 10);
+  x.globalAlpha = 1; }
+function counter(label, n, a, col = "#f3ecd7") { x.globalAlpha = a; x.textAlign = "center"; x.fillStyle = col; x.font = '600 40px "IBM Plex Mono"';
+  x.fillText(label + n.toLocaleString("en-US"), 540, 1885); x.globalAlpha = 1; }
+function coinPop(cx, cy, k) { if (k <= 0 || k >= 1) return; x.globalAlpha = 1 - k; x.fillStyle = "#ffd21f"; x.font = '600 34px "IBM Plex Mono"'; x.textAlign = "center";
+  x.fillText("+1¢", cx, cy - 40 - k * 60); x.globalAlpha = 1; }
+
+// ---------- the farm, outside town ----------
+const CAGES = [[150, 1560], [370, 1560], [590, 1560], [260, 1745], [480, 1745]];
+function farm(s, a) {
+  x.globalAlpha = a;
+  x.fillStyle = "#2b2230"; x.fillRect(0, GROUND, 1080, 420);
+  for (let i = 0; i < 40; i++) { x.fillStyle = "#3b3a2a"; x.fillRect((i * 97) % 1080, GROUND + (i * 31) % 30, 12, 24); }        // grass on the bank
+  const grow = clamp((s - 10.6) / 4);
+  CAGES.forEach(([cx, cy], i) => {
+    const n = 1 + Math.floor(grow * (3 + (i % 3)));
+    for (let k = 0; k < n; k++) rat(cx - 60 + (k % 3) * 52 + 10, cy + 40 - Math.floor(k / 3) * 34, 3, { s: s + i + k, run: Math.floor(s * 2 + k) % 3 === 0, noTail: (k + i) % 2 === 0, flip: k % 2 === 1 });
+    x.fillStyle = "#b08a4e"; for (let b = 0; b < 8; b++) x.fillRect(cx - 100 + b * 28, cy - 50, 6, 100);
+    x.fillRect(cx - 104, cy - 56, 212, 10); x.fillRect(cx - 104, cy + 46, 212, 10); });
+  x.globalAlpha = 1;
+}
+const SCISSORS = ["bb......bb", ".bb....bb.", "..bb..bb..", "...bbbb...", "....ss....", "...p..p...", "..p....p..", "..p....p.."];
+function scissors(cx, cy, open, a) { x.globalAlpha = a;
+  const P = 14, sp = open * 3;
+  x.save(); x.translate(cx, cy);
+  [[-1, -1], [1, 1]].forEach(([sg]) => { x.save(); x.rotate(sg * (.15 + open * .35)); x.fillStyle = "#c9ccd2"; x.fillRect(-P * .6, -P * 9, P * 1.2, P * 9); x.fillStyle = "#8f939b"; x.fillRect(sg > 0 ? 0 : -P * .6, -P * 9, P * .6, P * 9);
+    x.fillStyle = "#ff6fb5"; x.fillRect(-P * 1.6 + sg * P * 1.2, P * .8, P * 2.4, P * 2.4); x.fillStyle = "#2b2230"; x.fillRect(-P * .8 + sg * P * 1.2, P * 1.6, P * .8, P * .8); x.restore(); });
+  x.fillStyle = "#e8e4da"; x.fillRect(-4, -4, 8, 8); x.restore(); x.globalAlpha = 1; }
+
+// ---------- 2026: the grid of ticks and the keyboard ----------
+const COLS = 21, N = 455, CELL = 26, SX = (1080 - COLS * CELL) / 2, SY = 720;
+const cellXY = (i) => [SX + (i % COLS) * CELL + CELL / 2, SY + Math.floor(i / COLS) * CELL + CELL / 2];
+function check(cx, cy, sz, col, w) { x.strokeStyle = col; x.lineWidth = w; x.lineCap = "square"; x.beginPath(); x.moveTo(cx - sz * .45, cy); x.lineTo(cx - sz * .1, cy + sz * .35); x.lineTo(cx + sz * .5, cy - sz * .4); x.stroke(); }
+const ORDER = Array.from({ length: N }, (_, i) => i).map((i) => [i, rnd()]).sort((a, b) => a[1] - b[1]).map((p) => p[0]);
+const MORPH_AT = []; ORDER.forEach((i, k) => MORPH_AT[i] = 15.25 + (k / N) * 2.2);
+function keyboard(a, s) { x.globalAlpha = a; const ky = 1640;
+  x.fillStyle = "#1c1c1a"; x.fillRect(90, ky, 900, 190); x.fillStyle = "#2a2a27"; x.fillRect(90, ky, 900, 10);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 14; c++) { const w = 54; x.fillStyle = "#33332f"; x.fillRect(120 + c * 61 + (r % 2) * 14, ky + 26 + r * 40, w, 32);
+    x.fillStyle = "#3e3e39"; x.fillRect(120 + c * 61 + (r % 2) * 14, ky + 26 + r * 40, w, 6); }
+  x.globalAlpha = 1; }
+
+// ---------- the timeline ----------
+const TAILS = []; for (let k = 0; k < 46; k++) TAILS.push(k < 3 ? 1.0 + k * .7 : 3.2 + (k - 3) * .085 + rnd() * .05);    // when each tail leaves the grate
+const FARM_SNIPS = [12.0, 13.4];
+function draw(s) {
+  // the sky: the film's flat dusk, then our dark for 2026
+  const toNow = ease((s - 15.0) / .9);
+  x.fillStyle = mix("#3b2740", "#0b0c0a", toNow); x.fillRect(0, 0, 1080, 1920);
+  const glow = x.createLinearGradient(0, 900, 0, GROUND); glow.addColorStop(0, "rgba(255,150,110,0)"); glow.addColorStop(1, `rgba(255,150,110,${.28 * (1 - toNow)})`);
+  x.fillStyle = glow; x.fillRect(0, 900, 1080, GROUND - 900);
+  x.globalAlpha = 1 - toNow; x.fillStyle = "#ffd9a8"; x.beginPath(); x.arc(820, 860, 38, 0, 7); x.fill(); x.globalAlpha = 1;   // a low moon
+  const cityA = s < 10.4 ? 1 : 1 - clamp((s - 10.4) / .35), farmA = s < 10.4 ? 0 : clamp((s - 10.4) / .35) * (1 - clamp((s - 15.0) / .5));
+  if (cityA > 0) { city(s, cityA); grate(cityA); }
+  if (farmA > 0) farm(s, farmA);
+  // the basket and the city's count
+  const flown = TAILS.filter((t) => s > t + .6).length, farmed = FARM_SNIPS.filter((t) => s > t + .7).length;
+  const paid = Math.floor(flown < 3 ? flown : 3 + (flown - 3) * 97 + in2((s - 3.2) / 3.8) * 800);     // a dramatised count, no historical figure
+  if (s < 15.3) { basket(flown + farmed, 1 - clamp((s - 15.0) / .3)); counter("tails: ", s < 10.4 ? paid : paid + farmed * 1 + Math.floor(clamp((s - 10.6) / 4.4) * 9000), 1 - clamp((s - 15.0) / .3), "#ffd21f"); }
+  // rats out of the grate, each one caught: its tail flies to the basket, a cent pops
+  if (s < 7.2) TAILS.forEach((t0) => { const k = (s - t0) / .6;
+    if (k > -.35 && k < 0) rat(GRATE[0] + 30, GRATE[1] - 20 - (1 + k / .35) * 50, 8, { s, run: true });
+    if (k >= 0 && k <= 1) tail(GRATE[0], GRATE[1] - 60, BASKET[0], BASKET[1] - 80, k);
+    coinPop(BASKET[0], BASKET[1] - 110, (s - t0 - .6) / .7); });
+  // the rat with no tail: out of the grate, to the middle of the street, a look at us
+  if (s >= 7.3 && s < 10.5) { const k = ease((s - 7.4) / 1.4), rx = lerp(GRATE[0] + 60, 470, k), rise = out3((s - 7.3) / .4);
+    rat(rx, lerp(GRATE[1], GRATE[1] + 150, k) - (1 - rise) * -60, 18, { s, run: k > 0 && k < 1, noTail: true, flip: true, stub: true, blink: s > 9.2 && s < 9.34 });
+    if (s > 8.9) { x.globalAlpha = clamp((s - 8.9) / .3) * .9; x.fillStyle = "#f3ecd7"; x.font = '600 30px "IBM Plex Mono"'; x.textAlign = "center"; x.fillText("← no tail", 470 + 260, GRATE[1] + 120); x.globalAlpha = 1; } }
+  // the farm: a rat held up, the scissors close, the tail goes to the basket, the rat goes back in
+  if (farmA > 0) FARM_SNIPS.forEach((t0, n) => { const u = s - t0;
+    if (u > -1 && u < 1.6) { const held = u < .15, home = CAGES[n * 2 + 1], rx = held ? 620 : lerp(620, home[0], ease((u - .2) / 1.0)), ry = held ? 1320 : lerp(1320, home[1] + 40, ease((u - .2) / 1.0));
+      x.globalAlpha = farmA; rat(rx, ry, held ? 13 : lerp(13, 4, ease((u - .2) / 1.0)), { s, noTail: u > .05, stub: u > .05, run: !held }); x.globalAlpha = 1;
+      scissors(620 - 150, 1250, u < -.3 ? 1 : u < .05 ? clamp(-u / .3) : clamp((u - .3) / .4), farmA * (1 - clamp((u - .9) / .4)));
+      if (u > .05 && u < .75) tail(470, 1250, BASKET[0], BASKET[1] - 80, (u - .05) / .7, 9); } });
+  // the match cut: every tail becomes a tick
+  if (s >= 15.0) { const bx = BASKET[0], by = BASKET[1] - 80;
+    for (let i = 0; i < N; i++) { const [cx, cy] = cellXY(i), k = ease((s - MORPH_AT[i]) / .5);
+      const gA = 1 - clamp((s - 22.8) / .4); if (gA <= 0) continue;
+      x.strokeStyle = "#3a3a34"; x.lineWidth = 2; x.globalAlpha = clamp((s - 15.1) / .4) * gA; x.strokeRect(cx - 8, cy - 8, 16, 16);
+      x.globalAlpha = gA; if (k <= 0) { x.globalAlpha = 1; continue; }
+      if (k < 1) tail(bx, by, cx, cy, k, 5); else check(cx, cy, 16, "#3faa52", 4); x.globalAlpha = 1; }
+    const done = Math.floor(clamp((s - 15.25) / 2.4) * N), extra = s > 19 ? Math.floor((s - 19) * 6) : 0;
+    x.globalAlpha = clamp((s - 15.4) / .4) * (1 - clamp((s - 23) / .4)); x.textAlign = "center"; x.font = '600 40px "IBM Plex Mono"'; x.fillStyle = "#3faa52";
+    x.fillText(`solved ${done + extra}  ·  streak ${Math.min(400, Math.floor(done / N * 400)) + (extra ? Math.floor(extra / 4) : 0)} days`, 540, 1350 + 140); x.globalAlpha = 1;
+    keyboard(clamp((s - 16.6) / .5) * (1 - clamp((s - 23.0) / .5)), s); }
+  // the rat in 2026: across the keyboard, then sitting on it, then gone
+  if (s >= 17.2) { const run1 = ease((s - 17.3) / 1.2), out = ease((s - 24.6) / .8);
+    let rx = lerp(-160, 600, run1) + out * 760, ry = 1650, running = (run1 > 0 && run1 < 1) || (out > 0 && out < 1);
+    if (s > 22.8) { ry = lerp(1650, 1300, ease((s - 22.8) / .7)); rx = lerp(600, 540, ease((s - 22.8) / .7)) + out * 760; }                                         // it hops up into the spotlight for the last line
+    rat(rx, ry, s > 22.8 ? lerp(12, 16, ease((s - 22.8) / .7)) : 12, { s, run: running, noTail: true, stub: true, blink: s > 21 && s < 21.12 }); }
+  // the last line, in the dark: a spotlight for the rat
+  if (s > 22.9) { x.globalAlpha = clamp((s - 22.9) / .4) * .5; const g = x.createRadialGradient(540, 1250, 20, 540, 1250, 300); g.addColorStop(0, "rgba(255,111,181,.35)"); g.addColorStop(1, "rgba(255,111,181,0)"); x.fillStyle = g; x.fillRect(200, 900, 680, 700); x.globalAlpha = 1; }
+}
+const show = (id, a, sc = 1) => { const el = document.getElementById(id); el.style.opacity = a; el.style.transform = `scale(${sc})`; el.style.transformOrigin = "50% 0"; };
+const win = (s, a, b, fi = .3, fo = .25) => clamp((s - a) / fi) * (1 - clamp((s - b) / fo));
+function drawAll(s) {
+  draw(s);
+  show("tag1", 1 - clamp((s - 14.9) / .3)); show("tag2", clamp((s - 15.3) / .3) * (1 - clamp((s - 22.8) / .3)));
+  show("h1", s < 3.0 ? 1 : 1 - clamp((s - 3.0) / .2));
+  show("s1", win(s, .8, 3.0, .3, .2));
+  show("h2", win(s, 3.2, 7.0), .96 + .04 * ease((s - 3.2) / 2));
+  show("h3", win(s, 7.3, 10.3), .96 + .04 * ease((s - 7.3) / 2.5));
+  show("h4", win(s, 10.6, 14.9), .96 + .04 * ease((s - 10.6) / 3));
+  show("s4", win(s, 12.2, 14.9));
+  show("h5", win(s, 15.3, 18.9), .96 + .04 * ease((s - 15.3) / 2.5));
+  show("h6", win(s, 19.1, 22.8), .96 + .04 * ease((s - 19.1) / 3));
+  show("s6", win(s, 19.9, 22.8));
+  show("h7", clamp((s - 23.2) / .35), .9 + .1 * ease((s - 23.2) / 1.6));
+  show("s7", clamp((s - 23.9) / .4));
+  show("src", clamp((s - 24.1) / .4));
+}
+window.setT = (t) => drawAll(t * DUR);
+window.FACTS = { TAILS: TAILS.length, last: Math.max(...MORPH_AT) };
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+document.fonts.ready.then(() => drawAll(+(q.get("s") ?? 8)));
+</script>
+</body>
+</html>

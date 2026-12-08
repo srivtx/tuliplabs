@@ -7,11 +7,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
-/* "The Rat Effect" (1080 × 1920, 26 s). A true story, then a match cut.
-   Hanoi, 1902: the colonial city paid one cent per rat tail. Tails poured in; then rats with no tails turned up, and
-   rat farms outside town (historian Michael G. Vann, "Of Rats, Rice, and Race", 2003). The basket of tails becomes
-   a grid of green ticks: 2026, one tick per problem. When a count becomes the goal, people farm the count.
-   setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+/* "The Rat Effect" v2 (1080 × 1920, 58 s). The whole story, then the match cut.
+   Hanoi, 1902: the French colonial city has new sewers; they become a rat highway, and rats carry plague. The goal is
+   fewer rats; the measure is tails, one cent each. Tails pour in, then rats with no tails turn up (cut, let go, left to
+   breed), then rat farms outside the city. The bounty is scrapped; plague comes in 1903 anyway (historian Michael G. Vann,
+   "Of Rats, Rice, and Race", 2003). Goodhart's law. 2026: the goal is to solve a problem you've never seen, the measure is
+   a solved count and a streak, and the basket of tails becomes the streak grid. The interview doesn't count tails.
+   The scenes are drawn here in flat colours; the characters are generated sprites cut down to our chunky palette by
+   tools/instagram_pixelize.py (art/px/). v1 (26 s) is rats-v1.html. setT(0…1) scrubs it for tools/instagram.py;
+   ?s=<seconds> shows one moment. */
 :root{--cream:#f3ecd7;--pink:#ff6fb5;--muted:rgba(243,236,215,.72);
   --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box;margin:0}
@@ -19,11 +23,19 @@ body{background:#2b2b28}
 body.render{background:transparent}
 .post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0b0c0a;color:var(--cream)}
 .post canvas{position:absolute;inset:0;width:100%;height:100%}
+.sprites{display:none}
 .layer{position:absolute;left:0;right:0;text-align:center;opacity:0}
-.serif{font:400 104px/.98 var(--f-serif);letter-spacing:-.015em}
+.serif{font:400 104px/.98 var(--f-serif);letter-spacing:-.015em;text-shadow:0 4px 0 rgba(0,0,0,.25)}
 .serif i{color:var(--pink)}
 .mono{font:400 30px/1.4 var(--f-mono);color:var(--muted);letter-spacing:.02em}
 .mono b{color:var(--pink);font-weight:600}
+.card{display:inline-block;border:3px solid rgba(243,236,215,.4);padding:12px 28px;font:400 32px/1.3 var(--f-mono);color:var(--cream);background:rgba(11,12,10,.45)}
+.card span{color:var(--muted);margin-right:16px}
+.card.m{border-color:var(--pink)} .card.m span{color:var(--pink)}
+.list{display:inline-block;text-align:left;font:400 38px/1.25 var(--f-mono);color:var(--cream)}
+.list p{opacity:0;margin:0 0 34px}
+.list b{color:#3faa52;font-weight:600;margin-right:22px}
+.list small{display:block;margin-left:80px;font-size:28px;color:var(--muted)}
 .sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display)}
 .sig svg{width:42px;height:42px}
 </style>
@@ -31,210 +43,301 @@ body.render{background:transparent}
 <body>
 <section class="post" data-post="rats">
   <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="sprites">
+    <img id="rat-run0" src="art/px/rat-run0.png"><img id="rat-run1" src="art/px/rat-run1.png"><img id="rat-run2" src="art/px/rat-run2.png"><img id="rat-run3" src="art/px/rat-run3.png">
+    <img id="rat-cut0" src="art/px/rat-cut0.png"><img id="rat-cut1" src="art/px/rat-cut1.png"><img id="rat-cut2" src="art/px/rat-cut2.png"><img id="rat-cut3" src="art/px/rat-cut3.png">
+    <img id="rat-sit" src="art/px/rat-sit.png"><img id="rat-look" src="art/px/rat-look.png"><img id="rat-sniff" src="art/px/rat-sniff.png"><img id="rat-tail" src="art/px/rat-tail.png">
+    <img id="rat-sit-cut" src="art/px/rat-sit-cut.png"><img id="rat-look-cut" src="art/px/rat-look-cut.png"><img id="rat-blink-cut" src="art/px/rat-blink-cut.png">
+    <img id="prop-clerk-write" src="art/px/prop-clerk-write.png"><img id="prop-clerk-look" src="art/px/prop-clerk-look.png">
+    <img id="prop-basket" src="art/px/prop-basket.png"><img id="prop-basket-full" src="art/px/prop-basket-full.png">
+    <img id="prop-scissors-open" src="art/px/prop-scissors-open.png"><img id="prop-scissors-closed" src="art/px/prop-scissors-closed.png">
+  </div>
   <div class="layer" id="tag1" style="top:250px"><p class="mono">a true story</p></div>
   <div class="layer" id="tag2" style="top:250px"><p class="mono">#killthesheet</p></div>
-  <div class="layer" id="h1" style="top:325px"><p class="serif">Hanoi, 1902.<br>One cent per <i>rat tail.</i></p></div>
-  <div class="layer" id="s1" style="top:560px"><p class="mono">the city paid for every tail brought in</p></div>
-  <div class="layer" id="h2" style="top:325px"><p class="serif">The tails<br>poured in.</p></div>
-  <div class="layer" id="h3" style="top:325px"><p class="serif">Then they saw rats<br>with <i>no tails.</i></p></div>
-  <div class="layer" id="h4" style="top:325px"><p class="serif" style="font-size:86px">They weren't catching rats.<br>They were <i>farming tails.</i></p></div>
-  <div class="layer" id="s4" style="top:530px"><p class="mono">cut the tail · let it go · let it breed</p></div>
-  <div class="layer" id="h5" style="top:325px"><p class="serif">2026.<br>One tick per <i>problem.</i></p></div>
-  <div class="layer" id="h6" style="top:325px"><p class="serif" style="font-size:84px">When a count becomes the goal,<br>people <i>farm the count.</i></p></div>
-  <div class="layer" id="s6" style="top:530px"><p class="mono">Goodhart's law</p></div>
-  <div class="layer" id="h7" style="top:520px"><p class="serif" style="font-size:168px">Catch the <i>rat.</i></p></div>
-  <div class="layer" id="s7" style="top:760px"><p class="mono" style="color:var(--cream)">send this to the friend with the 400-day streak</p>
+
+  <div class="layer" id="h1" style="top:325px"><p class="serif">Hanoi, 1902.</p></div>
+  <div class="layer" id="s1" style="top:450px"><p class="mono">the French colonial city has just built<br>sewers under its new quarter</p></div>
+  <div class="layer" id="h2" style="top:325px"><p class="serif">The sewers became<br>a <i>rat highway.</i></p></div>
+  <div class="layer" id="h3" style="top:325px"><p class="serif">And rats carry <i>plague.</i></p></div>
+  <div class="layer" id="g1" style="top:470px"><p class="card"><span>the goal</span>fewer rats</p></div>
+
+  <div class="layer" id="h4" style="top:325px"><p class="serif" style="font-size:92px">So the city made a deal:<br>1 cent per <i>rat.</i></p></div>
+  <div class="layer" id="s4" style="top:525px"><p class="mono">bring the tail as proof</p></div>
+  <div class="layer" id="m1" style="top:590px"><p class="card m"><span>the measure</span>tails</p></div>
+  <div class="layer" id="h5" style="top:325px"><p class="serif">The tails <i>poured in.</i></p></div>
+
+  <div class="layer" id="h6" style="top:325px"><p class="serif">Then they saw rats<br>with <i>no tails.</i></p></div>
+  <div class="layer" id="h7" style="top:325px"><p class="serif" style="font-size:88px">People cut off the tail<br>and let the <i>rat go.</i></p></div>
+  <div class="layer" id="s7" style="top:520px"><p class="mono">a rat with no tail still makes more rats</p></div>
+  <div class="layer" id="h8" style="top:325px"><p class="serif" style="font-size:88px">Then inspectors found<br><i>rat farms</i> outside the city.</p></div>
+  <div class="layer" id="s8" style="top:520px"><p class="mono">raising rats for their tails</p></div>
+  <div class="layer" id="h9" style="top:325px"><p class="serif" style="font-size:88px">The bounty was scrapped.<br>In 1903, <i>plague came anyway.</i></p></div>
+
+  <div class="layer" id="h10" style="top:325px"><p class="serif" style="font-size:84px">When a measure<br>becomes the target,<br>it stops <i>measuring.</i></p></div>
+  <div class="layer" id="s10" style="top:620px"><p class="mono">Goodhart's law</p></div>
+  <div class="layer" id="g2" style="top:760px"><p class="card" id="g2c"><span>the goal</span>fewer rats</p></div>
+  <div class="layer" id="m2" style="top:860px"><p class="card m"><span>the measure</span>tails</p></div>
+
+  <div class="layer" id="h11" style="top:325px"><p class="serif">2026.<br>Same <i>deal.</i></p></div>
+  <div class="layer" id="g3" style="top:560px"><p class="card"><span>the goal</span>solve a problem you've never seen</p></div>
+  <div class="layer" id="m3" style="top:660px"><p class="card m"><span>the measure</span>solved count · streak</p></div>
+  <div class="layer" id="h12" style="top:325px"><p class="serif">Tail farming, <i>today:</i></p></div>
+  <div class="layer" id="li" style="top:500px;opacity:1"><div class="list">
+    <p id="li1"><b>+1</b>copied the solution, submitted</p>
+    <p id="li2"><b>+1</b>one easy problem at 11:58 PM<small>streak saved</small></p>
+    <p id="li3"><b>+1</b>typed along with the video</p></div></div>
+  <div class="layer" id="h13" style="top:325px"><p class="serif" style="font-size:84px">The interview doesn't<br>count tails.<br>It brings a <i>rat.</i></p></div>
+  <div class="layer" id="s13" style="top:620px"><p class="mono">a problem you've never seen</p></div>
+
+  <div class="layer" id="h14" style="top:470px"><p class="serif" style="font-size:168px">Catch the <i>rat.</i></p></div>
+  <div class="layer" id="s14" style="top:700px"><p class="mono" style="color:var(--cream)">send this to the friend with the 400-day streak</p>
     <p style="margin-top:26px"><span class="sig" id="sig"></span></p></div>
-  <div class="layer" id="src" style="top:1830px"><p class="mono" style="font-size:22px;color:rgba(243,236,215,.45)">Hanoi, 1902: the rat bounty, from the archives, by historian Michael G. Vann</p></div>
+  <div class="layer" id="src" style="top:1840px"><p class="mono" style="font-size:22px;color:rgba(243,236,215,.45)">Hanoi, 1902: the rat bounty, from the archives, by historian Michael G. Vann</p></div>
 </section>
 <script>
 const cv = document.getElementById("cv"), x = cv.getContext("2d");
+x.imageSmoothingEnabled = false;
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v) => Math.min(1, Math.max(0, v));
 const ease = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; }, out3 = (v) => 1 - (1 - clamp(v)) ** 3, in2 = (v) => clamp(v) ** 2;
 const mix = (a, b, t) => { const h = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); const A = h(a), B = h(b);
   return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], clamp(t)))).join(",")})`; };
-const DUR = 26;
+const DUR = 58;
 let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-function sprite(rows, pal, px, py, P, flip) { rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c];
-  x.fillRect(Math.round(px + (flip ? r.length - 1 - i : i) * P), Math.round(py + j * P), P, P); })); }
 const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
 const LOGO_ROWS = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
 document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO_ROWS.map((r, yy) => [...r].map((c, xx) => c === "." ? "" : `<rect x="${xx}" y="${yy}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
 
-// ---------- the cast ----------
-const RAT_A = [
-  "..............ee....",
-  ".........bbbbbeeb...",
-  ".......bbbbbbbbbkb..",
-  "......bbbbbbbbbbbbbn",
-  "tt....bbbbbbbbbbbbb.",
-  "..tt..BbbbbbbbbbbB..",
-  "....ttBBBBBBBBBBB...",
-  "........f.f...f.f..."];
-const RAT_B = [...RAT_A.slice(0, 7), ".......f...f.f...f.."];
-const RP = { b: "#8a7a6c", B: "#66584c", e: "#e2a0ab", k: "#111", n: "#ff8fc4", t: "#e0a596", f: "#e0a596" };
-const tailless = (rows) => rows.map((r) => r.replace(/t/g, "."));
-// a rat: running or still, with or without its tail, facing right unless flip; the blink closes its eye
-function rat(cx, by, P, o = {}) {
-  let rows = o.run ? (Math.floor(o.s * 14) % 2 ? RAT_A : RAT_B) : RAT_A;
-  if (o.noTail) rows = tailless(rows);
-  if (o.blink) rows = rows.map((r) => r.replace("k", "b"));
-  const hop = o.run ? (Math.floor(o.s * 14) % 2) * P * .5 : 0;
-  sprite(rows, RP, cx - 10 * P, by - 8 * P - hop, P, o.flip);
-  if (o.stub && o.noTail) { x.fillStyle = "#c7655a"; x.fillRect(o.flip ? cx + 4 * P : cx - 5 * P, by - 4 * P - hop, P, P); }   // where the tail was
+// ---------- the cast: chunky sprites, whole-pixel scales, anchored at the bottom middle ----------
+const IMG = (n) => document.getElementById(n);
+function spr(name, cx, by, P, o = {}) {
+  const im = IMG(name); if (!im || !im.naturalWidth) return; const w = im.naturalWidth * P, h = im.naturalHeight * P;
+  x.save(); x.globalAlpha = o.a ?? 1; x.translate(Math.round(cx), Math.round(by));
+  if (o.flip) x.scale(-1, 1); if (o.vflip) x.scale(1, -1);
+  x.drawImage(im, -Math.round(w / 2), -h, w, h); x.restore();
 }
-function tail(x0, y0, x1, y1, k, w = 7) {                                        // a cut tail in flight: a curl along an arc
-  const px = lerp(x0, x1, k), py = lerp(y0, y1, k) - Math.sin(k * Math.PI) * 260;
-  x.strokeStyle = "#e0a596"; x.lineWidth = w; x.lineCap = "round"; x.beginPath();
-  for (let i = 0; i <= 8; i++) { const a = i / 8, tx = px + Math.cos(k * 12 + a * 4) * 30 * a, ty = py + Math.sin(k * 12 + a * 4) * 30 * a; i ? x.lineTo(tx, ty) : x.moveTo(tx, ty); }
-  x.stroke();
+const runF = (s, k = 0, cut = false) => `rat-${cut ? "cut" : "run"}${Math.floor(s * 12 + k) & 3}`;
+function tail(x0, y0, x1, y1, k, P = 4, arc = 220) {                                  // a cut tail in flight
+  if (k <= 0 || k >= 1) return; spr("rat-tail", lerp(x0, x1, k), lerp(y0, y1, k) - Math.sin(k * Math.PI) * arc, P);
 }
+function coinPop(cx, cy, k, txt = "+1¢") { if (k <= 0 || k >= 1) return; x.globalAlpha = 1 - k; x.fillStyle = "#ffd21f"; x.font = '600 34px "IBM Plex Mono"'; x.textAlign = "center";
+  x.fillText(txt, cx, cy - 30 - k * 60); x.globalAlpha = 1; }
+function counter(label, n, y, a, col = "#ffd21f") { x.globalAlpha = a; x.textAlign = "center"; x.fillStyle = col; x.font = '600 40px "IBM Plex Mono"';
+  x.fillText(label + n.toLocaleString("en-US"), 540, y); x.globalAlpha = 1; }
 
-// ---------- the city at dusk: the film's flat sky, tube houses with tiled roofs ----------
-const GROUND = 1500;
-const HOUSES = []; { let hx = -20; while (hx < 1100) { const w = 110 + Math.floor(rnd() * 4) * 20, h = 260 + Math.floor(rnd() * 6) * 40;
-  HOUSES.push({ x: hx, w, h, win: Array.from({ length: 6 }, () => rnd() < .45) }); hx += w + 6; } }
-function city(s, a) {
-  x.globalAlpha = a;
-  HOUSES.forEach((H, i) => { const top = GROUND - H.h;
+// ---------- Hanoi in cross-section: the film's flat dusk, tube houses, the street, the new sewer underneath ----------
+const STREET = 1180, TUN_T = 1450, TUN_B = 1720, SHAFTS = [270, 810];
+const HOUSES = []; { let hx = -20; while (hx < 1100) { const w = 110 + Math.floor(rnd() * 4) * 20, h = 200 + Math.floor(rnd() * 5) * 40;
+  HOUSES.push({ x: hx, w, h, win: Array.from({ length: 6 }, () => rnd()) }); hx += w + 6; } }
+const BRICKS = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 47; c++) BRICKS.push({ r, c, t: rnd() });
+function city(s, o = {}) {
+  const dark = o.dark ?? 0;
+  HOUSES.forEach((H, i) => { const top = STREET - H.h;
     x.fillStyle = "#1b1424"; x.fillRect(H.x, top, H.w, H.h);
-    // the roof: a pixel tile pattern, the film's macro texture in miniature
     for (let r = 0; r < 4; r++) for (let c = 0; c < H.w / 12; c++) { x.fillStyle = (r + c) % 2 ? "#3a2230" : "#4a2a36"; x.fillRect(H.x + c * 12 - r * 3, top - 48 + r * 12, 12, 12); }
     x.fillStyle = "#2a1c2c"; x.fillRect(H.x - 8, top - 4, H.w + 16, 10);
-    H.win.forEach((on, k) => { if (!on) return; const wx = H.x + 18 + (k % 2) * (H.w - 60), wy = top + 50 + Math.floor(k / 2) * 80;
+    H.win.forEach((v, k) => { if (v > .5 || v * 2 < dark) return; const wx = H.x + 18 + (k % 2) * (H.w - 60), wy = top + 40 + Math.floor(k / 2) * 70;
+      if (wy + 36 > STREET - 10) return;
       x.fillStyle = `rgba(255,196,110,${.75 + .2 * Math.sin(s * 1.3 + i + k)})`; x.fillRect(wx, wy, 24, 36); x.fillStyle = "#1b1424"; x.fillRect(wx + 10, wy, 4, 36); }); });
   // the street
-  x.fillStyle = "#2b2230"; x.fillRect(0, GROUND, 1080, 420); x.fillStyle = "#3a2e3a"; x.fillRect(0, GROUND, 1080, 10);
-  for (let i = 0; i < 30; i++) { x.fillStyle = "rgba(255,255,255,.04)"; x.fillRect((i * 137) % 1080, GROUND + 40 + (i * 53) % 340, 18, 6); }
+  x.fillStyle = "#2b2230"; x.fillRect(0, STREET, 1080, 34); x.fillStyle = "#3a2e3a"; x.fillRect(0, STREET, 1080, 8);
+  // the earth, in flat bands, with a few stones
+  x.fillStyle = "#22171d"; x.fillRect(0, STREET + 34, 1080, 1920 - STREET - 34);
+  x.fillStyle = "#1c1318"; x.fillRect(0, 1310, 1080, 14); x.fillRect(0, 1790, 1080, 14); x.fillRect(0, 1860, 1080, 10);
+  for (let i = 0; i < 26; i++) { x.fillStyle = i % 3 ? "#2c1f26" : "#33242c"; x.fillRect((i * 151) % 1060, 1240 + (i * 89) % 640, 20 + (i % 3) * 8, 12); }
+  // the sewer, built left to right in the first beat
+  const built = o.built ?? 1080;
+  x.save(); x.beginPath(); x.rect(0, 0, built, 1920); x.clip();
+  SHAFTS.forEach((sx) => { x.fillStyle = "#120c10"; x.fillRect(sx - 34, STREET + 34, 68, TUN_T - STREET - 34);
+    x.fillStyle = "#5a3a36"; x.fillRect(sx - 46, STREET + 34, 12, TUN_T - STREET - 34); x.fillRect(sx + 34, STREET + 34, 12, TUN_T - STREET - 34);
+    x.fillStyle = "#4a4550"; for (let y = STREET + 60; y < TUN_T; y += 34) x.fillRect(sx - 22, y, 44, 6); });                     // ladder rungs
+  x.fillStyle = "#120c10"; x.fillRect(0, TUN_T, 1080, TUN_B - TUN_T);
+  BRICKS.forEach(({ r, c, t }) => { const y = r < 2 ? TUN_T - 40 + r * 20 : TUN_B + (r - 2) * 20, bx = c * 24 - (r % 2) * 12;
+    if (r < 2 && SHAFTS.some((sx) => Math.abs(bx + 12 - sx) < 46)) return;
+    x.fillStyle = t < .5 ? "#6a443e" : "#5a3a36"; x.fillRect(bx, y, 22, 18); });
+  x.fillStyle = "#1f2a2c"; x.fillRect(0, TUN_B - 22, 1080, 22);                                                                  // the water
+  for (let i = 0; i < 14; i++) { x.fillStyle = "#2e4044"; x.fillRect(((i * 83 + s * 40) % 1100) - 10, TUN_B - 16 + (i % 2) * 6, 26, 4); }
+  x.restore();
+  // the grates in the street, over each shaft
+  SHAFTS.forEach((sx) => { if (sx > built) return; x.fillStyle = "#0c090b"; x.fillRect(sx - 50, STREET + 6, 100, 22);
+    x.fillStyle = "#4a4550"; for (let i = 0; i < 6; i++) x.fillRect(sx - 46 + i * 18, STREET + 6, 8, 22); });
+}
+// rats along the tunnel: some each way, at their own speed; n says how many are out
+const TUN_RATS = Array.from({ length: 20 }, (_, i) => ({ v: 140 + rnd() * 200, o: rnd() * 1400, dir: i % 3 === 1 ? -1 : 1 }));
+function tunnelRats(s, n, o = {}) { TUN_RATS.slice(0, Math.floor(n)).forEach((R, i) => {
+  const p = ((s * R.v + R.o) % 1400) - 160, cx = R.dir > 0 ? p : 1080 - p;
+  spr(runF(s, i, o.cut && i % 2 === 0), cx, TUN_B - 18, o.P ?? 4, { flip: R.dir < 0 }); }); }
+// rats up the shafts and out across the street
+const STREET_RATS = Array.from({ length: 14 }, (_, i) => ({ t: i * .42 + rnd() * .2, sh: SHAFTS[i % 2], dir: rnd() < .5 ? -1 : 1, v: 260 + rnd() * 160 }));
+function streetRats(s, from, to, o = {}) { if (s > to) return; STREET_RATS.forEach((R, i) => { const u = s - (from + R.t); if (u < 0) return;
+  const cx = R.sh + R.dir * u * R.v; if (cx < -200 || cx > 1280) return;
+  spr(runF(s, i, o.cut && i % 3 === 0), cx, STREET + 6, 3, { flip: R.dir < 0 }); }); }
+
+// ---------- the bounty office ----------
+const FLOOR = 1560, BASKET = [770, FLOOR];
+function office(s) {
+  x.fillStyle = "#2b2230"; x.fillRect(0, FLOOR, 1080, 1920 - FLOOR);
+  x.fillStyle = "#3a2e3a"; x.fillRect(0, FLOOR, 1080, 10);
+  for (let i = 0; i < 6; i++) { x.fillStyle = "#251d29"; x.fillRect(0, FLOOR + 70 + i * 60, 1080, 6); }                                   // floorboards
+  // a hanging lamp over the clerk's table
+  x.fillStyle = "#1b1424"; x.fillRect(418, 760, 6, 300);
+  const g = x.createRadialGradient(421, 1090, 10, 421, 1090, 420); g.addColorStop(0, "rgba(255,196,110,.30)"); g.addColorStop(1, "rgba(255,196,110,0)"); x.fillStyle = g; x.fillRect(0, 700, 1080, FLOOR - 700);
+  x.fillStyle = "#c98a3a"; x.fillRect(380, 1060, 84, 26); x.fillStyle = "#ffd28a"; x.fillRect(396, 1086, 52, 8);
+}
+const OFF_TAILS = Array.from({ length: 70 }, (_, k) => ({ t: 17.1 + 3.5 * Math.sqrt(k / 70), y: 1180 + (k % 5) * 50 }));
+const offTails = (s) => (s > 15.3 ? 1 : 0) + OFF_TAILS.filter((T) => s > T.t + .5).length;
+
+// ---------- the farm, outside the city ----------
+const FIELD = 1150, CAGES = [[185, 1470], [540, 1470], [895, 1470], [185, 1800], [540, 1800], [895, 1800]];
+function farm(s) {
+  x.fillStyle = "#24261d"; x.fillRect(0, FIELD, 1080, 1920 - FIELD); x.fillStyle = "#30331f"; x.fillRect(0, FIELD, 1080, 10);
+  for (let i = 0; i < 40; i++) { x.fillStyle = "#3b3f26"; x.fillRect((i * 97) % 1080, FIELD - 14 + (i * 31) % 10, 10, 18); }
+  const grow = clamp((s - 29.9) / 3.4);
+  CAGES.forEach(([cx, by], i) => {
+    x.fillStyle = "#1a1712"; x.fillRect(cx - 160, by - 250, 320, 250);
+    const n = 1 + Math.floor(grow * (2 + (i % 3)));
+    for (let k = 0; k < n; k++) { const sx = cx - 70 + (k % 2) * 140, sy = by - 14 - Math.floor(k / 2) * 110, mv = (Math.floor(s * 3 + k + i) % 4);
+      spr(mv === 0 ? "rat-look" : mv === 1 ? "rat-sniff" : "rat-sit", sx, sy, 3, { flip: (k + i) % 2 === 1 }); }
+    x.fillStyle = "#8a6234"; for (let b = 0; b < 9; b++) x.fillRect(cx - 160 + b * 39, by - 250, 8, 250);
+    x.fillStyle = "#a97c45"; x.fillRect(cx - 166, by - 258, 332, 12); x.fillRect(cx - 166, by - 8, 332, 12); });
+}
+
+// ---------- 2026: the streak grid ----------
+const COLS = 35, ROWS = 13, N = COLS * ROWS, CELL = 27, SX = (1080 - COLS * CELL) / 2, SY = 1000;
+const cellXY = (i) => [SX + Math.floor(i / ROWS) * CELL + CELL / 2, SY + (i % ROWS) * CELL + CELL / 2];                                // weeks run left to right
+const HEAT = Array.from({ length: N }, () => ["#1f5f30", "#2f8a43", "#3faa52"][Math.floor(rnd() * 3)]);
+const ORDER = Array.from({ length: N }, (_, i) => i).map((i) => [i, i / N + rnd() * .25]).sort((a, b) => a[1] - b[1]).map((p) => p[0]);
+const LAND = []; ORDER.forEach((i, k) => LAND[i] = 43.1 + (k / N) * 2.4 + .55);
+const GBASKET = [540, 1700];
+function grid(s, a) {
+  if (a <= 0) return;
+  for (let i = 0; i < N; i++) { const [cx, cy] = cellXY(i), u = (s - (LAND[i] - .55)) / .55;
+    x.globalAlpha = a * clamp((s - 42.7) / .4); x.fillStyle = "#1d1f1b"; x.fillRect(cx - 10, cy - 10, 21, 21);
+    x.globalAlpha = a;
+    if (u >= 1) { x.fillStyle = HEAT[i]; x.fillRect(cx - 10, cy - 10, 21, 21); }
+    else if (u > 0) tail(GBASKET[0], GBASKET[1] - 120, cx, cy, u, 2, 160); }
   x.globalAlpha = 1;
 }
-const GRATE = [540, 1640];
-function grate(a) { const [gx, gy] = GRATE; x.globalAlpha = a;
-  x.fillStyle = "#111014"; x.fillRect(gx - 120, gy - 34, 240, 68); x.fillStyle = "#4a4550";
-  x.fillRect(gx - 128, gy - 40, 256, 10); x.fillRect(gx - 128, gy + 30, 256, 10);
-  for (let i = 0; i < 9; i++) x.fillRect(gx - 118 + i * 29, gy - 32, 10, 64);
-  x.globalAlpha = 1; }
-const BASKET = [890, 1690];
-function basket(fill, a) { const [bx, by] = BASKET; x.globalAlpha = a;
-  // the tails heaped inside
-  for (let i = 0; i < Math.min(60, fill); i++) { const ang = i * 2.4, r = 10 + (i % 7) * 11; x.strokeStyle = "#e0a596"; x.lineWidth = 6; x.lineCap = "round";
-    x.beginPath(); x.arc(bx + Math.cos(ang) * r, by - 60 - Math.min(40, fill / 2) + Math.sin(ang) * 14, 16, ang, ang + 2.4); x.stroke(); }
-  for (let r = 0; r < 6; r++) for (let c = 0; c < 12; c++) { x.fillStyle = (r + c) % 2 ? "#a97c45" : "#8a6234"; x.fillRect(bx - 96 + c * 16 + (r === 0 ? -4 : 0), by - 70 + r * 16, 16, 16); }
-  x.fillStyle = "#6e4c27"; x.fillRect(bx - 104, by - 76, 208, 10);
-  x.globalAlpha = 1; }
-function counter(label, n, a, col = "#f3ecd7") { x.globalAlpha = a; x.textAlign = "center"; x.fillStyle = col; x.font = '600 40px "IBM Plex Mono"';
-  x.fillText(label + n.toLocaleString("en-US"), 540, 1885); x.globalAlpha = 1; }
-function coinPop(cx, cy, k) { if (k <= 0 || k >= 1) return; x.globalAlpha = 1 - k; x.fillStyle = "#ffd21f"; x.font = '600 34px "IBM Plex Mono"'; x.textAlign = "center";
-  x.fillText("+1¢", cx, cy - 40 - k * 60); x.globalAlpha = 1; }
-
-// ---------- the farm, outside town ----------
-const CAGES = [[150, 1560], [370, 1560], [590, 1560], [260, 1745], [480, 1745]];
-function farm(s, a) {
-  x.globalAlpha = a;
-  x.fillStyle = "#2b2230"; x.fillRect(0, GROUND, 1080, 420);
-  for (let i = 0; i < 40; i++) { x.fillStyle = "#3b3a2a"; x.fillRect((i * 97) % 1080, GROUND + (i * 31) % 30, 12, 24); }        // grass on the bank
-  const grow = clamp((s - 10.6) / 4);
-  CAGES.forEach(([cx, cy], i) => {
-    const n = 1 + Math.floor(grow * (3 + (i % 3)));
-    for (let k = 0; k < n; k++) rat(cx - 60 + (k % 3) * 52 + 10, cy + 40 - Math.floor(k / 3) * 34, 3, { s: s + i + k, run: Math.floor(s * 2 + k) % 3 === 0, noTail: (k + i) % 2 === 0, flip: k % 2 === 1 });
-    x.fillStyle = "#b08a4e"; for (let b = 0; b < 8; b++) x.fillRect(cx - 100 + b * 28, cy - 50, 6, 100);
-    x.fillRect(cx - 104, cy - 56, 212, 10); x.fillRect(cx - 104, cy + 46, 212, 10); });
-  x.globalAlpha = 1;
-}
-const SCISSORS = ["bb......bb", ".bb....bb.", "..bb..bb..", "...bbbb...", "....ss....", "...p..p...", "..p....p..", "..p....p.."];
-function scissors(cx, cy, open, a) { x.globalAlpha = a;
-  const P = 14, sp = open * 3;
-  x.save(); x.translate(cx, cy);
-  [[-1, -1], [1, 1]].forEach(([sg]) => { x.save(); x.rotate(sg * (.15 + open * .35)); x.fillStyle = "#c9ccd2"; x.fillRect(-P * .6, -P * 9, P * 1.2, P * 9); x.fillStyle = "#8f939b"; x.fillRect(sg > 0 ? 0 : -P * .6, -P * 9, P * .6, P * 9);
-    x.fillStyle = "#ff6fb5"; x.fillRect(-P * 1.6 + sg * P * 1.2, P * .8, P * 2.4, P * 2.4); x.fillStyle = "#2b2230"; x.fillRect(-P * .8 + sg * P * 1.2, P * 1.6, P * .8, P * .8); x.restore(); });
-  x.fillStyle = "#e8e4da"; x.fillRect(-4, -4, 8, 8); x.restore(); x.globalAlpha = 1; }
-
-// ---------- 2026: the grid of ticks and the keyboard ----------
-const COLS = 21, N = 455, CELL = 26, SX = (1080 - COLS * CELL) / 2, SY = 720;
-const cellXY = (i) => [SX + (i % COLS) * CELL + CELL / 2, SY + Math.floor(i / COLS) * CELL + CELL / 2];
-function check(cx, cy, sz, col, w) { x.strokeStyle = col; x.lineWidth = w; x.lineCap = "square"; x.beginPath(); x.moveTo(cx - sz * .45, cy); x.lineTo(cx - sz * .1, cy + sz * .35); x.lineTo(cx + sz * .5, cy - sz * .4); x.stroke(); }
-const ORDER = Array.from({ length: N }, (_, i) => i).map((i) => [i, rnd()]).sort((a, b) => a[1] - b[1]).map((p) => p[0]);
-const MORPH_AT = []; ORDER.forEach((i, k) => MORPH_AT[i] = 15.25 + (k / N) * 2.2);
-function keyboard(a, s) { x.globalAlpha = a; const ky = 1640;
-  x.fillStyle = "#1c1c1a"; x.fillRect(90, ky, 900, 190); x.fillStyle = "#2a2a27"; x.fillRect(90, ky, 900, 10);
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 14; c++) { const w = 54; x.fillStyle = "#33332f"; x.fillRect(120 + c * 61 + (r % 2) * 14, ky + 26 + r * 40, w, 32);
-    x.fillStyle = "#3e3e39"; x.fillRect(120 + c * 61 + (r % 2) * 14, ky + 26 + r * 40, w, 6); }
-  x.globalAlpha = 1; }
+const solved = (s) => LAND.filter((t) => s > t).length;
 
 // ---------- the timeline ----------
-const TAILS = []; for (let k = 0; k < 46; k++) TAILS.push(k < 3 ? 1.0 + k * .7 : 3.2 + (k - 3) * .085 + rnd() * .05);    // when each tail leaves the grate
-const FARM_SNIPS = [12.0, 13.4];
+const dip = (s, ts) => Math.max(0, ...ts.map((T) => 1 - Math.abs(s - T) / .22));
 function draw(s) {
-  // the sky: the film's flat dusk, then our dark for 2026
-  const toNow = ease((s - 15.0) / .9);
-  x.fillStyle = mix("#3b2740", "#0b0c0a", toNow); x.fillRect(0, 0, 1080, 1920);
-  const glow = x.createLinearGradient(0, 900, 0, GROUND); glow.addColorStop(0, "rgba(255,150,110,0)"); glow.addColorStop(1, `rgba(255,150,110,${.28 * (1 - toNow)})`);
-  x.fillStyle = glow; x.fillRect(0, 900, 1080, GROUND - 900);
-  x.globalAlpha = 1 - toNow; x.fillStyle = "#ffd9a8"; x.beginPath(); x.arc(820, 860, 38, 0, 7); x.fill(); x.globalAlpha = 1;   // a low moon
-  const cityA = s < 10.4 ? 1 : 1 - clamp((s - 10.4) / .35), farmA = s < 10.4 ? 0 : clamp((s - 10.4) / .35) * (1 - clamp((s - 15.0) / .5));
-  if (cityA > 0) { city(s, cityA); grate(cityA); }
-  if (farmA > 0) farm(s, farmA);
-  // the basket and the city's count
-  const flown = TAILS.filter((t) => s > t + .6).length, farmed = FARM_SNIPS.filter((t) => s > t + .7).length;
-  const paid = Math.floor(flown < 3 ? flown : 3 + (flown - 3) * 97 + in2((s - 3.2) / 3.8) * 800);     // a dramatised count, no historical figure
-  if (s < 15.3) { basket(flown + farmed, 1 - clamp((s - 15.0) / .3)); counter("tails: ", s < 10.4 ? paid : paid + farmed * 1 + Math.floor(clamp((s - 10.6) / 4.4) * 9000), 1 - clamp((s - 15.0) / .3), "#ffd21f"); }
-  // rats out of the grate, each one caught: its tail flies to the basket, a cent pops
-  if (s < 7.2) TAILS.forEach((t0) => { const k = (s - t0) / .6;
-    if (k > -.35 && k < 0) rat(GRATE[0] + 30, GRATE[1] - 20 - (1 + k / .35) * 50, 8, { s, run: true });
-    if (k >= 0 && k <= 1) tail(GRATE[0], GRATE[1] - 60, BASKET[0], BASKET[1] - 80, k);
-    coinPop(BASKET[0], BASKET[1] - 110, (s - t0 - .6) / .7); });
-  // the rat with no tail: out of the grate, to the middle of the street, a look at us
-  if (s >= 7.3 && s < 10.5) { const k = ease((s - 7.4) / 1.4), rx = lerp(GRATE[0] + 60, 470, k), rise = out3((s - 7.3) / .4);
-    rat(rx, lerp(GRATE[1], GRATE[1] + 150, k) - (1 - rise) * -60, 18, { s, run: k > 0 && k < 1, noTail: true, flip: true, stub: true, blink: s > 9.2 && s < 9.34 });
-    if (s > 8.9) { x.globalAlpha = clamp((s - 8.9) / .3) * .9; x.fillStyle = "#f3ecd7"; x.font = '600 30px "IBM Plex Mono"'; x.textAlign = "center"; x.fillText("← no tail", 470 + 260, GRATE[1] + 120); x.globalAlpha = 1; } }
-  // the farm: a rat held up, the scissors close, the tail goes to the basket, the rat goes back in
-  if (farmA > 0) FARM_SNIPS.forEach((t0, n) => { const u = s - t0;
-    if (u > -1 && u < 1.6) { const held = u < .15, home = CAGES[n * 2 + 1], rx = held ? 620 : lerp(620, home[0], ease((u - .2) / 1.0)), ry = held ? 1320 : lerp(1320, home[1] + 40, ease((u - .2) / 1.0));
-      x.globalAlpha = farmA; rat(rx, ry, held ? 13 : lerp(13, 4, ease((u - .2) / 1.0)), { s, noTail: u > .05, stub: u > .05, run: !held }); x.globalAlpha = 1;
-      scissors(620 - 150, 1250, u < -.3 ? 1 : u < .05 ? clamp(-u / .3) : clamp((u - .3) / .4), farmA * (1 - clamp((u - .9) / .4)));
-      if (u > .05 && u < .75) tail(470, 1250, BASKET[0], BASKET[1] - 80, (u - .05) / .7, 9); } });
-  // the match cut: every tail becomes a tick
-  if (s >= 15.0) { const bx = BASKET[0], by = BASKET[1] - 80;
-    for (let i = 0; i < N; i++) { const [cx, cy] = cellXY(i), k = ease((s - MORPH_AT[i]) / .5);
-      const gA = 1 - clamp((s - 22.8) / .4); if (gA <= 0) continue;
-      x.strokeStyle = "#3a3a34"; x.lineWidth = 2; x.globalAlpha = clamp((s - 15.1) / .4) * gA; x.strokeRect(cx - 8, cy - 8, 16, 16);
-      x.globalAlpha = gA; if (k <= 0) { x.globalAlpha = 1; continue; }
-      if (k < 1) tail(bx, by, cx, cy, k, 5); else check(cx, cy, 16, "#3faa52", 4); x.globalAlpha = 1; }
-    const done = Math.floor(clamp((s - 15.25) / 2.4) * N), extra = s > 19 ? Math.floor((s - 19) * 6) : 0;
-    x.globalAlpha = clamp((s - 15.4) / .4) * (1 - clamp((s - 23) / .4)); x.textAlign = "center"; x.font = '600 40px "IBM Plex Mono"'; x.fillStyle = "#3faa52";
-    x.fillText(`solved ${done + extra}  ·  streak ${Math.min(400, Math.floor(done / N * 400)) + (extra ? Math.floor(extra / 4) : 0)} days`, 540, 1350 + 140); x.globalAlpha = 1;
-    keyboard(clamp((s - 16.6) / .5) * (1 - clamp((s - 23.0) / .5)), s); }
-  // the rat in 2026: across the keyboard, then sitting on it, then gone
-  if (s >= 17.2) { const run1 = ease((s - 17.3) / 1.2), out = ease((s - 24.6) / .8);
-    let rx = lerp(-160, 600, run1) + out * 760, ry = 1650, running = (run1 > 0 && run1 < 1) || (out > 0 && out < 1);
-    if (s > 22.8) { ry = lerp(1650, 1300, ease((s - 22.8) / .7)); rx = lerp(600, 540, ease((s - 22.8) / .7)) + out * 760; }                                         // it hops up into the spotlight for the last line
-    rat(rx, ry, s > 22.8 ? lerp(12, 16, ease((s - 22.8) / .7)) : 12, { s, run: running, noTail: true, stub: true, blink: s > 21 && s < 21.12 }); }
-  // the last line, in the dark: a spotlight for the rat
-  if (s > 22.9) { x.globalAlpha = clamp((s - 22.9) / .4) * .5; const g = x.createRadialGradient(540, 1250, 20, 540, 1250, 300); g.addColorStop(0, "rgba(255,111,181,.35)"); g.addColorStop(1, "rgba(255,111,181,0)"); x.fillStyle = g; x.fillRect(200, 900, 680, 700); x.globalAlpha = 1; }
+  // the sky: the film's flat dusk; red as plague comes; our dark for 2026
+  let sky = "#3b2740";
+  if (s > 33.8 && s < 37.6) sky = mix("#3b2740", "#3a1a20", (s - 34.4) / 2.2);
+  if (s >= 37.6) sky = "#0b0c0a";
+  x.fillStyle = sky; x.fillRect(0, 0, 1080, 1920);
+  if (s < 37.6 && !(s >= 12.4 && s < 21)) { x.globalAlpha = s > 33.8 ? .5 : 1; x.fillStyle = "#ffd9a8"; x.beginPath(); x.arc(860, 760, 34, 0, 7); x.fill(); x.globalAlpha = 1; }   // a low moon
+
+  // 1–3 · Hanoi, the sewers, the rat highway, plague
+  if (s < 12.4) {
+    city(s, { built: 1080 * ease((s - .6) / 2.8) });
+    tunnelRats(s, s < 4.2 ? clamp((s - 2.6) / 1.4) * 2 : 2 + clamp((s - 4.2) / 4) * 12 + clamp((s - 8.4) / 4) * 6);
+    streetRats(s, 6.6, 12.4);
+  }
+  // 4–5 · the deal: the clerk, the basket, the tails
+  if (s >= 12.4 && s < 21) {
+    office(s);
+    const n = offTails(s);
+    spr(s > 20.0 ? "prop-clerk-look" : "prop-clerk-write", 380, FLOOR, 6);
+    spr(n > 30 ? "prop-basket-full" : "prop-basket", BASKET[0], FLOOR, 6);
+    if (s > 15.0 && s < 17.1) { const k = out3((s - 15.0) / .3); spr("rat-tail", lerp(-80, 470, k), lerp(1240, 1300, k), 4); }              // the first tail, onto the table
+    coinPop(470, 1290, (s - 15.3) / .8);
+    OFF_TAILS.forEach((T, k) => { const u = (s - T.t) / .5; tail(-80, T.y, BASKET[0] + ((k % 5) - 2) * 24, FLOOR - 150, u, 4, 180);
+      if (k % 3 === 0) coinPop(BASKET[0] + ((k % 7) - 3) * 30, FLOOR - 190, (s - T.t - .5) / .7); });
+    const paid = s < 17.1 ? (s > 15.3 ? 1 : 0) : 1 + Math.floor(in2((s - 17.1) / 3.9) * 18000) + Math.floor(clamp((s - 17.1) / 3.9) * 400);
+    counter("tails: ", paid, 1760, clamp((s - 15.3) / .3));
+  }
+  // 6–7 · the rat with no tail; the scissors; it goes back down to breed
+  if (s >= 21 && s < 29.6) {
+    city(s);
+    tunnelRats(s, s < 28 ? 8 : 8 + clamp((s - 28) / 1.4) * 12, { cut: true });
+    if (s < 25.2) {
+      const run = ease((s - 21.3) / 1.2), cx = lerp(SHAFTS[1] + 20, 540, run), P = 10;
+      if (s < 21.3) {} else if (run < 1) spr(runF(s, 0, true), cx, STREET + 6, P, { flip: true });
+      else if (s < 23.0) spr("rat-sit-cut", 540, STREET + 6, P, { flip: true });
+      else spr(s > 24.0 && s < 24.14 ? "rat-blink-cut" : "rat-look-cut", 540, STREET + 6, P);
+      if (s > 22.6 && s < 23.0) { x.globalAlpha = clamp((s - 22.6) / .15); x.fillStyle = "#f3ecd7"; x.font = '600 30px "IBM Plex Mono"'; x.textAlign = "left"; x.fillText("← no tail", 730, STREET - 60); x.globalAlpha = 1; }
+    } else {
+      const P = 9, HEAD = 760, cut = s > 26.6, gone = ease((s - 27.5) / .9);                       // head stays put: the whole rat, then the same rat without its tail
+      const base = HEAD - 31 * P, run0 = HEAD - 23 * P, cut0 = HEAD - 15.5 * P;                          // where the tail meets the body
+      const sc = s < 25.7 ? lerp(640, STREET - 16 - 222, out3((s - 25.3) / .4)) : STREET - 16 - 222;         // the scissors come down over the tail
+      if (s < 27.4) spr(cut ? "rat-cut0" : "rat-run0", cut ? cut0 : run0, STREET + 6, P);
+      else if (gone < 1) spr(runF(s, 0, true), lerp(cut0, SHAFTS[1], gone), STREET + 6 + in2((s - 28.2) / .3) * 60, P, { a: 1 - clamp((s - 28.25) / .15) });
+      if (s < 27.2) spr(s > 26.5 ? "prop-scissors-closed" : "prop-scissors-open", base, sc, 6, { vflip: true, a: 1 - clamp((s - 26.9) / .3) });
+      if (cut) { const k = ease((s - 26.9) / .7); spr("rat-tail", lerp(base - 15 * 6, -160, k), STREET + 6 - Math.sin(k * Math.PI) * 160, 6); coinPop(base - 90, STREET - 70, (s - 26.7) / .8); }
+      if (s > 28.4) for (let b = 0; b < Math.floor(clamp((s - 28.4) / 1.1) * 7); b++)                                                        // its babies, tails and all
+        spr(runF(s, b), SHAFTS[1] - 40 - b * 80 + Math.sin(s * 3 + b) * 20, TUN_B - 60, 3, { flip: b % 2 === 0 });
+    }
+  }
+  // 8 · the farms
+  if (s >= 29.6 && s < 33.8) farm(s);
+  // 9 · scrapped; plague anyway: the lights go out, the rats pour through
+  if (s >= 33.8 && s < 37.6) {
+    city(s, { dark: clamp((s - 34.6) / 2.4) });
+    tunnelRats(s, 20, { cut: true });
+    streetRats(s, 33.9, 37.6, { cut: true });
+    x.fillStyle = `rgba(0,0,0,${clamp((s - 36.9) / .7)})`; x.fillRect(0, 0, 1080, 1920);
+  }
+  // 10 · Goodhart: the basket keeps filling while the rats run past it
+  if (s >= 37.6 && s < 42.6) {
+    const a = clamp((s - 38.0) / .4) * (1 - clamp((s - 42.2) / .4));
+    spr("prop-basket-full", 540, 1560, 7, { a });
+    for (let i = 0; i < 4; i++) { const cx = ((s - 38 + i * .55) * 330) % 1400 - 160; spr(runF(s, i, true), cx, 1720, 4, { a }); }
+  }
+  // 11–12 · 2026: the basket becomes the grid
+  if (s >= 42.6 && s < 52.9) {
+    const ga = 1 - clamp((s - 52.4) / .45);
+    spr("prop-basket-full", GBASKET[0], GBASKET[1], 6, { a: clamp((s - 42.7) / .3) * (1 - clamp((s - 45.9) / .4)) });
+    grid(s, ga);
+    const n = solved(s);
+    x.globalAlpha = clamp((s - 43.2) / .3) * ga; x.textAlign = "center"; x.font = '600 40px "IBM Plex Mono"'; x.fillStyle = "#3faa52";
+    x.fillText(`solved ${n}  ·  streak ${Math.round(n / N * 400)} days`, 540, 1460); x.globalAlpha = 1;
+    if (s > 48.0) { const run = ease((s - 48.0) / 1.4), cx = lerp(-140, 540, run);                                                         // a tailless rat strolls onto the streak
+      spr(run < 1 ? runF(s, 0, true) : "rat-sit-cut", cx, SY - 6, 4, { a: ga }); }
+  }
+  // 13–14 · the interview brings a rat (a whole one, tail and all)
+  if (s >= 52.6) {
+    const into = ease((s - 52.9) / 1.0), cx = lerp(1400, 540, into), by = 1660;
+    const g = x.createRadialGradient(540, 1480, 20, 540, 1480, 360); g.addColorStop(0, "rgba(255,111,181,.22)"); g.addColorStop(1, "rgba(255,111,181,0)");
+    x.globalAlpha = clamp((s - 53.4) / .6); x.fillStyle = g; x.fillRect(100, 1040, 880, 880); x.globalAlpha = 1;
+    if (into < 1) spr(runF(s), cx, by, 11, { flip: true });
+    else spr(s > 56.4 ? "rat-look" : "rat-sniff", 540, by, 13, { flip: true });
+  }
+  // cuts between places
+  const d = dip(s, [12.4, 21.0, 29.6, 33.8]);
+  if (d > 0) { x.fillStyle = `rgba(0,0,0,${d})`; x.fillRect(0, 0, 1080, 1920); }
 }
 const show = (id, a, sc = 1) => { const el = document.getElementById(id); el.style.opacity = a; el.style.transform = `scale(${sc})`; el.style.transformOrigin = "50% 0"; };
 const win = (s, a, b, fi = .3, fo = .25) => clamp((s - a) / fi) * (1 - clamp((s - b) / fo));
+const grow = (s, a, d = 3) => .96 + .04 * ease((s - a) / d);
 function drawAll(s) {
   draw(s);
-  show("tag1", 1 - clamp((s - 14.9) / .3)); show("tag2", clamp((s - 15.3) / .3) * (1 - clamp((s - 22.8) / .3)));
-  show("h1", s < 3.0 ? 1 : 1 - clamp((s - 3.0) / .2));
-  show("s1", win(s, .8, 3.0, .3, .2));
-  show("h2", win(s, 3.2, 7.0), .96 + .04 * ease((s - 3.2) / 2));
-  show("h3", win(s, 7.3, 10.3), .96 + .04 * ease((s - 7.3) / 2.5));
-  show("h4", win(s, 10.6, 14.9), .96 + .04 * ease((s - 10.6) / 3));
-  show("s4", win(s, 12.2, 14.9));
-  show("h5", win(s, 15.3, 18.9), .96 + .04 * ease((s - 15.3) / 2.5));
-  show("h6", win(s, 19.1, 22.8), .96 + .04 * ease((s - 19.1) / 3));
-  show("s6", win(s, 19.9, 22.8));
-  show("h7", clamp((s - 23.2) / .35), .9 + .1 * ease((s - 23.2) / 1.6));
-  show("s7", clamp((s - 23.9) / .4));
-  show("src", clamp((s - 24.1) / .4));
+  show("tag1", win(s, -1, 37.2)); show("tag2", win(s, 42.8, 52.3));
+  show("h1", win(s, -1, 4.0, .3, .2), grow(s, 0, 4)); show("s1", win(s, .7, 4.0, .3, .2));
+  show("h2", win(s, 4.2, 8.2), grow(s, 4.2)); show("h3", win(s, 8.4, 12.2), grow(s, 8.4)); show("g1", win(s, 9.4, 12.2));
+  show("h4", win(s, 12.6, 16.8), grow(s, 12.6)); show("s4", win(s, 13.4, 16.8)); show("m1", win(s, 14.2, 16.8));
+  show("h5", win(s, 17.0, 20.8), grow(s, 17));
+  show("h6", win(s, 21.2, 25.0), grow(s, 21.2));
+  show("h7", win(s, 25.3, 29.4), grow(s, 25.3)); show("s7", win(s, 27.8, 29.4));
+  show("h8", win(s, 29.8, 33.6), grow(s, 29.8)); show("s8", win(s, 30.8, 33.6));
+  show("h9", win(s, 34.0, 37.2), grow(s, 34));
+  show("h10", win(s, 37.9, 42.4), grow(s, 37.9, 4)); show("s10", win(s, 38.8, 42.4));
+  show("g2", win(s, 39.2, 42.4) * (s > 40.6 ? .45 : 1)); show("m2", win(s, 39.6, 42.4), s > 40.6 ? 1 + .06 * ease((s - 40.6) / .4) : 1);
+  document.getElementById("g2c").style.textDecoration = s > 40.6 ? "line-through" : "none";
+  show("h11", win(s, 42.8, 46.8), grow(s, 42.8)); show("g3", win(s, 43.4, 46.8)); show("m3", win(s, 44.0, 46.8));
+  show("h12", win(s, 47.0, 52.3), grow(s, 47, 4));
+  [["li1", 47.7], ["li2", 49.1], ["li3", 50.5]].forEach(([id, t]) => { const el = document.getElementById(id); el.style.opacity = win(s, t, 52.3);
+    el.style.transform = `translateX(${(1 - out3((s - t) / .4)) * -30}px)`; });
+  show("h13", win(s, 52.8, 55.2), grow(s, 52.8)); show("s13", win(s, 53.8, 55.2));
+  show("h14", clamp((s - 55.5) / .35), .9 + .1 * ease((s - 55.5) / 1.6));
+  show("s14", clamp((s - 56.1) / .4)); show("src", clamp((s - 56.3) / .4));
 }
 window.setT = (t) => drawAll(t * DUR);
-window.FACTS = { TAILS: TAILS.length, last: Math.max(...MORPH_AT) };
+window.FACTS = { last: Math.max(...LAND), offTails: OFF_TAILS.length };
 const q = new URLSearchParams(location.search);
 if (q.get("post")) document.body.classList.add("render");
-document.fonts.ready.then(() => drawAll(+(q.get("s") ?? 8)));
+document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => i.onload = i.onerror = r)))).then(() => drawAll(+(q.get("s") ?? 8)));
 </script>
 </body>
 </html>
