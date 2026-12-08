@@ -19,7 +19,8 @@ PAL = np.array([INK, (98, 74, 62), (130, 100, 82), (162, 130, 106), (224, 204, 1
                 (150, 40, 48), (250, 246, 240), (214, 208, 196), (120, 84, 50), (168, 122, 70), (60, 60, 64), (176, 180, 190),
                 (226, 172, 132)])                                                      # last: skin, for people
 PEOPLE = np.array([(232, 128, 48), (178, 84, 30), (70, 170, 88), (36, 118, 62), (64, 84, 132), (40, 48, 78),
-                   (52, 36, 30), (120, 124, 136)])                     # with --people: hoodies, denim, hair, a laptop's grey
+                   (52, 36, 30), (120, 124, 136), (238, 200, 70), (244, 186, 128)])
+# with --people: hoodies, denim, hair, a laptop's grey, a yellow tee, a light skin (GPT's faces snapped to orange without it)
 
 def figures(path):
     src = np.array(Image.open(path).convert("RGB")).astype(int)
