@@ -510,7 +510,7 @@ def wings(dur, v=1.0):
     return y * np.clip(t / .3, 0, 1) * np.clip((dur - t) / .4, 0, 1) * .5 * v
 keys(.15, 25, ai, cps=16, v=.7)
 for t0 in (15.2, 19.3): at(glide(500, 900, .18, 1.2), t0, ai)
-at(bee_sting(), 21.8, ai); at(wings(3.0, .8), 21.8, ai)
-at(wings(1.3, .6), 41.3, ai); at(bee_sting(), 42.6, ai)
+at(bee_sting(.7), 38.3, ai); at(wings(1.6, .6), 38.3, ai)                                     # v3: it leaves her window at dawn
+at(wings(1.3, .6), 41.3, ai); at(bee_sting(), 42.6, ai)                                          # and lands by the logo
 write(os.path.join(out, "ai.wav"), ai[: int(44 * SR)])
 print("wrote ai.wav")

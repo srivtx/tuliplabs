@@ -16,8 +16,8 @@
    negatively with it (r = −.26, exploratory). Plan and sources in PLAN-ai.md.
    The characters are generated sprites cut to our palette by tools/instagram_pixelize.py (art/px/dev-*); everything
    else is drawn here. v2 adds the brand inside the story without letting it solve anything: a pink tulip on her
-   windowsill that glows when the reveal says she learned the fundamentals, and the site's bee, which lifts off it once
-   when her lights go out and lands as the logo at the end. v1 is ai-v1.html. setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+   windowsill (small, unlit: a detail of her room), the site's bee resting on it all night; at dawn the bee leaves her
+   window and lands by the logo at the end. v2 (big glowing pot, mid-story flight) is ai-v2.html. v1 is ai-v1.html. setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
 :root{--cream:#f3ecd7;--pink:#ff6fb5;--muted:rgba(243,236,215,.72);
   --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box;margin:0}
@@ -79,11 +79,9 @@ const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.",
 const BC = { y: "#ffd21f", k: "#1b1a12", w: "#e8f4ff" };
 const bee = (cx, cy, P, s) => rows(Math.floor(s * 18) % 2 ? BEE_UP : BEE_DN, BC, cx - 4.5 * P, cy - 3.5 * P, P);
 const TULIP = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];               // the logo's full bloom
-function tulip(cx, by, glow) {                                                                                 // in a little pot, on a sill
-  if (glow > 0) { const g = x.createRadialGradient(cx, by - 60, 4, cx, by - 60, 120); g.addColorStop(0, `rgba(255,111,181,${.55 * glow})`); g.addColorStop(1, "rgba(255,111,181,0)");
-    x.fillStyle = g; x.fillRect(cx - 130, by - 190, 260, 260); }
-  x.fillStyle = "#a0522d"; x.fillRect(cx - 18, by - 26, 36, 26); x.fillStyle = "#c0683a"; x.fillRect(cx - 22, by - 30, 44, 8);
-  rows(TULIP, C, cx - 21, by - 30 - 42, 6);
+function tulip(cx, by) {                                                                                       // a small pot on the sill: a detail, not a prop
+  x.fillStyle = "#8a4a2c"; x.fillRect(cx - 8, by - 12, 16, 12); x.fillStyle = "#a65a34"; x.fillRect(cx - 10, by - 14, 20, 4);
+  rows(TULIP, C, cx - 10.5, by - 14 - 21, 3);
 }
 const SKY = "#141a2e", RED = "#e2504a", GREEN = "#3faa52", BLUE = "#7f9be0";
 
@@ -129,8 +127,8 @@ function room(P, o) {
   lines.forEach((L, i) => { x.fillStyle = L.c; x.globalAlpha = L.a ?? 1; x.fillText(L.t, sx + 18, sy + 44 + i * 36); x.globalAlpha = 1; });
   // the reveal: who each of them is
   if (o.label) { x.globalAlpha = o.labelA; x.fillStyle = o.labelCol; x.font = '600 30px "IBM Plex Mono"'; x.fillText(o.label, px + 380, py + 520); x.globalAlpha = 1; }
+  if (o.prop) o.prop(px, py);
   if (o.dark) { x.fillStyle = `rgba(5,7,14,${o.dark})`; x.fillRect(px, py, pw, ph); }
-  if (o.after) o.after(px, py);
   x.restore();
   x.strokeStyle = "#262e4e"; x.lineWidth = 10; x.strokeRect(px - 5, py - 5, pw + 10, ph + 10);
 }
@@ -175,9 +173,8 @@ function draw(s) {
   if (s >= 36.0 && s < 40.2) {                                                                     // back out: only one window still lit
     const a = clamp((s - 36.1) / .5) * (1 - clamp((s - 39.8) / .4));
     building(s, { a, top: 1, bot: 0, topCol: mix("#e9b25e", "#c9cfe0", (s - 36.5) / 2) });
-    const [wx, wy, ww, wh] = BOTWIN, g = x.createRadialGradient(wx + ww - 26, wy + wh - 20, 2, wx + ww - 26, wy + wh - 20, 46);   // her tulip, still glowing
-    g.addColorStop(0, `rgba(255,111,181,${.8 * a})`); g.addColorStop(1, "rgba(255,111,181,0)"); x.fillStyle = g; x.fillRect(wx, wy, ww, wh);
-    x.globalAlpha = a; rows([".p.", "ppp", ".g."], C, wx + ww - 32, wy + wh - 28, 4); x.globalAlpha = 1;
+    const [wx, wy, ww, wh] = BOTWIN;                                                                  // her window: dark, the tulip a speck on the sill
+    x.globalAlpha = a; rows([".p.", "ppp", ".g."], C, wx + ww - 24, wy + wh - 18, 3); x.globalAlpha = 1;
   }
   // 4–28 · the rooms
   if (s >= 4.0 && s < 28.4) {
@@ -205,7 +202,7 @@ function draw(s) {
       room(PANEL.bot, { wall: "#1f2b3a", sky: SKY, glow: botOk ? "rgba(63,170,82,.30)" : alert ? "rgba(226,80,74,.30)" : "rgba(127,155,224,.30)", who: botWho,
         clock: clockText(botClock), border: botOk ? GREEN : alert ? RED : "#3a425e", lines: botLines,
         label: "learned them", labelA: clamp((s - 26.0) / .3), labelCol: "#8fe0a0",
-        after: (px, py) => tulip(px + 250, py + 220, Math.max(clamp((s - 21.5) / .5) * .45, clamp((s - 26.0) / .4))), dark: clamp((s - 21.4) / .5) * .78 * (1 - clamp((s - 25.3) / .4) * .55) });
+        prop: (px, py) => { tulip(px + 262, py + 220); bee(px + 284, py + 196 + Math.sin(s * 3) * 2, 3, s); }, dark: clamp((s - 21.4) / .5) * .78 * (1 - clamp((s - 25.3) / .4) * .55) });
       x.restore();
     }
     x.globalAlpha = 1;
@@ -240,13 +237,11 @@ function draw(s) {
   // the camera pushes into her screen for the two lines that matter
   callout(s, 15.2, 17.1, 1190, [["for (const item of cart)", CREAM, 40], ["  for (const order of orders)", CREAM, 40], ["a loop inside a loop", "#ffd21f", 36]], "#ffd21f");
   callout(s, 19.3, 21.0, 1190, [["checkout: 9.8 s → 12 ms", GREEN, 46], ["one lookup instead of", DIM, 30], ["scanning every order", DIM, 30]], GREEN);
-  // the bee: once, off her tulip when her lights go out, past his window and away; at the end it lands by the logo
-  if (s >= 21.8 && s < 25.0) { const u = clamp((s - 21.8) / 3.0), m = 1 - u,
-      P0 = [280, 1300], P1 = [980, 1180], P2 = [120, 760], P3 = [760, -80];
-    const bx = m ** 3 * P0[0] + 3 * m * m * u * P1[0] + 3 * m * u * u * P2[0] + u ** 3 * P3[0], by = m ** 3 * P0[1] + 3 * m * m * u * P1[1] + 3 * m * u * u * P2[1] + u ** 3 * P3[1];
-    bee(bx, by + Math.sin(s * 9) * 8, 11, s); }
+  // the bee: it rests on her tulip all night; at dawn it leaves her window, and at the end it lands by the logo
+  if (s >= 38.3 && s < 40.2) { const [wx, wy, ww, wh] = BOTWIN, u = ease((s - 38.3) / 1.6);
+    bee(lerp(wx + ww - 18, 1160, u), lerp(wy + wh - 24, 560, u) - Math.sin(u * Math.PI) * 60 + Math.sin(s * 9) * 5, lerp(3, 8, u), s); }
   if (s >= 41.3) { const L = logoAt(), k = ease((s - 41.3) / 1.3);
-    bee(lerp(1180, L[0], k), lerp(1300, L[1], k) + Math.sin(s * 5) * 7 * (1 - k * .5), 8, s); }
+    bee(lerp(1170, L[0], k), lerp(560, L[1], k) + Math.sin(s * 5) * 7 * (1 - k * .5), 8, s); }
 }
 function callout(s, t0, t1, y, lines, col) {
   if (s < t0 || s > t1 + .3) return;
