@@ -324,44 +324,112 @@ at(squeak(1.2), 24.4, rt); scurry(24.6, .8, rt, 1.2)
 write(os.path.join(out, "rats-v1.wav"), rt[: int(26 * SR)])
 print("wrote rats-v1.wav")
 
-# "The Rat Effect" v2 (brand/instagram/rats.html, 58 s). A phrase of the film's piano opens each place: Hanoi as its
-# sewer is laid brick by brick (soft low clicks), the rat highway (a scurry that thickens), plague, the deal (the
-# clerk's pen, the first coin), the tails pouring in (a coin for each, faster and faster). The tailless rat: a scurry,
-# one squeak at us. The snip, a squeak, a coin; it runs back down and its babies squeak. Farms, then plague: the
-# scurry at its thickest. Goodhart: the pen strikes out the goal. 2026: clink, then the site's tick click, a rain of
-# them as tails become squares; a coin for each +1. The interview's rat runs in; the film's final chord; one squeak.
+# "The Rat Effect" v2 (brand/instagram/rats.html, 58 s): its own score, not the film's. One small tune, the bounty
+# theme, falling five notes in E minor pentatonic, carries the story and changes instrument with it:
+#   1902 — a plucked string (Karplus-Strong), over sewer drips. Hanoi gets the theme; plague gets it an octave down and
+#     slower; the deal gets it bright, and the first coin lands where its last note would. The tails are coins only.
+#   the turn — the theme again, but its last note bends flat as the tailless rat turns to look at us.
+#   the farms — the theme's first two notes as a machine, over and over. Plague anyway — low drum, the theme losing notes.
+#   Goodhart — no tune: one bowed low E, and a semitone rubs against it as the goal is struck out.
+#   2026 — the same tune as chiptune square waves, twice as fast, while the tails become squares; 8-bit coins for each +1.
+#   the interview — everything stops; a real rat (one low pluck, 1902's string); then the film's final chord, Tulip's sound.
+# Sparse on purpose: a phrase per place, never a note on every cut.
+from scipy.signal import lfilter
+NOTE = {n: 440 * 2 ** ((k - 9) / 12 + o - 4) for o in range(1, 8) for k, n0 in enumerate("C C# D D# E F F# G G# A A# B".split()) for n in [f"{n0}{o}"]}
+THEME = [(0, "B4"), (.36, "D5"), (.72, "E5"), (1.08, "D5"), (1.62, "B4"), (2.16, "A4")]
+def pluck(f, dur=1.8, damp=.996, bright=.6, v=1.0):
+    N = max(2, int(round(SR / f))); n = int(dur * SR)
+    burst = rng.uniform(-1, 1, N); burst = bright * burst + (1 - bright) * np.convolve(burst, np.ones(4) / 4, "same")
+    x = np.zeros(n); x[:N] = burst
+    a = np.zeros(N + 2); a[0] = 1; a[N] = a[N + 1] = -damp / 2
+    y = lfilter([1], a, x); y = sosfilt(butter(2, 5000, fs=SR, output="sos"), y)
+    y *= np.clip((dur - np.arange(n) / SR) / .3, 0, 1)
+    return y / max(1e-9, np.abs(y).max()) * .3 * v
+def bend(y, to=.94, start=.25):
+    n = len(y); r = np.ones(n); s0 = int(start * n); r[s0:] = np.linspace(1, to, n - s0)
+    idx = np.clip(np.cumsum(r), 0, n - 1); return np.interp(idx, np.arange(n), y)
+def chip(f, dur=.14, duty=.25, v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    sq = np.where((t * f) % 1 < duty, 1.0, -1.0)
+    return sq * expenv(n, .15 * v, .002, dur / 3)
+def chip_coin(v=1.0):
+    out = np.zeros(int(.4 * SR)); at(chip(NOTE["B5"], .07, .5, v), 0, out); at(chip(NOTE["E6"], .3, .5, v), .07, out); return out
+def bowed(f, dur, v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR; ph = 2 * np.pi * np.cumsum(f * (1 + .003 * np.sin(2 * np.pi * 5 * t))) / SR
+    y = np.sin(ph) + .4 * np.sin(2 * ph) + .2 * np.sin(3 * ph)
+    return y * np.clip(t / 1.2, 0, 1) * np.clip((dur - t) / .8, 0, 1) * .12 * v
+def drum(v=1.0):
+    n = int(.6 * SR); t = np.arange(n) / SR; f = 55 + 55 * np.exp(-t / .06)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * expenv(n, .5, .003, .22)
+    thud = sosfilt(butter(2, 300, fs=SR, output="sos"), rng.uniform(-1, 1, n)) * expenv(n, .6, .001, .02)
+    return (body + thud) * v
+def drip(v=1.0):
+    n = int(.12 * SR); t = np.arange(n) / SR; f = 900 + 900 * np.clip(t / .03, 0, 1)
+    d = np.sin(2 * np.pi * np.cumsum(f) / SR) * expenv(n, .07 * v, .001, .025)
+    out = np.zeros(int(.6 * SR)); at(d, 0, out); at(d * .35, .18, out); at(d * .12, .36, out); return out
+def theme(t0, buf, inst="pluck", oct=1.0, tempo=1.0, v=1.0, last=None, notes=6):
+    for k, (dt, n) in enumerate(THEME[:notes]):
+        f = NOTE[n] * oct; tt = t0 + dt * tempo
+        if inst == "chip": at(chip(f, .16 if k < 5 else .4, v=v), tt, buf)
+        else:
+            y = pluck(f, 2.4 if k == 5 else 1.4, .997 if oct < 1 else .996, .45 if oct < 1 else .6, v)
+            if k == 5 and last == "bend": y = bend(y, .93)
+            at(y, tt, buf)
+def sewer(t0, t1, buf):                                                     # drips in the tunnel, and its low hum
+    t = t0 + .4
+    while t < t1 - .4: at(drip(rng.uniform(.5, 1.0)), t, buf); t += rng.uniform(.8, 1.5)
+    n = int((t1 - t0) * SR); hum = sosfilt(butter(2, 110, fs=SR, output="sos"), rng.uniform(-1, 1, n))
+    at(hum * .5 * np.clip(np.arange(n) / SR / .6, 0, 1) * np.clip((t1 - t0 - np.arange(n) / SR) / .4, 0, 1), t0, buf)
+
 r2 = np.zeros(int(58.5 * SR))
-at(film_phrase(2.32, 3.4, 1.2) * 2.6, .2, r2)
-for k in range(28): at(click(.65 + rng.uniform(-.05, .05), True) * .35, .6 + 2.8 * (k / 28) ** .8, r2)          # the sewer, laid
-for k in range(int(8.2 / .07)):                                                                                   # the highway thickens
-    t0 = 4.2 + k * .07 + rng.uniform(0, .03); at(click(2.4 + rng.uniform(-.3, .3), True) * .25 * min(1, .25 + (t0 - 4.2) / 6), t0, r2)
-for t0 in (5.1, 6.0, 7.2, 8.0, 9.3, 10.1, 11.0): at(squeak(rng.uniform(.4, .8)), t0, r2)
-at(film_phrase(8.32, 3.4, 1.2) * 2.8, 8.5, r2)
-at(film_phrase(5.32, 3.0, 1.2) * 2.6, 12.6, r2)
-at(pencil(0, 1.2), 13.2, r2); at(pencil(0, .8), 14.5, r2)
+# 1–3 · Hanoi, the highway, plague
+sewer(0, 12.4, r2)
+at(pluck(NOTE["E2"], 3.0, .998, .4, .9), .3, r2); theme(.3, r2)
+for k in range(28): at(click(.65 + rng.uniform(-.05, .05), True) * .3, .6 + 2.8 * (k / 28) ** .8, r2)          # the sewer, laid
+at(pluck(NOTE["E2"], 2.0, .998, .4, .8), 4.2, r2); at(pluck(NOTE["B2"], 2.0, .998, .4, .6), 4.56, r2)
+for k in range(int(8.2 / .08)):                                                                                   # the highway thickens
+    t0 = 4.2 + k * .08 + rng.uniform(0, .03); at(click(2.4 + rng.uniform(-.3, .3), True) * .2 * min(1, .25 + (t0 - 4.2) / 6), t0, r2)
+for t0 in (5.1, 6.4, 7.6, 9.6, 11.0): at(squeak(rng.uniform(.4, .7)), t0, r2)
+theme(8.5, r2, oct=.5, tempo=1.35, v=1.1)                                                                        # plague: down an octave, slower
+# 4–5 · the deal
+theme(12.6, r2, notes=5, v=.9)                                                                                     # its sixth note is the first coin
+at(pencil(0, 1.2), 13.4, r2); at(pencil(0, .8), 14.6, r2)
 at(coin(1.0), 15.3, r2)
-for k in range(70):                                                                                               # a coin as each tail lands
-    t0 = 17.1 + 3.5 * np.sqrt(k / 70) + .5; at(coin(.5 if k < 20 else .3), t0, r2)
-at(click(1.6) * .8, 20.0, r2)                                                                                     # the clerk looks up
-at(film_phrase(11.69, 2.9, 1.0) * 2.6, 21.1, r2)
-scurry(21.3, 1.2, r2, 1.2); at(squeak(1.3), 23.3, r2); at(click(2.0, True) * .3, 24.0, r2)
-at(film_phrase(14.32, 3.2, 1.2) * 2.6, 25.3, r2)
+for k in range(70): t0 = 17.1 + 3.5 * np.sqrt(k / 70) + .5; at(coin(.5 if k < 20 else .28), t0, r2)
+at(pluck(NOTE["E6"], .8, .99, .8, .7), 20.0, r2)                                                                  # the clerk looks up
+# 6–7 · no tails; the snip; it breeds
+sewer(21.0, 29.6, r2)
+scurry(21.3, 1.2, r2, 1.1)
+theme(21.2, r2, last="bend", tempo=.84)                                                                           # the wrong last note lands as it turns (23.0)
+at(squeak(1.1), 23.25, r2); at(click(2.0, True) * .3, 24.0, r2)
+shing = sosfilt(butter(2, [4000, 10000], "bandpass", fs=SR, output="sos"), rng.uniform(-1, 1, int(.4 * SR)))
+at(shing * expenv(len(shing), .12, .05, .12), 25.3, r2)                                                            # the scissors open
 at(snip(), 26.5, r2); at(squeak(1.0), 26.62, r2); at(coin(.9), 27.3, r2)
-scurry(27.5, .8, r2, 1.2)
-for k in range(7): at(squeak(.35) , 28.5 + k * .15, r2)                                                            # its babies
-at(film_phrase(18.08, 3.4, 1.2) * 2.6, 29.8, r2)
-for k in range(10): at(squeak(rng.uniform(.25, .5)), 30.2 + k * .33 + rng.uniform(0, .1), r2)
-at(film_phrase(19.57, 3.0, 1.2) * 2.6, 34.0, r2)
-for k in range(int(3.0 / .04)): at(click(2.4 + rng.uniform(-.3, .3), True) * .28, 34.0 + k * .04 + rng.uniform(0, .01), r2)
-at(film_phrase(24.21, 3.0, 1.2) * 2.8, 37.9, r2)
-at(pencil(0, .4), 40.55, r2)                                                                                     # the goal struck out
-at(coin(.9), 42.8, r2); at(click(1.4) * .9, 42.85, r2)                                                            # the match cut: clink, then tick
-for k in range(140): at(click(rng.uniform(.9, 1.6), True) * .2, 43.65 + k / 140 * 2.4 + rng.uniform(0, .02), r2)
-at(film_phrase(20.32, 3.4, 1.2) * 2.4, 47.0, r2)
-for t0 in (47.7, 49.1, 50.5): at(coin(.8), t0, r2); at(click(1.4) * .6, t0 + .02, r2)
-scurry(48.0, 1.4, r2, .9)
-scurry(52.9, 1.0, r2, 1.4); at(squeak(1.0), 54.0, r2)
-at(film_phrase(27.21, 2.69, 1.4) * 3.0, 55.4, r2)
-at(squeak(1.2), 56.4, r2)
+scurry(27.5, .8, r2, 1.1)
+for k in range(9): at(pluck(NOTE[["B6", "D7", "E7"][k % 3]], .4, .99, .8, .35), 28.5 + k * .12, r2)              # its babies: the theme, tiny
+for k in range(5): at(squeak(.3), 28.6 + k * .2, r2)
+# 8 · the farms: the theme's first two notes, as a machine
+for k in range(10): at(pluck(NOTE["B3" if k % 2 == 0 else "D4"], .5, .99, .5, 1.0 * (1 - k / 14)), 29.8 + k * .36, r2)
+for k in range(6): at(squeak(rng.uniform(.25, .45)), 30.3 + k * .5 + rng.uniform(0, .1), r2)
+# 9 · plague anyway
+sewer(33.8, 36.9, r2)
+for t0 in (34.0, 35.44, 36.6): at(drum(.7), t0, r2)
+theme(34.2, r2, oct=.5, tempo=1.5, notes=4, v=1.0)                                                                 # losing notes
+for k in range(int(2.8 / .05)): at(click(2.4 + rng.uniform(-.3, .3), True) * .22, 34.0 + k * .05 + rng.uniform(0, .01), r2)
+# 10 · Goodhart: one bowed note; a semitone rubs against it as the goal is struck out
+at(bowed(NOTE["E3"], 4.6), 37.9, r2)
+at(pencil(0, .4), 40.55, r2); at(bowed(NOTE["F3"], 1.9, .7), 40.6, r2)
+# 11–12 · 2026: the same tune as chiptune
+at(coin(.8), 42.8, r2); at(chip_coin(.9), 42.95, r2)                                                                # 1902's coin, then 2026's
+theme(43.2, r2, inst="chip", tempo=.5, v=.9); theme(44.4, r2, inst="chip", tempo=.5, v=.6, oct=2)
+for k in range(90): at(click(rng.uniform(.9, 1.6), True) * .16, 43.65 + k / 90 * 2.4 + rng.uniform(0, .02), r2)
+at(chip(NOTE["E5"], .5, v=.8) + chip(NOTE["B5"], .5, v=.5), 46.1, r2)
+for t0 in (47.7, 49.1, 50.5): at(chip_coin(1.0), t0, r2)
+scurry(48.0, 1.4, r2, .8)
+# 13–14 · the interview: everything stops; a real rat; the film's final chord
+at(pluck(NOTE["E2"], 2.6, .998, .4, 1.0), 53.0, r2)
+scurry(52.9, 1.0, r2, 1.3); at(squeak(1.0), 54.0, r2)
+at(film_phrase(27.21, 2.69, 1.4) * 1.0, 55.4, r2)
+at(squeak(1.1), 56.4, r2)
 write(os.path.join(out, "rats.wav"), r2[: int(58 * SR)])
 print("wrote rats.wav")
