@@ -651,3 +651,37 @@ for k in range(4): at(woodblock(1.0, 620 if k % 2 else 700), 1.6 + k * .5, d2r) 
 for n in ("G5", "C6"): at(glock(NOTE[n], 2.4, .5), 27.9, d2r)                                         # and the last ring
 write(os.path.join(out, "day2-race.wav"), d2r[: int(30 * SR)])
 print("wrote day2-race.wav")
+
+# day 2, v3 (brand/instagram/day2.html, 33 s): the same instruments, re-timed to "each way alone, then the race".
+# The sheet alone: six woodblock checks, each with a dull low "no". The bee alone: five slow glockenspiel lookups, a soft
+# drop as each number goes in its box, its wings humming. Ready, set, go; then the race as v2 (one woodblock and one
+# glock per step), the find chord at lookup 12, the sheet rattling ×5 to 60, the billions whirring, the message, the bee.
+S3, B3, R3 = (3.4, .7, 6), (8.0, 1.1, 5), (14.4, .25)
+FH3, FF3, BIG3 = 14.4 + 12 * .25, (17.4, 19.8), (20.4, 24.4)
+d3 = np.zeros(int(33.5 * SR))
+for k, n in enumerate(("C5", "E5", "G5")): at(glock(NOTE[n], 1.2, .8), .3 + k * .22, d3)
+for k in range(12): at(click(2.2, True) * .06, .05 + k * .05, d3)
+for k in range(4): at(woodblock(.8, 620 if k % 2 else 700), 1.2 + k * .5, d3)                       # tick, tock
+for k in range(S3[2]):                                                                                # the sheet, alone
+    at(woodblock(1.2), S3[0] + k * S3[1], d3); at(epiano(NOTE["E3"], .4, .9), S3[0] + k * S3[1] + .12, d3)
+for k, n in enumerate(("C5", "D5", "E5", "F5", "G5")):                                                # the bee, alone
+    t0 = B3[0] + k * B3[1]; at(glock(NOTE[n], 1.4, 1.0), t0 + .25 * B3[1], d3); at(click(1.2, True) * .14, t0 + .92 * B3[1], d3)
+at(wings(5.6, .25), B3[0], d3)
+at(beep(440, .16, 2), 13.5, d3); at(beep(440, .16, 2), 13.95, d3); at(beep(880, .3, 2), 14.4, d3)    # ready, set, go
+for k in range(12): at(woodblock(), R3[0] + k * R3[1], d3); at(glock(NOTE[SCALE2[k]], 1.0, .9), R3[0] + k * R3[1] + .02, d3)
+for n in ("C5", "E5", "G5", "C6"): at(glock(NOTE[n], 2.2, .7), FH3 + .02, d3)                       # 12 lookups: done
+at(wings(1.2, .4), FH3 + .4, d3)
+for c in range(12, 60): at(woodblock(1.2, 820 + rng.uniform(-30, 30)), FF3[0] + (c - 12) / 48 * (FF3[1] - FF3[0]), d3)
+at(woodblock(1.2, 600), FF3[1], d3); at(glock(NOTE["C4"], 1.2, .6), FF3[1] + .02, d3)
+at(glide(500, 1500, .9, 1.4), BIG3[0] + .3, d3); at(glock(NOTE["C7"], 1.0, .7), BIG3[0] + 1.1, d3)
+n = int(3.4 * SR); t = np.arange(n) / SR; f = 60 + 220 * (t / 3.4) ** 2
+whirr = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .5 + np.sin(2 * np.pi * np.cumsum(f * 2) / SR) * .3
+at(sosfilt(butter(2, 1400, fs=SR, output="sos"), whirr) * np.clip(t / .3, 0, 1) * np.clip((3.4 - t) / .2, 0, 1) * .07, BIG3[0] + .4, d3)
+for k in range(40): at(woodblock(.35), BIG3[0] + .4 + 3.3 * (k / 40) ** .6, d3)
+at(drum(.35), BIG3[0] + 3.8, d3)
+for k, n in enumerate(("C5", "E5", "G5", "C6", "E6")): at(glock(NOTE[n], 1.8, .7), 24.7 + k * .32, d3)
+at(film_phrase(27.21, 2.69, 1.4) * 1.0, 28.5, d3)
+at(bee_sting(.7), 29.2, d3); at(wings(1.6, .6), 29.2, d3); at(bee_sting(), 30.8, d3)
+for n in ("G5", "C6"): at(glock(NOTE[n], 2.4, .5), 31.4, d3)
+write(os.path.join(out, "day2-v3.wav"), d3[: int(33 * SR)])
+print("wrote day2-v3.wav")
