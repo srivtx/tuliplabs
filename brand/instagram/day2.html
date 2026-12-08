@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
-/* #KillTheSheet, day 2 of 455, v5: a big "Two sum." title like day 1, and the two ways under their real names, brute force
+/* #KillTheSheet, day 2 of 455, v5: a "Two sum." title card laid out exactly like day 1's opening (v5, day2-v5.html, set it far too big), and the two ways under their real names, brute force
    (the grey cursor) and hash map (the bee). "The sheet" is only what we fight: a list that says "hash map" and never shows why.
    Every number is set in IBM Plex Mono (Pixelify drew 2, 3, 5 and 8 alike), and a grid of all 66 pairs fills the lower half.
    v4 (day2-v4.html): the race is a real race on a track, and the 100 000 beat goes around the Earth.
@@ -40,10 +40,10 @@ canvas{position:absolute;inset:0}
 <body>
 <section class="post" data-post="day2">
   <canvas id="cv" width="1080" height="1920"></canvas>
-  <div class="L" id="top" style="top:70px;opacity:1"><span class="tag">DAY 2 / 455</span><span class="mono" style="margin-left:16px">#killthesheet · two sum</span></div>
-  <div class="L" id="h-a" style="top:200px"><p class="serif" style="font-size:210px;line-height:.9">Two <i>sum.</i></p>
-    <p class="mono" style="margin-top:34px;color:var(--ink);font-size:34px">12 numbers. Find the two that add up to <b>23</b>.</p>
-    <p class="mono" style="margin-top:14px;font-size:30px">the sheet just says “hash map”. watch why.</p></div>
+  <div class="L" id="top" style="top:70px"><span class="tag">DAY 2 / 455</span><span class="mono" style="margin-left:16px">#killthesheet · two sum</span></div>
+  <div class="L" id="top1" style="top:230px"><span class="tag">DAY 2 / 455</span><p class="mono" style="margin-top:14px">#killthesheet</p></div>
+  <div class="L" id="h-a" style="top:390px"><p class="serif" style="font-size:124px;line-height:.95">Two<br><i>sum.</i></p>
+    <p class="mono" style="margin-top:26px">the two numbers that add up to 23</p></div>
   <div class="L" id="h-s" style="top:170px"><p class="serif">Brute force:<br>check <i>every pair.</i></p></div>
   <div class="L" id="h-h" style="top:170px"><p class="serif">Hash map: <i>remember</i><br>what you passed.</p></div>
   <div class="L" id="h-r" style="top:170px"><p class="serif">Now race.<br>One step <i>each.</i></p></div>
@@ -241,6 +241,7 @@ function draw(s) {
   if (s >= FLY) { const L = logoAt(), q = ein((s - FLY) / 1.6); bee(lerp(BEEAT[0], L[0], q), lerp(BEEAT[1], L[1], q) - Math.sin(q * Math.PI) * 160, lerp(9, 7, q), s); }
 
   // ---------- the words ----------
+  show("top1", win(s, -1, SH.t0 - .3)); show("top", clamp((s - SH.t0 + .05) / .3));       // day 1's opening card, then the tag moves to the top
   show("h-a", win(s, -1, SH.t0 - .3), .96 + .04 * ease(s / 3));
   show("h-s", win(s, SH.t0 - .1, SH.end - .1, .25));
   show("h-h", win(s, SH.end + .1, BE.end - .1, .25));
