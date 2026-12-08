@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#KillTheSheet Day 2 · Two Sum, a race · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* #KillTheSheet, day 2 of 455, v4: the race is a real race on a track, and the 100 000 beat goes around the Earth.
+   (v3, day2-v3.html, raced two growing columns: a chart you had to decode.) Before that, as in v3: Two Sum, each way alone, then a race (1080 × 1920, 33 s).
+   v1 is day2-v1.html (a lesson), v2 is day2-v2.html (two lanes at once: too much to read at the same time).
+   Here every moment has one thing to look at: the sheet alone (a grey cursor checking pairs), the bee alone (the
+   series' host, keeping a hash set, box = number % 8), then the race as two growing columns, one step each: the bee
+   stops at 12 lookups while the sheet climbs to 60 checks. Then n = 100 000: at most 100 000 lookups against
+   n(n − 1)/2 = 4 999 950 000 pair checks, and the bee's column shrinks to a sliver. Same numbers as the site's
+   chapter 3 (learn/viz/ds-hash.js). setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+:root{--ink:#1d1b17;--muted:#6b665b;--pink:#ff6fb5;--deep:#d23f87;--leaf:#3faa52;--sun:#ffd21f;
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#f2ede2;color:var(--ink)}
+canvas{position:absolute;inset:0}
+.L{position:absolute;left:0;right:0;text-align:center;transform-origin:50% 0;opacity:0}
+.serif{font:400 100px/.98 var(--f-serif);letter-spacing:-.015em}
+.serif i{color:var(--deep)}
+.mono{font:400 30px/1.4 var(--f-mono);color:var(--muted)}
+.mono b{color:var(--deep);font-weight:600}
+.key{display:inline-block;font:700 44px/1 var(--f-display);color:#1a0d14;background:var(--pink);padding:18px 28px 26px;border-radius:12px;
+  box-shadow:inset 0 -9px 0 #c2357a,0 10px 0 rgba(0,0,0,.18);transform:rotate(-4deg)}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display)}
+.sig svg{width:42px;height:42px}
+.tag{display:inline-block;font:600 30px var(--f-mono);letter-spacing:.02em;background:var(--ink);color:#f2ede2;padding:9px 18px 10px;border-radius:9px}
+</style>
+</head>
+<body>
+<section class="post" data-post="day2-v4">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="L" id="top" style="top:70px;opacity:1"><span class="tag">DAY 2 / 455</span><span class="mono" style="margin-left:16px">#killthesheet · two sum</span></div>
+  <div class="L" id="h-a" style="top:170px"><p class="serif">Same 12 numbers.<br>Who finds <i>23</i> first?</p></div>
+  <div class="L" id="h-s" style="top:170px"><p class="serif">The sheet:<br>check <i>every pair.</i></p></div>
+  <div class="L" id="h-h" style="top:170px"><p class="serif">The bee: <i>remember</i><br>what you passed.</p></div>
+  <div class="L" id="h-r" style="top:170px"><p class="serif">Now race.<br>One step <i>each.</i></p></div>
+  <div class="L" id="h-c" style="top:170px"><p class="serif">12 lookups.<br>The bee is <i>done.</i></p></div>
+  <div class="L" id="h-d" style="top:170px"><p class="serif">The sheet is still<br><i>checking.</i></p></div>
+  <div class="L" id="h-e" style="top:170px"><p class="serif">Now 100 000 numbers.<br>Say each step is <i>1 cm.</i></p></div>
+  <div class="L" id="h-f" style="top:620px"><p class="serif" style="font-size:118px">Spend a little<br><i>memory.</i><br>Save billions<br>of <i>checks.</i></p>
+    <p class="mono" style="margin-top:40px">every pair: <b>O(n²)</b> · remember what you passed: <b>O(n)</b></p></div>
+  <div class="L" id="t-end" style="top:520px"><p class="serif" style="font-size:118px">Watch it move.<br>Then <i>write it.</i></p>
+    <p class="mono" style="margin-top:34px">DSA · chapter 3, free in your browser · day 3 tomorrow</p></div>
+  <div class="L" id="t-share" style="top:1080px"><p><span class="key">#KillTheSheet</span></p>
+    <p class="mono" style="margin-top:44px;color:var(--ink)">send this to the friend still on the sheet</p>
+    <p style="margin-top:22px"><span class="sig" id="sig"></span></p></div>
+</section>
+<script>
+const A = [30, 11, 24, 37, 19, 7, 29, 14, 32, 39, 34, 4], TG = 23, NB = 8, N = A.length, BIG = 100000, PAIRS_BIG = BIG * (BIG - 1) / 2;
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO.map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
+const CURSOR = ["k.......", "kk......", "kwk.....", "kwwk....", "kwwwk...", "kwwwwk..", "kwwwwwk.", "kwwwkkkk", "kwkwk...", "kk.kwk..", "k...kwk.", "....kk.."];
+const CC = { k: "#4a4740", w: "#b9b3a6" };                                         // the sheet: a grey pointer, a method, not a person
+
+// the sheet way: each number against every earlier one, until 19 + 4 (check 60)
+const PAIRS = []; out: for (let j = 0; j < N; j++) for (let i = 0; i < j; i++) { PAIRS.push([i, j]); if (A[i] + A[j] === TG) break out; }
+// the hash set: for each number, look in box (23 − x) % 8, then store x in box x % 8
+const STEPS = []; { const box = Array.from({ length: NB }, () => []);
+  for (let j = 0; j < N; j++) { const need = TG - A[j], lb = ((need % NB) + NB) % NB, hit = box[lb].find((i) => A[i] === need);
+    const sb = A[j] % NB; STEPS.push({ j, need, lb, hit, sb, slot: hit === undefined ? box[sb].length : -1 });
+    if (hit !== undefined) break; box[sb].push(j); } }
+
+// the clock
+const DUR = 34;
+const SH = { t0: 3.4, op: .7, n: 6, end: 7.6 };                    // the sheet alone: its first 6 checks
+const BE = { t0: 8.0, op: 1.1, n: 5, end: 13.6 };                  // the bee alone: its first 5 lookups
+const RC = { t0: 14.4, op: .25 };                                  // the race: one step each per .25 s
+const FOUND_H = RC.t0 + 12 * RC.op, FF = [FOUND_H, FOUND_H + 2.4], FOUND_S = FF[1];   // then the sheet ×5 to check 60
+const BIGT = [20.4, 25.2], MSG = 25.4, END = 29.3, FLY = 30.0;
+const cntS = (s) => s < RC.t0 ? 0 : s < FF[0] ? Math.min(12, Math.floor((s - RC.t0) / RC.op) + 1) : Math.min(60, 12 + Math.floor((s - FF[0]) / (FF[1] - FF[0]) * 48) + 1);
+const cntB = (s) => s < RC.t0 ? 0 : Math.min(12, Math.floor((s - RC.t0) / RC.op) + 1);
+
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v)) ** 3, lerp = (a, b, t) => a + (b - a) * t;
+const ein = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; };
+const CW = 72, CG = 10, X0 = (1080 - (N * CW + (N - 1) * CG)) / 2, cx = (i) => X0 + i * (CW + CG);
+const BW = 104, BG = 14, BX0 = (1080 - (NB * BW + (NB - 1) * BG)) / 2, bkx = (b) => BX0 + b * (BW + BG);
+const ROW_S = 900, ROW_H = 760, BTOP = 960, BBOT = 1150;            // the row while the sheet works, and while the bee works
+const slotPos = (b, k) => [bkx(b) + (BW - CW) / 2, BBOT - 10 - (k + 1) * (CW + 6)];
+function card(px, py, v, st, a = 1) {
+  x.globalAlpha = a; x.fillStyle = st.fill; x.fillRect(px, py, CW, CW); x.fillStyle = st.side; x.fillRect(px, py + CW - 7, CW, 7); x.fillRect(px + CW - 7, py, 7, CW);
+  x.font = '700 34px "Pixelify Sans"'; x.textAlign = "center"; x.fillStyle = st.ink; x.fillText(String(v), px + CW / 2 - 3, py + 47); x.globalAlpha = 1;
+}
+const LOOK = { fill: "#ffd21f", side: "#d6a800", ink: "#1d1b17" }, HIT = { fill: "#3faa52", side: "#24803c", ink: "#f2ede2" },
+  PLAIN = { fill: "#e6dfcf", side: "#cfc6b1", ink: "#1d1b17" };
+function rows(R, pal, px, py, P) { R.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c]; x.fillRect(Math.round(px + i * P), Math.round(py + j * P), P, P); })); }
+const bee = (bx, by, P, s) => rows(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bx - 4.5 * P, by - 3.5 * P, P);
+function chip(text, px, py, bg, ink, size = 40, align = "left") {
+  x.font = `700 ${size}px "Pixelify Sans"`; const w = x.measureText(text).width + 40, h = size + 30, l = align === "center" ? px - w / 2 : px;
+  x.fillStyle = bg; x.fillRect(l, py, w, h); x.fillStyle = ink; x.textAlign = "left"; x.fillText(text, l + 20, py + size + 8); return w;
+}
+function mono(text, px, py, ink = "#6b665b", size = 30, align = "center", weight = 400) { x.font = `${weight} ${size}px "IBM Plex Mono"`; x.fillStyle = ink; x.textAlign = align; x.fillText(text, px, py); x.textAlign = "left"; }
+const fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const minus = (n) => String(n).replace("-", "−");
+
+function draw(s) {
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 1920);
+  const endA = clamp((s - END) / .5), msgIn = clamp((s - MSG) / .4), msg = msgIn * (1 - clamp((s - END + .45) / .4)), dim = (1 - endA) * (1 - .96 * msgIn);
+  const rowA = 1 - clamp((s - (RC.t0 - .8)) / .5);                  // the row of numbers leaves when the race begins
+  const toBee = ease((s - SH.end + .1) / .5);                       // the row rises a little to make room for the boxes
+  const RY = lerp(ROW_S, ROW_H, toBee);
+
+  // ---------- the row: the sheet's pairs, then the bee's hash set ----------
+  if (rowA > 0) {
+    const st = Array(N).fill(PLAIN), pos = A.map((_, i) => [cx(i), RY]);
+    let pair = null, lookB = -1, beam = null, beeX = cx(0) + CW / 2, tag = null, note = null;
+    // the sheet, alone
+    if (s >= SH.t0 && s < SH.end) { const k = Math.min(SH.n - 1, Math.floor((s - SH.t0) / SH.op)), [i, j] = PAIRS[k]; st[i] = st[j] = LOOK; pair = [i, j, k]; }
+    // the bee, alone
+    const boxes = clamp((s - SH.end) / .5);
+    let kb = -1, u = 0;
+    if (s >= BE.t0) { kb = Math.min(BE.n - 1, Math.floor((s - BE.t0) / BE.op)); u = Math.min(1.5, (s - BE.t0) / BE.op - kb); }
+    if (kb >= 0) {
+      for (let q = 0; q < kb; q++) { const p = STEPS[q]; pos[p.j] = slotPos(p.sb, p.slot); }
+      const S = STEPS[kb]; st[S.j] = LOOK;
+      const from = cx(kb > 0 ? STEPS[kb - 1].j : 0) + CW / 2, to = cx(S.j) + CW / 2; beeX = from + (to - from) * (kb === 0 ? 1 : ease(u / .25));
+      tag = `${A[S.j]}`; note = `the bee is on ${A[S.j]}`;
+      if (u >= .25) { lookB = S.lb; beam = [cx(S.j) + CW / 2, S.lb]; tag = `need ${minus(S.need)}?`; note = `23 − ${A[S.j]} = ${minus(S.need)} · one look, straight to box ${S.lb}: not there`; }
+      if (u >= .62) { const f = ease((u - .62) / .3), [tx, ty] = slotPos(S.sb, S.slot); pos[S.j] = [cx(S.j) + (tx - cx(S.j)) * f, RY + (ty - RY) * f]; if (f > .98) st[S.j] = PLAIN;
+        note = `so remember ${A[S.j]}: it goes in box ${S.sb}`; }
+    } else if (s >= SH.end) { /* first beat of the bee: nothing chosen yet */ }
+    if (s >= BE.end - .2) { for (let q = 0; q < BE.n; q++) { const p = STEPS[q]; pos[p.j] = slotPos(p.sb, p.slot); st[p.j] = PLAIN; } tag = null; beam = null; lookB = -1; }
+    // boxes
+    if (boxes > 0) { x.globalAlpha = boxes * rowA * dim;
+      for (let b = 0; b < NB; b++) { const bx = bkx(b), on = b === lookB;
+        x.fillStyle = on ? "rgba(255,210,31,.35)" : "rgba(29,27,23,.05)"; x.fillRect(bx, BTOP, BW, BBOT - BTOP);
+        x.fillStyle = on ? "#e0b400" : "rgba(29,27,23,.45)"; x.fillRect(bx, BTOP, 5, BBOT - BTOP); x.fillRect(bx + BW - 5, BTOP, 5, BBOT - BTOP); x.fillRect(bx, BBOT - 5, BW, 5);
+        x.font = '700 28px "Pixelify Sans"'; x.textAlign = "center"; x.fillStyle = on ? "#1d1b17" : "#6b665b"; x.fillText(String(b), bx + BW / 2, BBOT + 36); }
+      mono("8 boxes: box = number % 8", 540, BBOT + 80, "#6b665b", 26);
+      x.globalAlpha = 1; }
+    if (beam) { const tx = bkx(beam[1]) + BW / 2; x.globalAlpha = rowA * dim; x.strokeStyle = "#e0b400"; x.lineWidth = 6; x.setLineDash([14, 10]);
+      x.beginPath(); x.moveTo(beam[0], RY + CW + 6); x.lineTo(tx, BTOP - 6); x.stroke(); x.setLineDash([]); x.globalAlpha = 1; }
+    // the sheet's bracket, pointer and sum
+    if (pair) { const [i, j, k] = pair, a = cx(i) + CW / 2, b = cx(j) + CW / 2, y = RY - 40; x.globalAlpha = rowA * dim;
+      x.fillStyle = "#8a8476"; x.fillRect(a - 3, y, 6, 34); x.fillRect(b - 3, y, 6, 34); x.fillRect(a - 3, y, b - a + 6, 6);
+      rows(CURSOR, CC, a - 5, RY + CW + 8, 6);
+      chip(`${A[i]} + ${A[j]} = ${A[i] + A[j]}`, 540, RY + 190, "#8a8476", "#f2ede2", 64, "center");
+      mono(`not 23 · next pair · check ${k + 1}`, 540, RY + 330, "#6b665b", 32);
+      x.globalAlpha = 1; }
+    if (s >= SH.t0 && s < SH.end) { x.globalAlpha = rowA * dim * clamp((s - SH.t0) / .3); mono("12 numbers → up to 66 pairs to try", 540, RY + 420, "#d23f87", 30, "center", 600); x.globalAlpha = 1; }
+    const grow = (i) => ease((s / 1.0 - i * .05) / .5);
+    A.forEach((v, i) => { const g = grow(i); if (g > 0) card(pos[i][0], pos[i][1] + (1 - g) * 30, v, st[i], g * rowA * dim); });
+    if (note && s < BE.end - .2) { x.globalAlpha = rowA * dim; mono(note, 540, BBOT + 150, "#1d1b17", 30, "center", 600); x.globalAlpha = 1; }
+    // the bee: from the start it waits at the left of the row; it works only in its own beat
+    if (s < RC.t0) { const by = RY - 80 + Math.sin(s * 7) * 6, bx = s < BE.t0 ? cx(0) + CW / 2 : beeX; x.globalAlpha = rowA * dim * (s < SH.end ? .35 : 1);
+      bee(bx, by, 10, s);
+      if (tag) { x.font = '700 34px "Pixelify Sans"'; const w = Math.max(96, x.measureText(tag).width + 32); x.fillStyle = "#1d1b17"; x.fillRect(bx - w / 2, by - 112, w, 58);
+        x.textAlign = "center"; x.fillStyle = "#f2ede2"; x.fillText(tag, bx, by - 71); }
+      x.globalAlpha = 1; BEEAT = [bx, by]; }
+  }
+
+  // ---------- the race: a track, one tile per step ----------
+  const raceA = clamp((s - (RC.t0 - .5)) / .5) * clamp(1 - (s - BIGT[0]) / .5) * dim;
+  const TW = 76, TX = 40, LS = 780, LBEE = 1150, TH = 96;                     // tile width, track start, the two lanes' tile tops
+  const hopPos = (s, cap) => { if (s < RC.t0) return 0; const u = (s - RC.t0) / RC.op, n = Math.floor(u), f = u - n; return Math.min(cap, n + ease(Math.min(1, f / .6))); };
+  const pB = hopPos(s, 12), pS = s < FF[0] ? hopPos(s, 12) : Math.min(60, 12 + (s - FF[0]) / (FF[1] - FF[0]) * 48);
+  const tileX = (p) => TX + p * TW - TW / 2;                        // where a runner stands after p steps (p = 0: before tile 1)
+  const curX = tileX(Math.max(.5, pS)), beeXr = tileX(Math.max(.5, pB));
+  const follow = ein((s - FOUND_H) / .5), camX = follow * Math.max(0, Math.min(tileX(60) + 160 - 1080, curX - 640));
+  if (raceA > 0) {
+    x.globalAlpha = raceA; x.save(); x.translate(-camX, 0);
+    const lane = (y, n, flag) => { for (let k = 0; k < n; k++) { const tx = TX + k * TW; if (tx + TW < camX - 10 || tx > camX + 1090) continue;
+        x.fillStyle = k % 2 ? "#e6dfcf" : "#dcd4c1"; x.fillRect(tx, y, TW - 4, TH); x.fillStyle = "#cfc6b1"; x.fillRect(tx, y + TH - 9, TW - 4, 9);
+        if ((k + 1) % 6 === 0) { x.font = '700 22px "Pixelify Sans"'; x.fillStyle = "#9c9584"; x.textAlign = "center"; x.fillText(String(k + 1), tx + TW / 2 - 2, y + 58); } }
+      const fx = TX + n * TW + 6; x.fillStyle = "#4a4740"; x.fillRect(fx, y - 110, 6, 110 + TH);              // the finish flag
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { x.fillStyle = (r + c) % 2 ? "#1d1b17" : "#f2ede2"; x.fillRect(fx + 6 + c * 12, y - 110 + r * 12, 12, 12); } };
+    lane(LS, 60, true); lane(LBEE, 12, true);
+    // the runners: the sheet's pointer and the bee, hopping a tile per step
+    const hopY = (p) => p >= 12 && p === Math.floor(p) ? 0 : Math.sin((p % 1) * Math.PI) * 26;
+    rows(CURSOR, CC, curX - 18, LS - 82 - (s < FF[0] ? hopY(pS) : 0), 6);
+    const doneB = s >= FOUND_H, doneS = s >= FOUND_S;
+    let bx = beeXr, by = LBEE - 46 - hopY(pB) + Math.sin(s * 7) * 4;
+    if (doneB) { const w = s - FOUND_H; bx += Math.sin(w * 2.6) * 26 * Math.min(1, w); by = LBEE - 70 + Math.cos(w * 5.2) * 12; }
+    if (s < FLY) bee(bx, by, 9, s);
+    // their counts ride above them
+    const nS = cntS(s), nB = cntB(s);
+    x.textAlign = "center"; x.font = '700 56px "Pixelify Sans"'; x.fillStyle = doneS ? "#24803c" : "#1d1b17"; x.fillText(`${nS}`, curX, LS - 120);
+    mono(nS === 1 ? "check" : "checks", curX, LS - 96, "#6b665b", 22);
+    x.textAlign = "center"; x.font = '700 56px "Pixelify Sans"'; x.fillStyle = doneB ? "#24803c" : "#1d1b17"; x.fillText(`${nB}`, bx, LBEE - 120);
+    mono(nB === 1 ? "lookup" : "lookups", bx, LBEE - 96, "#6b665b", 22);
+    if (doneB) chip("19 + 4 = 23 ✓", tileX(12) - 40, LBEE + TH + 24, "#3faa52", "#f2ede2", 34, "center");
+    if (doneS) chip("19 + 4 = 23 ✓", tileX(60) - 40, LS - 300, "#3faa52", "#f2ede2", 34, "center");
+    x.restore();
+    // who is who, pinned to the left of the screen
+    chip("THE SHEET", 30, LS - 236, "#1d1b17", "#f2ede2", 28); mono("check every pair", 238, LS - 206, "#6b665b", 24, "left");
+    chip("THE BEE", 30, LBEE - 236, "#1d1b17", "#f2ede2", 28); mono("remember what you passed", 196, LBEE - 206, "#6b665b", 24, "left");
+    if (s >= FF[0] && s < FOUND_S) chip("fast-forward ×5", 860, LS - 300, "#1d1b17", "#ffd21f", 28, "center");
+    if (camX > tileX(12) + 60) { chip("◀ the bee finished at 12", 30, LBEE + 12, "#3faa52", "#f2ede2", 30); }
+    x.globalAlpha = 1;
+  }
+  // ---------- 100 000 numbers, a step = 1 cm: the bee walks 1 km, the sheet goes around the Earth ----------
+  const earthA = clamp((s - BIGT[0] - .3) / .5) * dim;
+  if (earthA > 0) {
+    const EX = 540, EY = 1000, R = 270, CELL = 10;
+    x.globalAlpha = earthA;
+    for (let gy = -R; gy < R; gy += CELL) for (let gx = -R; gx < R; gx += CELL) { const d = Math.hypot(gx + CELL / 2, gy + CELL / 2); if (d > R) continue;
+      const land = Math.sin(gx * .021) + Math.sin(gy * .027 + 1.3) + Math.sin((gx + gy) * .013 + 2) > .95;
+      const shade = (gx + gy) / R > .55 || d > R - 14;
+      x.fillStyle = land ? (shade ? "#2f8a45" : "#3faa52") : (shade ? "#356fa8" : "#4a86c0"); x.fillRect(EX + gx, EY + gy, CELL, CELL); }
+    // the sheet's 4 999 950 000 cm = 49 999.5 km: once around (40 075 km) and a quarter more, drawn as a widening spiral
+    const g = ein((s - BIGT[0] - 1.0) / 2.6), turns = 49999.5 / 40075, th = g * turns * 2 * Math.PI;
+    x.fillStyle = "#8a8476";
+    for (let a = 0; a < th; a += .012) { const r = R + 34 + 22 * (a / (2 * Math.PI)); x.fillRect(Math.round(EX + Math.cos(a - Math.PI / 2) * r - 6), Math.round(EY + Math.sin(a - Math.PI / 2) * r - 6), 12, 12); }
+    if (g > 0 && g < 1) { const r = R + 34 + 22 * (th / (2 * Math.PI)); rows(CURSOR, CC, EX + Math.cos(th - Math.PI / 2) * r - 12, EY + Math.sin(th - Math.PI / 2) * r - 30, 5); }
+    // the bee's 100 000 cm = 1 km: a dot where both start
+    x.fillStyle = "#ffd21f"; x.fillRect(EX - 7, EY - R - 41, 14, 14); x.strokeStyle = "#1d1b17"; x.lineWidth = 3; x.strokeRect(EX - 7, EY - R - 41, 14, 14);
+    const la = clamp((s - BIGT[0] - 1.6) / .4); x.globalAlpha = earthA * la;
+    if (s < FLY) bee(EX + 70, EY - R - 66 + Math.sin(s * 6) * 4, 7, s);
+    mono("← the bee: 1 km", EX + 120, EY - R - 50, "#24803c", 28, "left", 600);
+    x.globalAlpha = earthA;
+    const km = Math.round(g * 49999.5), steps = g * PAIRS_BIG;
+    x.textAlign = "center"; x.font = '700 64px "Pixelify Sans"'; x.fillStyle = g >= 1 ? "#1d1b17" : "#4a4740"; x.fillText(`${fmt(km)} km`, EX, EY + R + 130);
+    mono(`the sheet: ${fmt(steps)} checks, all the way round`, EX, EY + R + 170, "#1d1b17", 26, "center", 600);
+    x.globalAlpha = earthA * clamp((s - BIGT[0] - 3.4) / .4); mono("once around the Earth is 40 075 km", EX, EY + R + 212, "#6b665b", 24); x.globalAlpha = 1;
+  }
+  if (s >= FLY) { const L = logoAt(), q = ein((s - FLY) / 1.6); bee(lerp(BEEAT[0], L[0], q), lerp(BEEAT[1], L[1], q) - Math.sin(q * Math.PI) * 160, lerp(9, 7, q), s); }
+
+  // ---------- the words ----------
+  show("h-a", win(s, -1, SH.t0 - .3), .96 + .04 * ease(s / 3));
+  show("h-s", win(s, SH.t0 - .1, SH.end - .1, .25));
+  show("h-h", win(s, SH.end + .1, BE.end - .1, .25));
+  show("h-r", win(s, BE.end + .1, FOUND_H, .25, .15));
+  show("h-c", win(s, FOUND_H + .1, FOUND_H + 1.3, .15));
+  show("h-d", win(s, FOUND_H + 1.4, BIGT[0] - .2));
+  show("h-e", win(s, BIGT[0], MSG - .1));
+  show("h-f", msg, .94 + .06 * ease((s - MSG) / 2.5));
+  show("t-end", endA, .94 + .06 * ease((s - END) / 2));
+  show("t-share", clamp((s - END - .6) / .4));
+}
+let LOGOP, BEEAT = [-60, 760];                                     // at the end the bee flies in from the left to the logo
+function logoAt() { if (LOGOP) return LOGOP; const r = document.getElementById("sig").getBoundingClientRect(), pr = document.querySelector(".post").getBoundingClientRect();
+  return (LOGOP = [r.right - pr.left + 40, r.top - pr.top + r.height / 2]); }
+function show(id, o, sc = 1) { const e = document.getElementById(id); e.style.opacity = o; e.style.transform = `scale(${sc})`; }
+const win = (s, a, b, fi = .3, fo = .25) => clamp((s - a) / fi) * (1 - clamp((s - b) / fo));
+const at = (s) => { if (s >= FLY) draw(FLY - .05); draw(s); };     // the bee takes off from wherever it was
+window.setT = (t) => at(t * DUR);
+window.TIMES = { SH, BE, RC, FOUND_H, FF, FOUND_S, BIGT, MSG, END, FLY, PAIRS: PAIRS.length, STEPS: STEPS.length };
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+document.fonts.ready.then(() => at(+(q.get("s") ?? 10)));
+</script>
+</body>
+</html>

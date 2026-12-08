@@ -7,7 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
-/* #KillTheSheet, day 2 of 455, v4: the race is a real race on a track, and the 100 000 beat goes around the Earth.
+/* #KillTheSheet, day 2 of 455, v5: a big "Two sum." title like day 1, and the two ways under their real names, brute force
+   (the grey cursor) and hash map (the bee). "The sheet" is only what we fight: a list that says "hash map" and never shows why.
+   Every number is set in IBM Plex Mono (Pixelify drew 2, 3, 5 and 8 alike), and a grid of all 66 pairs fills the lower half.
+   v4 (day2-v4.html): the race is a real race on a track, and the 100 000 beat goes around the Earth.
    (v3, day2-v3.html, raced two growing columns: a chart you had to decode.) Before that, as in v3: Two Sum, each way alone, then a race (1080 × 1920, 33 s).
    v1 is day2-v1.html (a lesson), v2 is day2-v2.html (two lanes at once: too much to read at the same time).
    Here every moment has one thing to look at: the sheet alone (a grey cursor checking pairs), the bee alone (the
@@ -38,15 +41,17 @@ canvas{position:absolute;inset:0}
 <section class="post" data-post="day2">
   <canvas id="cv" width="1080" height="1920"></canvas>
   <div class="L" id="top" style="top:70px;opacity:1"><span class="tag">DAY 2 / 455</span><span class="mono" style="margin-left:16px">#killthesheet · two sum</span></div>
-  <div class="L" id="h-a" style="top:170px"><p class="serif">Same 12 numbers.<br>Who finds <i>23</i> first?</p></div>
-  <div class="L" id="h-s" style="top:170px"><p class="serif">The sheet:<br>check <i>every pair.</i></p></div>
-  <div class="L" id="h-h" style="top:170px"><p class="serif">The bee: <i>remember</i><br>what you passed.</p></div>
+  <div class="L" id="h-a" style="top:200px"><p class="serif" style="font-size:210px;line-height:.9">Two <i>sum.</i></p>
+    <p class="mono" style="margin-top:34px;color:var(--ink);font-size:34px">12 numbers. Find the two that add up to <b>23</b>.</p>
+    <p class="mono" style="margin-top:14px;font-size:30px">the sheet just says “hash map”. watch why.</p></div>
+  <div class="L" id="h-s" style="top:170px"><p class="serif">Brute force:<br>check <i>every pair.</i></p></div>
+  <div class="L" id="h-h" style="top:170px"><p class="serif">Hash map: <i>remember</i><br>what you passed.</p></div>
   <div class="L" id="h-r" style="top:170px"><p class="serif">Now race.<br>One step <i>each.</i></p></div>
-  <div class="L" id="h-c" style="top:170px"><p class="serif">12 lookups.<br>The bee is <i>done.</i></p></div>
-  <div class="L" id="h-d" style="top:170px"><p class="serif">The sheet is still<br><i>checking.</i></p></div>
+  <div class="L" id="h-c" style="top:170px"><p class="serif">12 lookups.<br>Hash map is <i>done.</i></p></div>
+  <div class="L" id="h-d" style="top:170px"><p class="serif">Brute force is still<br><i>checking.</i></p></div>
   <div class="L" id="h-e" style="top:170px"><p class="serif">Now 100 000 numbers.<br>Say each step is <i>1 cm.</i></p></div>
   <div class="L" id="h-f" style="top:620px"><p class="serif" style="font-size:118px">Spend a little<br><i>memory.</i><br>Save billions<br>of <i>checks.</i></p>
-    <p class="mono" style="margin-top:40px">every pair: <b>O(n²)</b> · remember what you passed: <b>O(n)</b></p></div>
+    <p class="mono" style="margin-top:40px">brute force: <b>O(n²)</b> · hash map: <b>O(n)</b></p></div>
   <div class="L" id="t-end" style="top:520px"><p class="serif" style="font-size:118px">Watch it move.<br>Then <i>write it.</i></p>
     <p class="mono" style="margin-top:34px">DSA · chapter 3, free in your browser · day 3 tomorrow</p></div>
   <div class="L" id="t-share" style="top:1080px"><p><span class="key">#KillTheSheet</span></p>
@@ -62,7 +67,8 @@ const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.",
 const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
 const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
 const CURSOR = ["k.......", "kk......", "kwk.....", "kwwk....", "kwwwk...", "kwwwwk..", "kwwwwwk.", "kwwwkkkk", "kwkwk...", "kk.kwk..", "k...kwk.", "....kk.."];
-const CC = { k: "#4a4740", w: "#b9b3a6" };                                         // the sheet: a grey pointer, a method, not a person
+const CC = { k: "#4a4740", w: "#b9b3a6" };                                         // brute force: a grey pointer, a method, not a person
+const NF = (px) => `600 ${px}px "IBM Plex Mono"`;                                 // every number on the canvas: 2, 3, 5 and 8 stay apart
 
 // the sheet way: each number against every earlier one, until 19 + 4 (check 60)
 const PAIRS = []; out: for (let j = 0; j < N; j++) for (let i = 0; i < j; i++) { PAIRS.push([i, j]); if (A[i] + A[j] === TG) break out; }
@@ -87,18 +93,18 @@ const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v
 const ein = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; };
 const CW = 72, CG = 10, X0 = (1080 - (N * CW + (N - 1) * CG)) / 2, cx = (i) => X0 + i * (CW + CG);
 const BW = 104, BG = 14, BX0 = (1080 - (NB * BW + (NB - 1) * BG)) / 2, bkx = (b) => BX0 + b * (BW + BG);
-const ROW_S = 900, ROW_H = 760, BTOP = 960, BBOT = 1150;            // the row while the sheet works, and while the bee works
+const ROW_S = 880, ROW_H = 760, BTOP = 990, BBOT = 1270;            // the row while the sheet works, and while the bee works
 const slotPos = (b, k) => [bkx(b) + (BW - CW) / 2, BBOT - 10 - (k + 1) * (CW + 6)];
 function card(px, py, v, st, a = 1) {
   x.globalAlpha = a; x.fillStyle = st.fill; x.fillRect(px, py, CW, CW); x.fillStyle = st.side; x.fillRect(px, py + CW - 7, CW, 7); x.fillRect(px + CW - 7, py, 7, CW);
-  x.font = '700 34px "Pixelify Sans"'; x.textAlign = "center"; x.fillStyle = st.ink; x.fillText(String(v), px + CW / 2 - 3, py + 47); x.globalAlpha = 1;
+  x.font = NF(36); x.textAlign = "center"; x.fillStyle = st.ink; x.fillText(String(v), px + CW / 2 - 3, py + CW / 2 + 9); x.globalAlpha = 1;
 }
 const LOOK = { fill: "#ffd21f", side: "#d6a800", ink: "#1d1b17" }, HIT = { fill: "#3faa52", side: "#24803c", ink: "#f2ede2" },
   PLAIN = { fill: "#e6dfcf", side: "#cfc6b1", ink: "#1d1b17" };
 function rows(R, pal, px, py, P) { R.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c]; x.fillRect(Math.round(px + i * P), Math.round(py + j * P), P, P); })); }
 const bee = (bx, by, P, s) => rows(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bx - 4.5 * P, by - 3.5 * P, P);
 function chip(text, px, py, bg, ink, size = 40, align = "left") {
-  x.font = `700 ${size}px "Pixelify Sans"`; const w = x.measureText(text).width + 40, h = size + 30, l = align === "center" ? px - w / 2 : px;
+  x.font = NF(size); const w = x.measureText(text).width + 40, h = size + 30, l = align === "center" ? px - w / 2 : px;
   x.fillStyle = bg; x.fillRect(l, py, w, h); x.fillStyle = ink; x.textAlign = "left"; x.fillText(text, l + 20, py + size + 8); return w;
 }
 function mono(text, px, py, ink = "#6b665b", size = 30, align = "center", weight = 400) { x.font = `${weight} ${size}px "IBM Plex Mono"`; x.fillStyle = ink; x.textAlign = align; x.fillText(text, px, py); x.textAlign = "left"; }
@@ -107,7 +113,7 @@ const minus = (n) => String(n).replace("-", "−");
 
 function draw(s) {
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 1920);
-  const endA = clamp((s - END) / .5), msgIn = clamp((s - MSG) / .4), msg = msgIn * (1 - clamp((s - END + .45) / .4)), dim = (1 - endA) * (1 - .96 * msgIn);
+  const endA = clamp((s - END) / .5), msgIn = clamp((s - MSG) / .4), msg = msgIn * (1 - clamp((s - END + .45) / .4)), dim = (1 - endA) * (1 - msgIn);
   const rowA = 1 - clamp((s - (RC.t0 - .8)) / .5);                  // the row of numbers leaves when the race begins
   const toBee = ease((s - SH.end + .1) / .5);                       // the row rises a little to make room for the boxes
   const RY = lerp(ROW_S, ROW_H, toBee);
@@ -137,7 +143,7 @@ function draw(s) {
       for (let b = 0; b < NB; b++) { const bx = bkx(b), on = b === lookB;
         x.fillStyle = on ? "rgba(255,210,31,.35)" : "rgba(29,27,23,.05)"; x.fillRect(bx, BTOP, BW, BBOT - BTOP);
         x.fillStyle = on ? "#e0b400" : "rgba(29,27,23,.45)"; x.fillRect(bx, BTOP, 5, BBOT - BTOP); x.fillRect(bx + BW - 5, BTOP, 5, BBOT - BTOP); x.fillRect(bx, BBOT - 5, BW, 5);
-        x.font = '700 28px "Pixelify Sans"'; x.textAlign = "center"; x.fillStyle = on ? "#1d1b17" : "#6b665b"; x.fillText(String(b), bx + BW / 2, BBOT + 36); }
+        x.font = NF(30); x.textAlign = "center"; x.fillStyle = on ? "#1d1b17" : "#6b665b"; x.fillText(String(b), bx + BW / 2, BBOT + 36); }
       mono("8 boxes: box = number % 8", 540, BBOT + 80, "#6b665b", 26);
       x.globalAlpha = 1; }
     if (beam) { const tx = bkx(beam[1]) + BW / 2; x.globalAlpha = rowA * dim; x.strokeStyle = "#e0b400"; x.lineWidth = 6; x.setLineDash([14, 10]);
@@ -146,17 +152,24 @@ function draw(s) {
     if (pair) { const [i, j, k] = pair, a = cx(i) + CW / 2, b = cx(j) + CW / 2, y = RY - 40; x.globalAlpha = rowA * dim;
       x.fillStyle = "#8a8476"; x.fillRect(a - 3, y, 6, 34); x.fillRect(b - 3, y, 6, 34); x.fillRect(a - 3, y, b - a + 6, 6);
       rows(CURSOR, CC, a - 5, RY + CW + 8, 6);
-      chip(`${A[i]} + ${A[j]} = ${A[i] + A[j]}`, 540, RY + 190, "#8a8476", "#f2ede2", 64, "center");
-      mono(`not 23 · next pair · check ${k + 1}`, 540, RY + 330, "#6b665b", 32);
+      chip(`${A[i]} + ${A[j]} = ${A[i] + A[j]}`, 540, RY + 150, "#8a8476", "#f2ede2", 64, "center");
+      mono(`not 23 · next pair · check ${k + 1}`, 540, RY + 290, "#6b665b", 32);
       x.globalAlpha = 1; }
-    if (s >= SH.t0 && s < SH.end) { x.globalAlpha = rowA * dim * clamp((s - SH.t0) / .3); mono("12 numbers → up to 66 pairs to try", 540, RY + 420, "#d23f87", 30, "center", 600); x.globalAlpha = 1; }
+    // every pair as a cell: a staircase of 66, lit as brute force checks them
+    const gridA = win(s, SH.t0 + .2, SH.end - .15, .4, .3) * rowA * dim;
+    if (gridA > 0) { const GC = 25, GG = 4, GX = 540 - (11 * (GC + GG)) / 2, GY = RY + 330, k0 = pair ? pair[2] : -1;
+      x.globalAlpha = gridA; let k = 0;
+      for (let j = 1; j < N; j++) for (let i = 0; i < j; i++) { const kk = PAIRS.findIndex((P) => P[0] === i && P[1] === j), gx = GX + i * (GC + GG), gy = GY + (j - 1) * (GC + GG);
+        const pop = ease((s - SH.t0 - .2 - k * .012) / .3); k++; if (pop <= 0) continue;
+        x.fillStyle = kk === k0 ? "#ffd21f" : kk >= 0 && kk < k0 ? "#8a8476" : "rgba(29,27,23,.10)"; const sz = GC * pop; x.fillRect(gx + (GC - sz) / 2, gy + (GC - sz) / 2, sz, sz); }
+      mono("12 numbers → up to 66 pairs to try", 540, GY + 11 * (GC + GG) + 46, "#d23f87", 30, "center", 600); x.globalAlpha = 1; }
     const grow = (i) => ease((s / 1.0 - i * .05) / .5);
     A.forEach((v, i) => { const g = grow(i); if (g > 0) card(pos[i][0], pos[i][1] + (1 - g) * 30, v, st[i], g * rowA * dim); });
     if (note && s < BE.end - .2) { x.globalAlpha = rowA * dim; mono(note, 540, BBOT + 150, "#1d1b17", 30, "center", 600); x.globalAlpha = 1; }
     // the bee: from the start it waits at the left of the row; it works only in its own beat
     if (s < RC.t0) { const by = RY - 80 + Math.sin(s * 7) * 6, bx = s < BE.t0 ? cx(0) + CW / 2 : beeX; x.globalAlpha = rowA * dim * (s < SH.end ? .35 : 1);
       bee(bx, by, 10, s);
-      if (tag) { x.font = '700 34px "Pixelify Sans"'; const w = Math.max(96, x.measureText(tag).width + 32); x.fillStyle = "#1d1b17"; x.fillRect(bx - w / 2, by - 112, w, 58);
+      if (tag) { x.font = NF(34); const w = Math.max(96, x.measureText(tag).width + 32); x.fillStyle = "#1d1b17"; x.fillRect(bx - w / 2, by - 112, w, 58);
         x.textAlign = "center"; x.fillStyle = "#f2ede2"; x.fillText(tag, bx, by - 71); }
       x.globalAlpha = 1; BEEAT = [bx, by]; }
   }
@@ -173,7 +186,7 @@ function draw(s) {
     x.globalAlpha = raceA; x.save(); x.translate(-camX, 0);
     const lane = (y, n, flag) => { for (let k = 0; k < n; k++) { const tx = TX + k * TW; if (tx + TW < camX - 10 || tx > camX + 1090) continue;
         x.fillStyle = k % 2 ? "#e6dfcf" : "#dcd4c1"; x.fillRect(tx, y, TW - 4, TH); x.fillStyle = "#cfc6b1"; x.fillRect(tx, y + TH - 9, TW - 4, 9);
-        if ((k + 1) % 6 === 0) { x.font = '700 22px "Pixelify Sans"'; x.fillStyle = "#9c9584"; x.textAlign = "center"; x.fillText(String(k + 1), tx + TW / 2 - 2, y + 58); } }
+        if ((k + 1) % 6 === 0) { x.font = NF(22); x.fillStyle = "#9c9584"; x.textAlign = "center"; x.fillText(String(k + 1), tx + TW / 2 - 2, y + 58); } }
       const fx = TX + n * TW + 6; x.fillStyle = "#4a4740"; x.fillRect(fx, y - 110, 6, 110 + TH);              // the finish flag
       for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { x.fillStyle = (r + c) % 2 ? "#1d1b17" : "#f2ede2"; x.fillRect(fx + 6 + c * 12, y - 110 + r * 12, 12, 12); } };
     lane(LS, 60, true); lane(LBEE, 12, true);
@@ -186,18 +199,18 @@ function draw(s) {
     if (s < FLY) bee(bx, by, 9, s);
     // their counts ride above them
     const nS = cntS(s), nB = cntB(s);
-    x.textAlign = "center"; x.font = '700 56px "Pixelify Sans"'; x.fillStyle = doneS ? "#24803c" : "#1d1b17"; x.fillText(`${nS}`, curX, LS - 120);
+    x.textAlign = "center"; x.font = NF(56); x.fillStyle = doneS ? "#24803c" : "#1d1b17"; x.fillText(`${nS}`, curX, LS - 120);
     mono(nS === 1 ? "check" : "checks", curX, LS - 96, "#6b665b", 22);
-    x.textAlign = "center"; x.font = '700 56px "Pixelify Sans"'; x.fillStyle = doneB ? "#24803c" : "#1d1b17"; x.fillText(`${nB}`, bx, LBEE - 120);
+    x.textAlign = "center"; x.font = NF(56); x.fillStyle = doneB ? "#24803c" : "#1d1b17"; x.fillText(`${nB}`, bx, LBEE - 120);
     mono(nB === 1 ? "lookup" : "lookups", bx, LBEE - 96, "#6b665b", 22);
     if (doneB) chip("19 + 4 = 23 ✓", tileX(12) - 40, LBEE + TH + 24, "#3faa52", "#f2ede2", 34, "center");
     if (doneS) chip("19 + 4 = 23 ✓", tileX(60) - 40, LS - 300, "#3faa52", "#f2ede2", 34, "center");
     x.restore();
     // who is who, pinned to the left of the screen
-    chip("THE SHEET", 30, LS - 236, "#1d1b17", "#f2ede2", 28); mono("check every pair", 238, LS - 206, "#6b665b", 24, "left");
-    chip("THE BEE", 30, LBEE - 236, "#1d1b17", "#f2ede2", 28); mono("remember what you passed", 196, LBEE - 206, "#6b665b", 24, "left");
+    const wS = chip("BRUTE FORCE", 30, LS - 236, "#1d1b17", "#f2ede2", 28); mono("check every pair", 30 + wS + 16, LS - 206, "#6b665b", 24, "left");
+    const wB = chip("HASH MAP", 30, LBEE - 236, "#1d1b17", "#ffd21f", 28); mono("the bee · remember what you passed", 30 + wB + 16, LBEE - 206, "#6b665b", 24, "left");
     if (s >= FF[0] && s < FOUND_S) chip("fast-forward ×5", 860, LS - 300, "#1d1b17", "#ffd21f", 28, "center");
-    if (camX > tileX(12) + 60) { chip("◀ the bee finished at 12", 30, LBEE + 12, "#3faa52", "#f2ede2", 30); }
+    if (camX > tileX(12) + 60) { chip("◀ hash map finished at 12", 30, LBEE + 12, "#3faa52", "#f2ede2", 30); }
     x.globalAlpha = 1;
   }
   // ---------- 100 000 numbers, a step = 1 cm: the bee walks 1 km, the sheet goes around the Earth ----------
@@ -209,7 +222,7 @@ function draw(s) {
       const land = Math.sin(gx * .021) + Math.sin(gy * .027 + 1.3) + Math.sin((gx + gy) * .013 + 2) > .95;
       const shade = (gx + gy) / R > .55 || d > R - 14;
       x.fillStyle = land ? (shade ? "#2f8a45" : "#3faa52") : (shade ? "#356fa8" : "#4a86c0"); x.fillRect(EX + gx, EY + gy, CELL, CELL); }
-    // the sheet's 4 999 950 000 cm = 49 999.5 km: once around (40 075 km) and a quarter more, drawn as a widening spiral
+    // brute force's 4 999 950 000 cm = 49 999.5 km: once around (40 075 km) and a quarter more, drawn as a widening spiral
     const g = ein((s - BIGT[0] - 1.0) / 2.6), turns = 49999.5 / 40075, th = g * turns * 2 * Math.PI;
     x.fillStyle = "#8a8476";
     for (let a = 0; a < th; a += .012) { const r = R + 34 + 22 * (a / (2 * Math.PI)); x.fillRect(Math.round(EX + Math.cos(a - Math.PI / 2) * r - 6), Math.round(EY + Math.sin(a - Math.PI / 2) * r - 6), 12, 12); }
@@ -218,11 +231,11 @@ function draw(s) {
     x.fillStyle = "#ffd21f"; x.fillRect(EX - 7, EY - R - 41, 14, 14); x.strokeStyle = "#1d1b17"; x.lineWidth = 3; x.strokeRect(EX - 7, EY - R - 41, 14, 14);
     const la = clamp((s - BIGT[0] - 1.6) / .4); x.globalAlpha = earthA * la;
     if (s < FLY) bee(EX + 70, EY - R - 66 + Math.sin(s * 6) * 4, 7, s);
-    mono("← the bee: 1 km", EX + 120, EY - R - 50, "#24803c", 28, "left", 600);
+    mono("← hash map: 1 km", EX + 120, EY - R - 50, "#24803c", 28, "left", 600);
     x.globalAlpha = earthA;
     const km = Math.round(g * 49999.5), steps = g * PAIRS_BIG;
-    x.textAlign = "center"; x.font = '700 64px "Pixelify Sans"'; x.fillStyle = g >= 1 ? "#1d1b17" : "#4a4740"; x.fillText(`${fmt(km)} km`, EX, EY + R + 130);
-    mono(`the sheet: ${fmt(steps)} checks, all the way round`, EX, EY + R + 170, "#1d1b17", 26, "center", 600);
+    x.textAlign = "center"; x.font = NF(66); x.fillStyle = g >= 1 ? "#1d1b17" : "#4a4740"; x.fillText(`${fmt(km)} km`, EX, EY + R + 130);
+    mono(`brute force: ${fmt(steps)} checks, all the way round`, EX, EY + R + 170, "#1d1b17", 26, "center", 600);
     x.globalAlpha = earthA * clamp((s - BIGT[0] - 3.4) / .4); mono("once around the Earth is 40 075 km", EX, EY + R + 212, "#6b665b", 24); x.globalAlpha = 1;
   }
   if (s >= FLY) { const L = logoAt(), q = ein((s - FLY) / 1.6); bee(lerp(BEEAT[0], L[0], q), lerp(BEEAT[1], L[1], q) - Math.sin(q * Math.PI) * 160, lerp(9, 7, q), s); }
