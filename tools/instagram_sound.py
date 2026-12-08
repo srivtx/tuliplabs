@@ -600,5 +600,9 @@ for k, n in enumerate(("C5", "E5", "G5", "C6")): at(marimba(NOTE[n], 1.2, .6), 3
 at(bee_sting(.7), 38.6, bg); at(wings(1.3, .6), 38.6, bg)                                          # the bee leaves the cart
 at(film_phrase(27.21, 2.69, 1.4) * 1.0, 40.0, bg)
 at(wings(1.3, .6), 41.0, bg); at(bee_sting(), 42.3, bg)                                            # and lands by the logo
+# v2 polish: a whoosh as she leaps each time, a tick as the friend's label and the 4.4 m bracket appear
+for t0 in (T1, T2): at(noise_band(.7, 500, 3000, lambda t: .22 * np.clip(t / .08, 0, 1) * np.exp(-t / .25)), t0 + .02, bg)
+at(click(1.4, True) * .3, 6.6, bg); at(calc_beep(.8), 18.6, bg); at(calc_beep(.8), 18.68, bg)
+at(drum(.2), 28.3, bg)                                                                              # the ball lands
 write(os.path.join(out, "bungee.wav"), bg[: int(44 * SR)])
 print("wrote bungee.wav", round(low1, 2), round(low2, 2))
