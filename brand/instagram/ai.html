@@ -15,7 +15,9 @@
    hidden; CS achievement was the strongest predictor of the result (r = .39); how often they used AI correlated
    negatively with it (r = −.26, exploratory). Plan and sources in PLAN-ai.md.
    The characters are generated sprites cut to our palette by tools/instagram_pixelize.py (art/px/dev-*); everything
-   else is drawn here. setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+   else is drawn here. v2 adds the brand inside the story without letting it solve anything: a pink tulip on her
+   windowsill that glows when the reveal says she learned the fundamentals, and the site's bee, which lifts off it once
+   when her lights go out and lands as the logo at the end. v1 is ai-v1.html. setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
 :root{--cream:#f3ecd7;--pink:#ff6fb5;--muted:rgba(243,236,215,.72);
   --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box;margin:0}
@@ -41,7 +43,7 @@ body.render{background:transparent}
   </div>
   <div class="layer" id="tag1" style="top:250px"><p class="mono">heard everywhere, 2026</p></div>
   <div class="layer" id="tag2" style="top:250px"><p class="mono">#killthesheet</p></div>
-  <div class="layer" id="h1" style="top:325px"><p class="serif">“DSA is dead.<br><i>Just prompt.</i>”</p></div>
+  <div class="layer" id="h1" style="top:325px"><p class="serif" id="h1t"></p></div>
   <div class="layer" id="h2" style="top:325px"><p class="serif">Two friends.<br>Same AI. Same <i>app.</i></p></div>
   <div class="layer" id="h3" style="top:325px"><p class="serif">2:07 AM.<br>Checkout is <i>down.</i></p></div>
   <div class="layer" id="h4" style="top:325px"><p class="serif">Same AI.<br>Two ways to <i>fix it.</i></p></div>
@@ -69,6 +71,19 @@ document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-renderi
 function spr(name, cx, by, P, a = 1) {
   const im = document.getElementById(name); if (!im || !im.naturalWidth) return; const w = im.naturalWidth * P, h = im.naturalHeight * P;
   x.globalAlpha = a; x.drawImage(im, Math.round(cx - w / 2), Math.round(by - h), w, h); x.globalAlpha = 1;
+}
+function rows(R, pal, x0, y0, P) { R.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c];
+  x.fillRect(Math.round(x0 + i * P), Math.round(y0 + j * P), P, P); })); }
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#e8f4ff" };
+const bee = (cx, cy, P, s) => rows(Math.floor(s * 18) % 2 ? BEE_UP : BEE_DN, BC, cx - 4.5 * P, cy - 3.5 * P, P);
+const TULIP = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];               // the logo's full bloom
+function tulip(cx, by, glow) {                                                                                 // in a little pot, on a sill
+  if (glow > 0) { const g = x.createRadialGradient(cx, by - 60, 4, cx, by - 60, 120); g.addColorStop(0, `rgba(255,111,181,${.55 * glow})`); g.addColorStop(1, "rgba(255,111,181,0)");
+    x.fillStyle = g; x.fillRect(cx - 130, by - 190, 260, 260); }
+  x.fillStyle = "#a0522d"; x.fillRect(cx - 18, by - 26, 36, 26); x.fillStyle = "#c0683a"; x.fillRect(cx - 22, by - 30, 44, 8);
+  rows(TULIP, C, cx - 21, by - 30 - 42, 6);
 }
 const SKY = "#141a2e", RED = "#e2504a", GREEN = "#3faa52", BLUE = "#7f9be0";
 
@@ -99,7 +114,7 @@ function room(P, o) {
   x.fillStyle = o.wall; x.fillRect(px, py, pw, ph);
   // the window behind: the night sky, or dawn coming
   x.fillStyle = "#0f1424"; x.fillRect(px + 50, py + 70, 250, 150); x.fillStyle = o.sky; x.fillRect(px + 58, py + 78, 234, 134);
-  x.fillStyle = "#0f1424"; x.fillRect(px + 172, py + 78, 6, 134);
+  x.fillStyle = "#0f1424"; x.fillRect(px + 172, py + 78, 6, 134); x.fillStyle = "#2d3a4c"; x.fillRect(px + 40, py + 220, 270, 10);
   x.fillStyle = "rgba(0,0,0,.25)"; x.fillRect(px, py + 470, pw, ph - 470); x.fillStyle = "rgba(255,255,255,.06)"; x.fillRect(px, py + 470, pw, 6);
   // the laptop's light on the wall
   const g = x.createRadialGradient(px + 250, py + 360, 10, px + 250, py + 360, 260); g.addColorStop(0, o.glow); g.addColorStop(1, "rgba(0,0,0,0)");
@@ -115,6 +130,7 @@ function room(P, o) {
   // the reveal: who each of them is
   if (o.label) { x.globalAlpha = o.labelA; x.fillStyle = o.labelCol; x.font = '600 30px "IBM Plex Mono"'; x.fillText(o.label, px + 380, py + 520); x.globalAlpha = 1; }
   if (o.dark) { x.fillStyle = `rgba(5,7,14,${o.dark})`; x.fillRect(px, py, pw, ph); }
+  if (o.after) o.after(px, py);
   x.restore();
   x.strokeStyle = "#262e4e"; x.lineWidth = 10; x.strokeRect(px - 5, py - 5, pw + 10, ph + 10);
 }
@@ -159,6 +175,9 @@ function draw(s) {
   if (s >= 36.0 && s < 40.2) {                                                                     // back out: only one window still lit
     const a = clamp((s - 36.1) / .5) * (1 - clamp((s - 39.8) / .4));
     building(s, { a, top: 1, bot: 0, topCol: mix("#e9b25e", "#c9cfe0", (s - 36.5) / 2) });
+    const [wx, wy, ww, wh] = BOTWIN, g = x.createRadialGradient(wx + ww - 26, wy + wh - 20, 2, wx + ww - 26, wy + wh - 20, 46);   // her tulip, still glowing
+    g.addColorStop(0, `rgba(255,111,181,${.8 * a})`); g.addColorStop(1, "rgba(255,111,181,0)"); x.fillStyle = g; x.fillRect(wx, wy, ww, wh);
+    x.globalAlpha = a; rows([".p.", "ppp", ".g."], C, wx + ww - 32, wy + wh - 28, 4); x.globalAlpha = 1;
   }
   // 4–28 · the rooms
   if (s >= 4.0 && s < 28.4) {
@@ -185,7 +204,8 @@ function draw(s) {
         label: "skipped the fundamentals", labelA: clamp((s - 25.4) / .3), labelCol: "#ffb0a8" });
       room(PANEL.bot, { wall: "#1f2b3a", sky: SKY, glow: botOk ? "rgba(63,170,82,.30)" : alert ? "rgba(226,80,74,.30)" : "rgba(127,155,224,.30)", who: botWho,
         clock: clockText(botClock), border: botOk ? GREEN : alert ? RED : "#3a425e", lines: botLines,
-        label: "learned them", labelA: clamp((s - 26.0) / .3), labelCol: "#8fe0a0", dark: clamp((s - 21.4) / .5) * .78 * (1 - clamp((s - 25.3) / .4) * .55) });
+        label: "learned them", labelA: clamp((s - 26.0) / .3), labelCol: "#8fe0a0",
+        after: (px, py) => tulip(px + 250, py + 220, Math.max(clamp((s - 21.5) / .5) * .45, clamp((s - 26.0) / .4))), dark: clamp((s - 21.4) / .5) * .78 * (1 - clamp((s - 25.3) / .4) * .55) });
       x.restore();
     }
     x.globalAlpha = 1;
@@ -217,6 +237,31 @@ function draw(s) {
   }
   // 40–44 · the end, in the dark
   if (s >= 40.0) { x.fillStyle = `rgba(11,12,10,${clamp((s - 40.0) / .4)})`; x.fillRect(0, 0, 1080, 1920); }
+  // the camera pushes into her screen for the two lines that matter
+  callout(s, 15.2, 17.1, 1190, [["for (const item of cart)", CREAM, 40], ["  for (const order of orders)", CREAM, 40], ["a loop inside a loop", "#ffd21f", 36]], "#ffd21f");
+  callout(s, 19.3, 21.0, 1190, [["checkout: 9.8 s → 12 ms", GREEN, 46], ["one lookup instead of", DIM, 30], ["scanning every order", DIM, 30]], GREEN);
+  // the bee: once, off her tulip when her lights go out, past his window and away; at the end it lands by the logo
+  if (s >= 21.8 && s < 25.0) { const u = clamp((s - 21.8) / 3.0), m = 1 - u,
+      P0 = [280, 1300], P1 = [980, 1180], P2 = [120, 760], P3 = [760, -80];
+    const bx = m ** 3 * P0[0] + 3 * m * m * u * P1[0] + 3 * m * u * u * P2[0] + u ** 3 * P3[0], by = m ** 3 * P0[1] + 3 * m * m * u * P1[1] + 3 * m * u * u * P2[1] + u ** 3 * P3[1];
+    bee(bx, by + Math.sin(s * 9) * 8, 11, s); }
+  if (s >= 41.3) { const L = logoAt(), k = ease((s - 41.3) / 1.3);
+    bee(lerp(1180, L[0], k), lerp(1300, L[1], k) + Math.sin(s * 5) * 7 * (1 - k * .5), 8, s); }
+}
+function callout(s, t0, t1, y, lines, col) {
+  if (s < t0 || s > t1 + .3) return;
+  const k = out3((s - t0) / .3), a = clamp((s - t0) / .2) * (1 - clamp((s - t1) / .3)), h = 70 + lines.length * 56, w = 900;
+  x.save(); x.globalAlpha = a; x.translate(540, y + h / 2); x.scale(.85 + .15 * k, .85 + .15 * k);
+  x.fillStyle = "rgba(0,0,0,.5)"; x.fillRect(-w / 2 + 12, -h / 2 + 12, w, h);
+  x.fillStyle = "#0b0c0a"; x.fillRect(-w / 2, -h / 2, w, h); x.strokeStyle = col; x.lineWidth = 5; x.strokeRect(-w / 2 + 2.5, -h / 2 + 2.5, w - 5, h - 5);
+  x.textAlign = "left"; lines.forEach(([t, c, sz], i) => { x.fillStyle = c; x.font = `${sz > 38 ? 600 : 400} ${sz}px "IBM Plex Mono"`; x.fillText(t, -w / 2 + 44, -h / 2 + 76 + i * 56); });
+  x.restore();
+}
+let LOGO;
+function logoAt() {                                                                                   // where the sig's logo sits on the canvas
+  if (LOGO) return LOGO; const sv = document.querySelector("#sig svg"), post = document.querySelector(".post");
+  const r = document.getElementById("sig").getBoundingClientRect(), pr = post.getBoundingClientRect();
+  return (LOGO = [r.right - pr.left + 56, r.top - pr.top + r.height / 2]);                                       // just right of "Tulip Labs"
 }
 const show = (id, a, sc = 1) => { const el = document.getElementById(id); el.style.opacity = a; el.style.transform = `scale(${sc})`; el.style.transformOrigin = "50% 0"; };
 const win = (s, a, b, fi = .3, fo = .25) => clamp((s - a) / fi) * (1 - clamp((s - b) / fo));
@@ -225,6 +270,9 @@ function drawAll(s) {
   draw(s);
   show("tag1", win(s, -1, 3.8)); show("tag2", win(s, 36.1, 39.8));
   show("h1", win(s, -1, 3.8, .3, .25), grow(s, 0, 4));
+  { const A = "“DSA is dead.", B = "Just prompt.", n = 4 + Math.floor(Math.max(0, s - .15) * 16), a = A.slice(0, n), b = B.slice(0, Math.max(0, n - A.length));
+    const cur = n < A.length + B.length || Math.floor(s * 2.4) % 2 ? '<span style="color:#ff6fb5">|</span>' : '<span style="opacity:0">|</span>';
+    document.getElementById("h1t").innerHTML = a + (b ? `<br><i>${b}</i>${n >= A.length + B.length ? "”" : ""}` : "") + (n < A.length + B.length || s < 3 ? cur : ""); }
   show("h2", win(s, 4.1, 8.1), grow(s, 4.1));
   show("h3", win(s, 8.4, 12.5), grow(s, 8.4));
   show("h4", win(s, 12.7, 20.9), grow(s, 12.7, 8));

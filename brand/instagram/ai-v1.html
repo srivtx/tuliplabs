@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Same AI. Same bug. · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* "Same AI. Same bug." (1080 × 1920, 44 s). A split screen in one building at night.
+   "DSA is dead. Just prompt." Two friends ship the same app with the same AI. At 2:07 AM checkout goes down. Upstairs:
+   "fix it" → "You're absolutely right! I've fixed it." → still failing, until dawn. Downstairs: read the log, find the
+   loop inside a loop, ask the AI for a hash map: 12 ms, lights out at 2:19. The difference wasn't the AI.
+   The fact: ETH Zürich, CHI '26 (Thorgeirsson, Weidmann & Su, arXiv 2603.14133): 100 students built apps with the code
+   hidden; CS achievement was the strongest predictor of the result (r = .39); how often they used AI correlated
+   negatively with it (r = −.26, exploratory). Plan and sources in PLAN-ai.md.
+   The characters are generated sprites cut to our palette by tools/instagram_pixelize.py (art/px/dev-*); everything
+   else is drawn here. setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+:root{--cream:#f3ecd7;--pink:#ff6fb5;--muted:rgba(243,236,215,.72);
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#141a2e;color:var(--cream)}
+.post canvas{position:absolute;inset:0;width:100%;height:100%}
+.sprites{display:none}
+.layer{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.serif{font:400 104px/.98 var(--f-serif);letter-spacing:-.015em;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.serif i{color:var(--pink)}
+.mono{font:400 30px/1.4 var(--f-mono);color:var(--muted);letter-spacing:.02em}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display)}
+.sig svg{width:42px;height:42px}
+</style>
+</head>
+<body>
+<section class="post" data-post="ai-v1">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="sprites">
+    <img id="a-type" src="art/px/dev-a-type.png"><img id="a-hands" src="art/px/dev-a-hands.png"><img id="a-slump" src="art/px/dev-a-slump.png">
+    <img id="b-type" src="art/px/dev-b-type.png"><img id="b-read" src="art/px/dev-b-read.png"><img id="b-done" src="art/px/dev-b-done.png">
+  </div>
+  <div class="layer" id="tag1" style="top:250px"><p class="mono">heard everywhere, 2026</p></div>
+  <div class="layer" id="tag2" style="top:250px"><p class="mono">#killthesheet</p></div>
+  <div class="layer" id="h1" style="top:325px"><p class="serif">“DSA is dead.<br><i>Just prompt.</i>”</p></div>
+  <div class="layer" id="h2" style="top:325px"><p class="serif">Two friends.<br>Same AI. Same <i>app.</i></p></div>
+  <div class="layer" id="h3" style="top:325px"><p class="serif">2:07 AM.<br>Checkout is <i>down.</i></p></div>
+  <div class="layer" id="h4" style="top:325px"><p class="serif">Same AI.<br>Two ways to <i>fix it.</i></p></div>
+  <div class="layer" id="h5" style="top:325px"><p class="serif">Same AI. One knew<br>what to <i>ask for.</i></p></div>
+  <div class="layer" id="h6" style="top:325px"><p class="serif">The difference<br>wasn't the <i>AI.</i></p></div>
+  <div class="layer" id="h7" style="top:325px"><p class="serif" style="font-size:88px">ETH Zürich, 2026:<br>100 students built apps <i>with AI.</i></p></div>
+  <div class="layer" id="s7" style="top:520px"><p class="mono">the code was hidden · they could only prompt</p></div>
+  <div class="layer" id="h8" style="top:325px"><p class="serif" style="font-size:92px">AI makes it easy to start.<br>CS decides <i>how far you get.</i></p></div>
+  <div class="layer" id="h9" style="top:470px"><p class="serif" style="font-size:150px">Use the AI.<br>Learn the <i>CS.</i></p></div>
+  <div class="layer" id="s9" style="top:820px"><p class="mono" style="color:var(--cream)">send this to the friend who says DSA is dead</p>
+    <p style="margin-top:26px"><span class="sig" id="sig"></span></p></div>
+  <div class="layer" id="src" style="top:1840px"><p class="mono" style="font-size:22px;color:rgba(243,236,215,.45)">Thorgeirsson, Weidmann &amp; Su, ETH Zürich, CHI 2026 (arXiv 2603.14133)</p></div>
+</section>
+<script>
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+x.imageSmoothingEnabled = false;
+const lerp = (a, b, t) => a + (b - a) * t, clamp = (v) => Math.min(1, Math.max(0, v));
+const ease = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; }, out3 = (v) => 1 - (1 - clamp(v)) ** 3;
+const mix = (a, b, t) => { const h = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); const A = h(a), B = h(b);
+  return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], clamp(t)))).join(",")})`; };
+const DUR = 44;
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO_ROWS = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO_ROWS.map((r, yy) => [...r].map((c, xx) => c === "." ? "" : `<rect x="${xx}" y="${yy}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+function spr(name, cx, by, P, a = 1) {
+  const im = document.getElementById(name); if (!im || !im.naturalWidth) return; const w = im.naturalWidth * P, h = im.naturalHeight * P;
+  x.globalAlpha = a; x.drawImage(im, Math.round(cx - w / 2), Math.round(by - h), w, h); x.globalAlpha = 1;
+}
+const SKY = "#141a2e", RED = "#e2504a", GREEN = "#3faa52", BLUE = "#7f9be0";
+
+// ---------- the building at night: every window dark but two ----------
+const BX = 190, BW = 700, BTOP = 640, WC = 4, WR = 8, WW = 120, WH = 92, GX = (BW - WC * WW) / (WC + 1), GY = 46;
+const winRect = (c, r) => [BX + GX + c * (WW + GX), BTOP + 60 + r * (WH + GY), WW, WH];
+const TOPWIN = winRect(1, 1), BOTWIN = winRect(2, 4);
+function building(s, o = {}) {
+  x.globalAlpha = o.a ?? 1;
+  x.fillStyle = "#1d2440"; x.fillRect(BX, BTOP, BW, 1920 - BTOP);
+  x.fillStyle = "#262e4e"; x.fillRect(BX - 16, BTOP - 18, BW + 32, 22);
+  for (let c = 0; c < WC; c++) for (let r = 0; r < WR; r++) { const [wx, wy, ww, wh] = winRect(c, r);
+    x.fillStyle = "#0f1424"; x.fillRect(wx, wy, ww, wh); x.fillStyle = "#262e4e"; x.fillRect(wx - 6, wy + wh, ww + 12, 8); }
+  const lit = (R, on, col) => { if (on <= 0) return; const [wx, wy, ww, wh] = R; x.globalAlpha = (o.a ?? 1) * on;
+    x.fillStyle = col; x.fillRect(wx, wy, ww, wh); x.fillStyle = "rgba(255,255,255,.12)"; x.fillRect(wx, wy, ww, 10);
+    x.fillStyle = "#0f1424"; x.fillRect(wx + ww / 2 - 3, wy, 6, wh); x.globalAlpha = o.a ?? 1; };
+  lit(TOPWIN, o.top ?? 1, o.topCol ?? "#e9b25e"); lit(BOTWIN, o.bot ?? 1, "#e9b25e");
+  x.globalAlpha = 1;
+}
+
+// ---------- the two rooms ----------
+const PANEL = { top: [30, 590, 1020, 560], bot: [30, 1170, 1020, 560] };
+const SCR = (P) => [P[0] + 330, P[1] + 28, 676, 424];
+function clockText(t) { const m = Math.floor(t); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")} AM`; }
+function room(P, o) {
+  const [px, py, pw, ph] = P;
+  x.save(); x.beginPath(); x.rect(px, py, pw, ph); x.clip();
+  x.fillStyle = o.wall; x.fillRect(px, py, pw, ph);
+  // the window behind: the night sky, or dawn coming
+  x.fillStyle = "#0f1424"; x.fillRect(px + 50, py + 70, 250, 150); x.fillStyle = o.sky; x.fillRect(px + 58, py + 78, 234, 134);
+  x.fillStyle = "#0f1424"; x.fillRect(px + 172, py + 78, 6, 134);
+  x.fillStyle = "rgba(0,0,0,.25)"; x.fillRect(px, py + 470, pw, ph - 470); x.fillStyle = "rgba(255,255,255,.06)"; x.fillRect(px, py + 470, pw, 6);
+  // the laptop's light on the wall
+  const g = x.createRadialGradient(px + 250, py + 360, 10, px + 250, py + 360, 260); g.addColorStop(0, o.glow); g.addColorStop(1, "rgba(0,0,0,0)");
+  x.fillStyle = g; x.fillRect(px, py, pw, ph);
+  spr(o.who, px + 190, py + 530, 6);
+  // the clock
+  x.fillStyle = o.clockCol ?? "#f3ecd7"; x.font = '600 30px "IBM Plex Mono"'; x.textAlign = "left"; x.fillText(o.clock, px + 54, py + 50);
+  // the screen, big: what the laptop shows
+  const [sx, sy, sw, sh] = SCR(P);
+  x.fillStyle = "#0b0c0a"; x.fillRect(sx, sy, sw, sh); x.strokeStyle = o.border; x.lineWidth = 4; x.strokeRect(sx + 2, sy + 2, sw - 4, sh - 4);
+  x.font = '400 28px "IBM Plex Mono"'; const lines = o.lines.slice(-11);
+  lines.forEach((L, i) => { x.fillStyle = L.c; x.globalAlpha = L.a ?? 1; x.fillText(L.t, sx + 18, sy + 44 + i * 36); x.globalAlpha = 1; });
+  // the reveal: who each of them is
+  if (o.label) { x.globalAlpha = o.labelA; x.fillStyle = o.labelCol; x.font = '600 30px "IBM Plex Mono"'; x.fillText(o.label, px + 380, py + 520); x.globalAlpha = 1; }
+  if (o.dark) { x.fillStyle = `rgba(5,7,14,${o.dark})`; x.fillRect(px, py, pw, ph); }
+  x.restore();
+  x.strokeStyle = "#262e4e"; x.lineWidth = 10; x.strokeRect(px - 5, py - 5, pw + 10, ph + 10);
+}
+// a line typed out character by character from t0
+const typed = (s, t0, str, cps = 38) => str.slice(0, Math.max(0, Math.floor((s - t0) * cps)));
+function feed(s, items) { return items.filter((L) => s >= L.t).map((L) => ({ ...L, t: L.type ? typed(s, L.t, L.str) : L.str })); }
+
+// upstairs: ask, get told it's fixed, still failing, again
+const CREAM = "#f3ecd7", PINKT = "#ff9fcf", DIM = "rgba(243,236,215,.55)";
+const TOP_LINES = [
+  { t: 11.3, str: "> fix the checkout bug", c: CREAM, type: true },
+  { t: 12.1, str: "AI: You're absolutely right!", c: PINKT }, { t: 12.1, str: "    I've fixed it.", c: PINKT },
+  { t: 13.0, str: "[FAIL] checkout 500", c: RED },
+  { t: 13.7, str: "> still broken. fix it", c: CREAM, type: true },
+  { t: 14.5, str: "AI: Great catch! Here's the", c: PINKT }, { t: 14.5, str: "    corrected version.", c: PINKT },
+  { t: 15.4, str: "[FAIL] checkout 500", c: RED },
+  { t: 16.1, str: "> STILL BROKEN", c: CREAM, type: true },
+  { t: 16.8, str: "AI: You're absolutely right!", c: PINKT }, { t: 16.8, str: "    I've fixed it.", c: PINKT },
+  { t: 17.7, str: "[FAIL] checkout 500", c: RED },
+  { t: 18.4, str: "> please. just fix it", c: CREAM, type: true },
+  { t: 19.2, str: "AI: You're absolutely right!", c: PINKT }, { t: 19.2, str: "    I've fixed it.", c: PINKT },
+  { t: 20.1, str: "[FAIL] checkout 500", c: RED }];
+const TOP_FAILS = [13.0, 15.4, 17.7, 20.1];
+// downstairs: read the log, find the loop inside a loop, ask for the fix by name
+const BOT_LINES = [
+  { t: 11.3, str: "$ tail -f server.log", c: DIM, type: true },
+  { t: 12.0, str: "GET /checkout   9.8 s   timeout", c: RED }, { t: 12.4, str: "GET /checkout   9.9 s   timeout", c: RED },
+  { t: 13.3, str: "$ open checkout.js", c: DIM, type: true },
+  { t: 13.9, str: "for (const item of cart)", c: CREAM }, { t: 14.2, str: "  for (const order of orders)", c: CREAM },
+  { t: 15.3, str: "a loop inside a loop:", c: "#ffd21f" }, { t: 15.3, str: "every item scans every order", c: "#ffd21f" },
+  { t: 16.5, str: "> Put the orders in a hash map by id.", c: CREAM, type: true },
+  { t: 17.5, str: "  Look each one up. No inner loop.", c: CREAM, type: true },
+  { t: 18.4, str: "AI: Done. One lookup per item.", c: PINKT },
+  { t: 19.2, str: "[OK]   checkout 12 ms", c: GREEN }];
+const usersLine = (s) => ({ t: `users: ${Math.floor(Math.min(20000, 20000 * out3((s - 5.0) / 2.6))).toLocaleString("en-US")}`, c: GREEN });
+
+function draw(s) {
+  x.fillStyle = SKY; x.fillRect(0, 0, 1080, 1920);
+  // 0–5 · the building; the two lit windows open into the rooms
+  const zoom = ease((s - 4.0) / 1.0);
+  if (s < 5.2) building(s, { a: 1 - clamp((s - 4.6) / .5) });
+  if (s >= 36.0 && s < 40.2) {                                                                     // back out: only one window still lit
+    const a = clamp((s - 36.1) / .5) * (1 - clamp((s - 39.8) / .4));
+    building(s, { a, top: 1, bot: 0, topCol: mix("#e9b25e", "#c9cfe0", (s - 36.5) / 2) });
+  }
+  // 4–28 · the rooms
+  if (s >= 4.0 && s < 28.4) {
+    const pa = 1 - clamp((s - 28.0) / .4);
+    const grow = (W, P) => [lerp(W[0], P[0], zoom), lerp(W[1], P[1], zoom), lerp(W[2], P[2], zoom), lerp(W[3], P[3], zoom)];
+    const alert = s >= 8.4, topClock = s < 13 ? 127 : s < 15.4 ? 151 : s < 17.7 ? 192 : s < 20.1 ? 238 : 295;
+    const botClock = s < 14 ? 127 : s < 17 ? 131 : s < 19.4 ? 136 : 139;
+    const fresh = (t0) => s >= t0 && s < t0 + .7;
+    const topWho = s >= 21.6 ? "a-slump" : TOP_FAILS.some(fresh) ? "a-hands" : "a-type";
+    const botWho = s >= 19.4 ? "b-done" : (s >= 13.3 && s < 16.5) || (s >= 18.4 && s < 19.4) ? "b-read" : "b-type";
+    const beforeAlert = [usersLine(s), { t: "app: live", c: DIM }];
+    const alertLines = (s >= 8.4) ? [{ t: "", c: CREAM }, { t: "02:07 ALERT", c: RED }, { t: "checkout: 500 errors", c: RED }, { t: "users waiting: 1,204", c: RED }] : [];
+    const topLines = s < 11.3 ? [...beforeAlert, ...alertLines] : feed(s, TOP_LINES);
+    const botLines = s < 11.3 ? [...beforeAlert, ...alertLines] : feed(s, BOT_LINES);
+    const topOk = false, botOk = s >= 19.2;
+    const tP = grow(TOPWIN, PANEL.top), bP = grow(BOTWIN, PANEL.bot);
+    x.globalAlpha = pa;
+    if (zoom < 1) { x.fillStyle = "#e9b25e"; x.globalAlpha = 1 - clamp((zoom - .6) / .4); x.fillRect(...tP); x.fillRect(...bP); x.globalAlpha = 1; }
+    if (zoom > .6) {
+      x.save(); x.globalAlpha = clamp((zoom - .6) / .4) * pa;
+      const dawn = clamp((s - 20.1) / 2.5);
+      room(PANEL.top, { wall: "#2a2440", sky: mix("#141a2e", "#5a6488", dawn), glow: alert ? "rgba(226,80,74,.30)" : "rgba(127,155,224,.30)", who: topWho,
+        clock: clockText(topClock), clockCol: s >= 13 ? "#ffb0a8" : CREAM, border: alert ? RED : "#3a425e", lines: topLines,
+        label: "skipped the fundamentals", labelA: clamp((s - 25.4) / .3), labelCol: "#ffb0a8" });
+      room(PANEL.bot, { wall: "#1f2b3a", sky: SKY, glow: botOk ? "rgba(63,170,82,.30)" : alert ? "rgba(226,80,74,.30)" : "rgba(127,155,224,.30)", who: botWho,
+        clock: clockText(botClock), border: botOk ? GREEN : alert ? RED : "#3a425e", lines: botLines,
+        label: "learned them", labelA: clamp((s - 26.0) / .3), labelCol: "#8fe0a0", dark: clamp((s - 21.4) / .5) * .78 * (1 - clamp((s - 25.3) / .4) * .55) });
+      x.restore();
+    }
+    x.globalAlpha = 1;
+    // the phones buzz at 2:07
+    if (s >= 8.4 && s < 10.6) { const b = Math.sin(s * 60) > 0; x.fillStyle = RED; x.font = '600 30px "IBM Plex Mono"'; x.textAlign = "left";
+      [PANEL.top, PANEL.bot].forEach((P) => { x.fillText(b ? "bzz" : " bzz", P[0] + 230, P[1] + 290); }); }
+  }
+  // 28–36 · the study
+  if (s >= 28.3 && s < 36.3) {
+    const a = clamp((s - 28.4) / .4) * (1 - clamp((s - 35.9) / .4));
+    x.globalAlpha = a;
+    for (let i = 0; i < 100; i++) { const k = clamp((s - 28.6 - i * .012) / .2), c = i % 10, r = Math.floor(i / 10);
+      if (k <= 0) continue; x.globalAlpha = a * k; x.fillStyle = "#c9cfe0"; x.fillRect(340 + c * 40, 640 + r * 40, 30, 30); }
+    x.globalAlpha = a; x.textAlign = "center"; x.font = '400 26px "IBM Plex Mono"'; x.fillStyle = DIM; x.fillText("one square per student", 540, 1060);
+    // the axis: what went with a better app, what went with a worse one
+    const ax = 540, y1 = 1230, y2 = 1430, S = 1200;
+    x.fillStyle = "#3a425e"; x.fillRect(ax - 2, 1120, 4, 420);
+    x.font = '400 24px "IBM Plex Mono"'; x.fillStyle = DIM; x.textAlign = "right"; x.fillText("← worse apps", ax - 20, 1580); x.textAlign = "left"; x.fillText("better apps →", ax + 20, 1580);
+    const b1 = out3((s - 30.6) / .8), b2 = out3((s - 32.8) / .8);
+    if (s > 30.4) { x.globalAlpha = a * clamp((s - 30.4) / .3); x.fillStyle = GREEN; x.fillRect(ax, y1 - 34, .39 * S * b1, 68);
+      x.font = '600 32px "IBM Plex Mono"'; x.fillStyle = CREAM; x.textAlign = "left"; x.fillText("CS knowledge", ax + 10, y1 - 56);
+      x.fillStyle = "#0b0c0a"; x.font = '600 26px "IBM Plex Mono"'; if (b1 > .9) x.fillText("r = .39", ax + 16, y1 + 9);
+      x.globalAlpha = a * clamp((s - 31.4) / .4); x.fillStyle = "#8fe0a0"; x.font = '400 24px "IBM Plex Mono"'; x.fillText("the strongest predictor of a better app", ax - 260, y1 + 76); }
+    if (s > 32.6) { x.globalAlpha = a * clamp((s - 32.6) / .3); x.fillStyle = RED; x.fillRect(ax - .26 * S * b2, y2 - 34, .26 * S * b2, 68);
+      x.font = '600 32px "IBM Plex Mono"'; x.fillStyle = CREAM; x.textAlign = "right"; x.fillText("how often they used AI", ax - 10, y2 - 56);
+      x.fillStyle = "#0b0c0a"; x.font = '600 26px "IBM Plex Mono"'; if (b2 > .9) x.fillText("r = −.26", ax - 16, y2 + 9);
+      x.globalAlpha = a * clamp((s - 33.6) / .4); x.fillStyle = "#ffb0a8"; x.font = '400 24px "IBM Plex Mono"'; x.textAlign = "left"; x.fillText("the heaviest users scored lower", ax - 230, y2 + 76); }
+    x.globalAlpha = 1;
+  }
+  // 40–44 · the end, in the dark
+  if (s >= 40.0) { x.fillStyle = `rgba(11,12,10,${clamp((s - 40.0) / .4)})`; x.fillRect(0, 0, 1080, 1920); }
+}
+const show = (id, a, sc = 1) => { const el = document.getElementById(id); el.style.opacity = a; el.style.transform = `scale(${sc})`; el.style.transformOrigin = "50% 0"; };
+const win = (s, a, b, fi = .3, fo = .25) => clamp((s - a) / fi) * (1 - clamp((s - b) / fo));
+const grow = (s, a, d = 3) => .96 + .04 * ease((s - a) / d);
+function drawAll(s) {
+  draw(s);
+  show("tag1", win(s, -1, 3.8)); show("tag2", win(s, 36.1, 39.8));
+  show("h1", win(s, -1, 3.8, .3, .25), grow(s, 0, 4));
+  show("h2", win(s, 4.1, 8.1), grow(s, 4.1));
+  show("h3", win(s, 8.4, 12.5), grow(s, 8.4));
+  show("h4", win(s, 12.7, 20.9), grow(s, 12.7, 8));
+  show("h5", win(s, 21.1, 25.0), grow(s, 21.1));
+  show("h6", win(s, 25.2, 28.1), grow(s, 25.2));
+  show("h7", win(s, 28.5, 35.9), grow(s, 28.5, 7)); show("s7", win(s, 29.3, 35.9));
+  show("h8", win(s, 36.3, 39.8), grow(s, 36.3));
+  show("h9", clamp((s - 40.3) / .35), .9 + .1 * ease((s - 40.3) / 1.6));
+  show("s9", clamp((s - 41.0) / .4)); show("src", clamp((s - 41.2) / .4));
+}
+window.setT = (t) => drawAll(t * DUR);
+window.FACTS = { DUR };
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => i.onload = i.onerror = r)))).then(() => drawAll(+(q.get("s") ?? 16)));
+</script>
+</body>
+</html>
