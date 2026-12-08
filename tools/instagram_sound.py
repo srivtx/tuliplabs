@@ -606,3 +606,48 @@ at(click(1.4, True) * .3, 6.6, bg); at(calc_beep(.8), 18.6, bg); at(calc_beep(.8
 at(drum(.2), 28.3, bg)                                                                              # the ball lands
 write(os.path.join(out, "bungee.wav"), bg[: int(44 * SR)])
 print("wrote bungee.wav", round(low1, 2), round(low2, 2))
+
+# "#KillTheSheet day 2, v2: Two Sum, a race" (brand/instagram/day2.html, 30 s): its own sound. day2.wav stays v1's.
+# The sheet: a dry woodblock, the same pitch every check, a rattle when it is fast-forwarded, a whirring counter for
+# the billions. The bee: a glockenspiel that steps up a scale, one note per lookup, and rings a chord at the find.
+# A race start (two low beeps, one high), a little glock motif for the message, the bee's sting and wings, the film chord.
+def glock(f, dur=1.4, v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    y = np.sin(2 * np.pi * f * t) * np.exp(-t / .7) + .4 * np.sin(2 * np.pi * 2.76 * f * t) * np.exp(-t / .18) + .18 * np.sin(2 * np.pi * 5.4 * f * t) * np.exp(-t / .05)
+    return y * np.clip(t / .001, 0, 1) * np.clip((dur - t) / .2, 0, 1) * .14 * v
+def woodblock(v=1.0, f=820):
+    n = int(.12 * SR); t = np.arange(n) / SR
+    body = np.sin(2 * np.pi * f * t) * np.exp(-t / .025)
+    knock = sosfilt(butter(2, [900, 2600], "bandpass", fs=SR, output="sos"), rng.uniform(-1, 1, n)) * np.exp(-t / .006)
+    return (body * .6 + knock * 1.2) * .18 * v
+def beep(f, dur=.16, v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    return np.where((t * f) % 1 < .5, 1.0, -1.0) * expenv(n, .05 * v, .003, dur / 2) * np.clip((dur - t) / .02, 0, 1)
+RS2, OP2, FF2, FOUND_H2, FOUND_S2, BIG2 = 4.6, .5, (10.6, 15.4), 4.6 + 11 * .5 + .15, 15.4, (16.6, 20.6)
+d2r = np.zeros(int(30.5 * SR))
+for k, n in enumerate(("C5", "E5", "G5")): at(glock(NOTE[n], 1.2, .8), .3 + k * .22, d2r)           # who finds it first?
+for k in range(24): at(click(2.2, True) * .05, (k % 12) * .05 + (k // 12) * .15 + .05, d2r)        # the numbers land
+for t0 in (.5, .8, 1.3): at(click(1.6, True) * .18, t0, d2r)
+at(beep(440, .16, 2), 3.5, d2r); at(beep(440, .16, 2), 4.0, d2r); at(beep(880, .3, 2), 4.5, d2r)                      # ready, set, go
+SCALE2 = ["C5", "D5", "E5", "F5", "G5", "A5", "B5", "C6", "D6", "E6", "F6", "G6"]
+for k in range(12):
+    at(woodblock(), RS2 + k * OP2, d2r)                                                              # the sheet: a pair
+    at(glock(NOTE[SCALE2[k]], 1.0, .9), RS2 + k * OP2 + .3 * OP2, d2r)                                # the bee: one look
+    if k < 11: at(click(1.2, True) * .08, RS2 + k * OP2 + .95 * OP2, d2r)                           # and in the box it goes
+for n in ("C5", "E5", "G5", "C6"): at(glock(NOTE[n], 2.2, .7), FOUND_H2 + .02, d2r)                  # found: 12 lookups
+at(wings(1.2, .4), FOUND_H2 + .5, d2r)
+for c in range(12, 60): at(woodblock(1.2, 820 + rng.uniform(-30, 30)), FF2[0] + (c - 12) / 48 * (FF2[1] - FF2[0]), d2r)  # still checking, ×5
+at(woodblock(1.2, 600), FOUND_S2, d2r); at(glock(NOTE["C4"], 1.2, .6), FOUND_S2 + .02, d2r)          # 60: found, flatly
+at(glide(500, 1500, .9, 1.4), BIG2[0] + .3, d2r); at(glock(NOTE["C7"], 1.0, .7), BIG2[0] + 1.2, d2r)  # her 100 000: quick
+n = int(3.4 * SR); t = np.arange(n) / SR; f = 60 + 220 * (t / 3.4) ** 2                              # his 5 billion: a counter
+whirr = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .5 + np.sin(2 * np.pi * np.cumsum(f * 2) / SR) * .3
+at(sosfilt(butter(2, 1400, fs=SR, output="sos"), whirr) * np.clip(t / .3, 0, 1) * np.clip((3.4 - t) / .2, 0, 1) * .07, BIG2[0] + .4, d2r)
+for k in range(40): at(woodblock(.35), BIG2[0] + .4 + 3.3 * (k / 40) ** .6, d2r)
+at(drum(.35), BIG2[0] + 3.8, d2r)
+for k, n in enumerate(("C5", "E5", "G5", "C6", "E6")): at(glock(NOTE[n], 1.8, .7), 20.9 + k * .32, d2r)  # spend a little memory
+at(film_phrase(27.21, 2.69, 1.4) * 1.0, 25.0, d2r)
+at(bee_sting(.7), 25.6, d2r); at(wings(1.6, .6), 25.6, d2r); at(bee_sting(), 27.2, d2r)               # the bee flies to the logo
+for k in range(4): at(woodblock(1.0, 620 if k % 2 else 700), 1.6 + k * .5, d2r)                    # tick, tock: get ready
+for n in ("G5", "C6"): at(glock(NOTE[n], 2.4, .5), 27.9, d2r)                                         # and the last ring
+write(os.path.join(out, "day2-race.wav"), d2r[: int(30 * SR)])
+print("wrote day2-race.wav")
