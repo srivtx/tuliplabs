@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#KillTheSheet Day 2 · Two Sum · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* #KillTheSheet, day 2 of 455: two-sum, as a 1080 × 1920 reel.
+   Same twelve numbers and target as the site's chapter 3 (learn/viz/ds-hash.js): 19 + 4 = 23,
+   found after 60 pair checks the sheet way, or 12 lookups with a hash set (box = number % 8).
+   setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+:root{--ink:#1d1b17;--muted:#6b665b;--pink:#ff6fb5;--deep:#d23f87;--leaf:#3faa52;--sun:#ffd21f;
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#f2ede2;color:var(--ink)}
+canvas{position:absolute;inset:0}
+.L{position:absolute;left:0;right:0;text-align:center;transform-origin:50% 0}
+.serif{font:400 124px/.95 var(--f-serif);letter-spacing:-.015em}
+.serif i{color:var(--deep)}
+.mono{font:400 30px/1.4 var(--f-mono);color:var(--muted)}
+.mono b{color:var(--deep);font-weight:600}
+.key{display:inline-block;font:700 44px/1 var(--f-display);color:#1a0d14;background:var(--pink);padding:18px 28px 26px;border-radius:12px;
+  box-shadow:inset 0 -9px 0 #c2357a,0 10px 0 rgba(0,0,0,.18);transform:rotate(-4deg)}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display)}
+.sig svg{width:42px;height:42px}
+.stat{font:700 60px/1 var(--f-display);color:var(--ink)}
+.stat .c{display:inline-block;padding:14px 26px 20px;border-radius:12px;background:#e6dfcf;margin:0 10px}
+.stat .c.g{background:#3faa52;color:#f2ede2}
+.stat .c.p{background:#d23f87;color:#f2ede2}
+.stat small{display:block;font:400 26px var(--f-mono);color:var(--muted);margin-top:18px}
+.tag{display:inline-block;font:700 30px var(--f-display);background:var(--ink);color:#f2ede2;padding:8px 16px 12px;border-radius:9px}
+</style>
+</head>
+<body>
+<section class="post" data-post="day2-v1">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="L" id="top" style="top:230px"><span class="tag">DAY 2 / 455</span><p class="mono" style="margin-top:14px">#killthesheet</p></div>
+  <div class="L" id="t-title" style="top:390px"><p class="serif">Two <i>Sum.</i></p>
+    <p class="mono" style="margin-top:26px">find the two numbers that add up to <b>23</b></p></div>
+  <div class="L" id="t-naive" style="top:390px"><p class="serif" style="font-size:104px">The sheet way:<br>check <i>every</i> pair.</p>
+    <p class="mono" style="margin-top:26px">each number against every one before it</p></div>
+  <div class="L stat" id="naive-n" style="top:1500px"></div>
+  <div class="L" id="t-big" style="top:1690px"><p class="mono" style="font-size:34px"><b>n = 100 000 → 5 000 000 000 checks</b></p></div>
+  <div class="L" id="t-hash" style="top:390px"><p class="serif" style="font-size:104px">Hash set:<br><i>remember</i> them.</p>
+    <p class="mono" style="margin-top:26px">each number you pass goes in a box</p></div>
+  <div class="L stat" id="hash-n" style="top:1500px"></div>
+  <div class="L" id="t-idea" style="top:390px"><p class="serif" style="font-size:112px">Seen it before?<br><i>Look it up.</i></p>
+    <p class="mono" style="margin-top:26px">60 checks → 12 lookups · <b>O(n²) → O(n)</b></p></div>
+  <div class="L" id="t-end" style="top:390px"><p class="serif" style="font-size:112px">Watch it move.<br>Then <i>write it.</i></p>
+    <p class="mono" style="margin-top:26px">DSA · chapter 3, free in your browser · day 3 tomorrow</p></div>
+  <div class="L" id="t-share" style="top:1500px"><p><span class="key">#KillTheSheet</span></p>
+    <p class="mono" style="margin-top:44px;color:var(--ink)">send this to the friend still on the sheet</p>
+    <p style="margin-top:20px"><span class="sig" id="sig"></span></p></div>
+</section>
+<script>
+const A = [30, 11, 24, 37, 19, 7, 29, 14, 32, 39, 34, 4], TG = 23, NB = 8, N = A.length;
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO.map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
+
+// the sheet way: each number against every earlier one, until 19 + 4 (check 60)
+const PAIRS = []; out: for (let j = 0; j < N; j++) for (let i = 0; i < j; i++) { PAIRS.push([i, j]); if (A[i] + A[j] === TG) break out; }
+// the hash set: for each number, look in box (23 − x) % 8, then store x in box x % 8
+const STEPS = []; { const box = Array.from({ length: NB }, () => []);
+  for (let j = 0; j < N; j++) { const need = TG - A[j], lb = ((need % NB) + NB) % NB, hit = box[lb].find((i) => A[i] === need);
+    const sb = A[j] % NB; STEPS.push({ j, need, lb, hit, sb, slot: hit === undefined ? box[sb].length : -1 });
+    if (hit !== undefined) break; box[sb].push(j); } }
+const STEP = .9;
+const T = { title: [0.2, 2.5], naive: [2.7, 7.4], hash: [7.6, 7.6 + STEPS.length * STEP], idea: [18.9, 22.4], end: [22.6, 27] };
+const NV = [2.9, 6.5];                      // the 60 checks play out over these seconds
+const DUR = 27;
+
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v)) ** 3;
+const CW = 70, CG = 12, X0 = (1080 - (N * CW + (N - 1) * CG)) / 2, RY = 870;
+const cx = (i) => X0 + i * (CW + CG);
+const BW = 104, BG = 14, BX0 = (1080 - (NB * BW + (NB - 1) * BG)) / 2, BTOP = 1130, BBOT = 1320;
+const bkx = (b) => BX0 + b * (BW + BG);
+const slotPos = (b, k) => [bkx(b) + (BW - CW) / 2, BBOT - 12 - (k + 1) * (CW + 10)];
+function card(px, py, v, fill, side, ink, a = 1) {
+  x.globalAlpha = a; x.fillStyle = fill; x.fillRect(px, py, CW, CW); x.fillStyle = side; x.fillRect(px, py + CW - 7, CW, 7); x.fillRect(px + CW - 7, py, 7, CW);
+  x.font = '700 34px "Pixelify Sans"'; x.textAlign = "center"; x.fillStyle = ink; x.fillText(String(v), px + CW / 2 - 3, py + 46); x.globalAlpha = 1;
+}
+const LOOK = { fill: "#ffd21f", side: "#d6a800", ink: "#1d1b17" }, HIT = { fill: "#3faa52", side: "#24803c", ink: "#f2ede2" },
+  PLAIN = { fill: "#e6dfcf", side: "#cfc6b1", ink: "#1d1b17" }, MISS = { fill: "#ff6fb5", side: "#d23f87", ink: "#1a0d14" };
+function sprite(rows, pal, px, py, P) { rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === ".") return; x.fillStyle = pal[c]; x.fillRect(Math.round(px + i * P), Math.round(py + j * P), P, P); })); }
+function show(id, o, sc = 1) { const e = document.getElementById(id); e.style.opacity = o; e.style.transform = `scale(${sc})`; }
+const fade = (s, [a, b]) => clamp((s - a) / .3) * (1 - clamp((s - b) / .3));
+const stat = (id, h) => { const e = document.getElementById(id); if (e._h !== h) { e.innerHTML = h; e._h = h; } };
+
+function draw(s) {
+  x.clearRect(0, 0, 1080, 1920);
+  const style = Array(N).fill(PLAIN), pos = A.map((_, i) => [cx(i), RY]), alpha = Array(N).fill(1);
+  let arc = null, bee = null, tag = null, lookB = -1, beam = null, boxes = 0, hitLine = null;
+  // the sheet way
+  if (s >= T.naive[0] && s < T.hash[0]) {
+    const k = Math.min(PAIRS.length - 1, Math.max(0, Math.floor((s - NV[0]) / (NV[1] - NV[0]) * PAIRS.length))), [i, j] = PAIRS[k], last = k === PAIRS.length - 1;
+    if (s >= NV[0]) { style[i] = style[j] = last ? HIT : LOOK; arc = [i, j, last]; }
+    const sum = A[i] + A[j];
+    stat("naive-n", s < NV[0] ? `<span class="c">0 / 60</span><small>pairs checked</small>`
+      : last ? `<span class="c g">${A[i]} + ${A[j]} = 23 ✓</span><small>found it on check 60</small>`
+      : `<span class="c p">${A[i]} + ${A[j]} = ${sum}</span><small>check ${k + 1} · not 23, next pair</small>`);
+  }
+  // the hash set
+  if (s >= T.hash[0]) {
+    boxes = clamp((s - T.hash[0] + .1) / .4);
+    const k = Math.min(STEPS.length - 1, Math.floor((s - T.hash[0]) / STEP)), u = Math.min(1.5, (s - T.hash[0]) / STEP - k), done = s >= T.hash[1] - .05;
+    const st = STEPS[k];
+    // everything stored before this step sits in its box
+    for (let q = 0; q < k; q++) { const p = STEPS[q]; pos[p.j] = slotPos(p.sb, p.slot); }
+    const from = cx(k > 0 ? STEPS[k - 1].j : 0) + CW / 2, to = cx(st.j) + CW / 2, m = k === 0 ? 1 : ease(u / .3);
+    bee = s < T.idea[0] - .1 ? [from + (to - from) * m, 700 + Math.sin(s * 7) * 8] : null;
+    style[st.j] = LOOK;
+    if (u >= .3) { lookB = st.lb; beam = [cx(st.j) + CW / 2, st.lb]; tag = `need ${st.need}`; }
+    if (st.hit !== undefined && u >= .3) { style[st.j] = HIT; style[st.hit] = HIT; hitLine = [st.j, st.hit]; tag = "19 ✓"; }
+    else if (u >= .62) { const f = ease((u - .62) / .33), [tx, ty] = slotPos(st.sb, st.slot);
+      pos[st.j] = [cx(st.j) + (tx - cx(st.j)) * f, RY + (ty - RY) * f]; if (f > .98) style[st.j] = PLAIN; }
+    if (u < .3) tag = `${A[st.j]}`;
+    const seen = st.hit !== undefined;
+    stat("hash-n", done || seen && u >= .3 ? `<span class="c g">19 + 4 = 23 ✓</span><small>found it on lookup 12</small>`
+      : u < .3 ? `<span class="c">${A[st.j]}</span><small>number ${k + 1} of 12</small>`
+      : `<span class="c">need ${st.need}</span><span class="c p">box ${st.lb}: no</span><small>23 − ${A[st.j]} = ${st.need} · so store ${A[st.j]} in box ${st.sb}</small>`);
+  }
+  // the boxes (the hash set)
+  if (boxes > 0) { x.globalAlpha = boxes;
+    for (let b = 0; b < NB; b++) { const bx = bkx(b), on = b === lookB;
+      x.fillStyle = on ? "rgba(255,210,31,.35)" : "rgba(29,27,23,.05)"; x.fillRect(bx, BTOP, BW, BBOT - BTOP);
+      x.fillStyle = on ? "#e0b400" : "rgba(29,27,23,.45)"; x.fillRect(bx, BTOP, 5, BBOT - BTOP); x.fillRect(bx + BW - 5, BTOP, 5, BBOT - BTOP); x.fillRect(bx, BBOT - 5, BW, 5);
+      x.font = '700 32px "Pixelify Sans"'; x.textAlign = "center"; x.fillStyle = on ? "#1d1b17" : "#6b665b"; x.fillText(String(b), bx + BW / 2, BBOT + 46); }
+    x.font = '400 26px "IBM Plex Mono"'; x.fillStyle = "#6b665b"; x.fillText("box = number % 8", 540, BBOT + 100);
+    x.globalAlpha = 1; }
+  // the look: a dashed beam from the number to the box it checks
+  if (beam) { const tx = bkx(beam[1]) + BW / 2; x.strokeStyle = hitLine ? "#3faa52" : "#e0b400"; x.lineWidth = 6; x.setLineDash([14, 10]);
+    x.beginPath(); x.moveTo(beam[0], RY + CW + 6); x.lineTo(tx, BTOP - 6); x.stroke(); x.setLineDash([]); }
+  // the sheet way's pair: a bracket over the two numbers
+  if (arc) { const [i, j, ok] = arc, a = cx(i) + CW / 2, b = cx(j) + CW / 2, y = RY - 40;
+    x.fillStyle = ok ? "#3faa52" : "#e0b400"; x.fillRect(a - 3, y, 6, 34); x.fillRect(b - 3, y, 6, 34); x.fillRect(a - 3, y, b - a + 6, 6); }
+  // the row of numbers (and those already in their boxes)
+  const grow = s / 1.2;
+  A.forEach((v, i) => { const g = ease((grow - i * .06) / .5); if (g <= 0) return; const st = style[i];
+    card(pos[i][0], pos[i][1] + (1 - g) * 30, v, st.fill, st.side, st.ink, g * alpha[i]); });
+  if (bee) {
+    sprite(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bee[0] - 63, bee[1] - 49, 14);
+    if (tag) { x.font = '700 32px "Pixelify Sans"'; const w = Math.max(96, x.measureText(tag).width + 32);
+      x.fillStyle = hitLine ? "#3faa52" : "#1d1b17"; x.fillRect(bee[0] - w / 2, bee[1] + 60, w, 54);
+      x.textAlign = "center"; x.fillStyle = "#f2ede2"; x.fillText(tag, bee[0], bee[1] + 98); }
+  }
+  show("top", clamp(s / .4));
+  show("t-title", fade(s, T.title), .94 + .06 * ease((s - .2) / 2));
+  show("t-naive", fade(s, T.naive));
+  show("naive-n", fade(s, T.naive));
+  show("t-big", clamp((s - 5.6) / .3) * (1 - clamp((s - T.naive[1]) / .3)));
+  show("t-hash", fade(s, T.hash));
+  show("hash-n", fade(s, [T.hash[0], T.idea[1]]));
+  show("t-idea", fade(s, T.idea), .92 + .08 * ease((s - T.idea[0]) / 1.6));
+  show("t-end", clamp((s - T.end[0]) / .3), .92 + .08 * ease((s - T.end[0]) / 1.6));
+  show("t-share", clamp((s - 23.4) / .4));
+}
+window.setT = (t) => draw(t * DUR);
+window.TIMES = { T, NV, PAIRS: PAIRS.length, STEPS: STEPS.map((e, k) => ({ at: T.hash[0] + k * STEP, hit: e.hit !== undefined })) };
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+document.fonts.ready.then(() => draw(+(q.get("s") ?? 12)));
+</script>
+</body>
+</html>
