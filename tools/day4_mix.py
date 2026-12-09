@@ -78,13 +78,13 @@ for i in range(25): place(tick(1500 - i * 18, .11), 1.45 + i * .045, -.3 + i * .
 # the row: each new number, a step up the scale
 mk = lambda i: W["fibo"] + .9 + (i - 2) * .42
 for i, n in zip(range(2, 7), ("G5", "A5", "B5", "D6", "G6")): place(marimba(NOTE[n], 1.0, .34), mk(i), -.3 + .15 * (i - 2))
-place(swoosh(.7, .16, 700, 3000), W["toget"] + .05)                                  # the 8 lifts into the first card
+place(swoosh(.7, .16, 700, 3000), W["toget"] + .05); place(swoosh(.8, .12, 300, 1500), W["toget"] + .1, -.3)   # the row slides away                                  # the 8 lifts into the first card
 # the dive: a tick per call, lower the deeper it goes; answers return a little higher
 for k, path, t in T["EV"]:
     d = len(path); f = 1180 * 2 ** (-d / 7) if k == "call" else 1500 * 2 ** (-d / 9)
     place(tick(f, .34 if k == "call" else .16), t, -.25 + .1 * d)
 place(swoosh(1.0, .14, 300, 1800), W["forgets"] - .25)                                # pull out
-for k in range(5): place(knock(176, .5), W["five"] + .35 + k * .28, -.4 + .2 * k)     # fib(2), five times
+for k in range(5): place(knock(176, .5), W["five"] + .4 + k * .38, -.4 + .2 * k)      # fib(2), five times (the camera pans along them)
 place(thump(115, 48, .22, .5), W["calls25"])                                          # 25
 # the notebook
 place(swoosh(.6, .18, 600, 2800), W["notebook"]); place(wings(1.2, .7), W["notebook"])
@@ -102,6 +102,7 @@ def rustle(dur, v=.3):                                                          
     n = int(dur * SR); t = np.arange(n) / SR; g = (t / dur); y = noise(n, 1500, 6500) * (.25 + .75 * np.abs(np.sin(2 * np.pi * 17 * t * (1 + g))))
     return y * np.clip(t / .3, 0, 1) * np.clip((dur - t) / .35, 0, 1) * (.4 + .6 * g) * v * .22
 place(rustle(2.9, .55), W["forty"] + .15, -.35); place(swell(2.7, .3), W["forty"] + .2, -.3)
+place(swoosh(.9, .22, 500, 3200), W["forty"] - .35); place(rustle(.7, .35), W["forty"] - .2, -.2)   # the bridge: the old cards sweep into the pile, the ladder into the deck
 for k in range(60): place(tick(700 + rng.uniform(0, 600), .06), W["forty"] + .2 + 2.6 * (k / 60) ** (1 / 3) + .3, -.45 + rng.uniform(-.1, .1))   # cards landing on the pile
 for k in range(79): place(tick(1600 + 9 * k, .07), W["withnb"] + .1 + k / 79, .35)       # the neat deck, card by card
 place(glock(NOTE["G6"], 1.2, .3), W["instant"], .2)                                     # instant

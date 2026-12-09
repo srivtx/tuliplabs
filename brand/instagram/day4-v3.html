@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#KillTheSheet Day 4 · Recursion · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* #KillTheSheet, day 4 of 455: recursion. The first voiced Day N (the owner's cloned voice over Curious Orbit).
+   The plan, the script and the director notes are in PLAN-day4.md. The new format for this day is a dive: the camera
+   follows the calls down the tree in the order the code really makes them, and climbs back as the answers return.
+   Then the bee's notebook (GPT drew it, art/day4-notebook-*.png) answers the repeats, and their branches fall away.
+   Times live in W (one entry per spoken phrase); after the voice is generated they come from Whisper.
+   setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+:root{--ink:#1d1b17;--muted:#6b665b;--pink:#ff6fb5;--deep:#d23f87;--leaf:#3faa52;--sun:#ffd21f;
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#f2ede2;color:var(--ink)}
+canvas{position:absolute;inset:0}
+.L{position:absolute;left:0;right:0;text-align:center;transform-origin:50% 0;opacity:0}
+.ln{display:block}
+.serif{font:400 100px/1.06 var(--f-serif);letter-spacing:0}
+.serif i,.cap i{color:var(--deep)}
+.cap{font:400 74px/1.16 var(--f-serif);letter-spacing:0}
+.mono{font:400 30px/1.4 var(--f-mono);color:var(--muted)}
+.mono b{color:var(--deep);font-weight:600}
+.key{display:inline-block;font:700 44px/1 var(--f-display);color:#1a0d14;background:var(--pink);padding:18px 28px 26px;border-radius:12px;
+  box-shadow:inset 0 -9px 0 #c2357a,0 10px 0 rgba(0,0,0,.18);transform:rotate(-4deg)}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display)}
+.sig svg{width:42px;height:42px}
+.tag{display:inline-block;font:600 30px var(--f-mono);letter-spacing:.02em;background:var(--ink);color:#f2ede2;padding:9px 18px 10px;border-radius:9px}
+</style>
+</head>
+<body>
+<section class="post" data-post="day4-v3">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="L" id="top" style="top:70px"><span class="tag">DAY 4 / 455</span><span class="mono" style="margin-left:16px">#killthesheet · recursion</span></div>
+  <!-- the title card: the hook -->
+  <div class="L" id="top1" style="top:380px"><span class="tag">DAY 4 / 455</span><p class="mono" style="margin-top:14px">#killthesheet · recursion</p></div>
+  <div class="L" id="h-a" style="top:530px"><p class="serif" style="font-size:124px;line-height:1.02">This 8 took<br><i>25 calls.</i></p></div>
+  <!-- the spoken line, line by line -->
+  <div class="L cap" id="c2" style="top:190px"><span class="ln">Fibonacci: each number is</span><span class="ln"><i>the two before it, added.</i></span></div>
+  <div class="L cap" id="c3a" style="top:190px"><span class="ln">To get fib(6), recursion asks</span><span class="ln"><i>for fib(5) and fib(4).</i></span></div>
+  <div class="L cap" id="c3b" style="top:190px"><span class="ln">They ask again, all the way</span><span class="ln"><i>down to 1 and 0.</i></span></div>
+  <div class="L cap" id="c4a" style="top:190px"><span class="ln">But it forgets: fib(2) is</span><span class="ln"><i>worked out five times.</i></span></div>
+  <div class="L cap" id="c4b" style="top:190px"><span class="ln"><i>25 calls,</i> to make 8.</span></div>
+  <div class="L cap" id="c5" style="top:190px"><span class="ln">Give it a notebook:</span><span class="ln"><i>work each answer out once,</i></span><span class="ln">then just read it.</span></div>
+  <div class="L cap" id="c6" style="top:190px"><span class="ln">11 calls.</span><span class="ln"><i>Only 7 new answers.</i></span></div>
+  <div class="L cap" id="c7a" style="top:190px"><span class="ln">fib(40): 331 million calls,</span><span class="ln"><i>18 seconds on my laptop.</i></span></div>
+  <div class="L cap" id="c7b" style="top:190px"><span class="ln">With the notebook:</span><span class="ln"><i>79 calls. Instant.</i></span></div>
+  <div class="L cap" id="c9" style="top:190px"><span class="ln">Your turn: how many calls</span><span class="ln"><i>does fib(7) make?</i></span></div>
+  <div class="L serif" id="h-f" style="top:640px;font-size:124px"><span class="ln">Recursion</span><span class="ln">isn't slow.</span><span class="ln"><i>Forgetting is.</i></span></div>
+  <div class="L serif" id="t-end" style="top:500px;font-size:116px;line-height:1.08"><span class="ln">Watch it move.</span><span class="ln">Then <i>write it.</i></span>
+    <span class="ln mono" style="margin-top:34px">DSA · chapter 5, free in your browser<br>tomorrow: <b>sorting</b></span></div>
+  <div class="L" id="t-share" style="top:1080px"><p><span class="key">#KillTheSheet</span></p>
+    <p class="mono" style="margin-top:44px;color:var(--ink)">send this to the friend who still doesn't get recursion</p>
+    <p style="margin-top:22px"><span class="sig" id="sig"></span></p></div>
+</section>
+<script>
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO.map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
+const CURSOR = ["k.......", "kk......", "kwk.....", "kwwk....", "kwwwk...", "kwwwwk..", "kwwwwwk.", "kwwwkkkk", "kwkwk...", "kk.kwk..", "k...kwk.", "....kk.."];
+const CC = { k: "#4a4740", w: "#b9b3a6" };
+const NF = (px) => `600 ${px}px "IBM Plex Mono"`;
+const NB = {}; ["closed", "open", "write", "written"].forEach((k) => { NB[k] = new Image(); NB[k].src = `art/day4-notebook-${k}.png`; });
+
+// ---------- the clock: where each spoken phrase starts in voice/day4-edit.wav ----------
+const W = { hook: 0, fibo: 2.90, toget: 6.18, again: 10.56, forgets: 13.48, five: 14.48, calls25: 16.97, notebook: 19.77, once: 20.76,
+  eleven: 24.69, forty: 27.82, laptop: 31.20, withnb: 32.74, instant: 35.34, msg: 36.42, turn: 39.02, end: 41.7 };     // voice/day4-edit.wav (take 2)
+const DUR = 46.5;
+
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v)) ** 3, lerp = (a, b, t) => a + (b - a) * t;
+const ein = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; };
+const smooth = (v) => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
+const back = (v) => { v = clamp(v); const c = 1.4; return 1 + (c + 1) * (v - 1) ** 3 + c * (v - 1) ** 2; };
+const pop = (v) => { v = clamp(v); return 1 + Math.sin(v * Math.PI) * .18; };
+function rows(R, pal, px, py, Pp) { R.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c]; x.fillRect(Math.round(px + i * Pp), Math.round(py + j * Pp), Pp, Pp); })); }
+const bee = (bx, by, Pp, s) => rows(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bx - 4.5 * Pp, by - 3.5 * Pp, Pp);
+function mono(text, px, py, ink = "#6b665b", size = 30, align = "center", weight = 400) { x.font = `${weight} ${size}px "IBM Plex Mono"`; x.fillStyle = ink; x.textAlign = align; x.fillText(text, px, py); x.textAlign = "left"; }
+function big(text, px, py, size, ink = "#1d1b17", sc = 1) { x.save(); x.translate(px, py); x.scale(sc, sc); x.font = NF(size); x.textAlign = "center"; x.fillStyle = ink; x.fillText(text, 0, 0); x.restore(); }
+const fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const hopTo = (a, b, p, h) => [lerp(a[0], b[0], ein(p)), lerp(a[1], b[1], ein(p)) - Math.sin(clamp(p) * Math.PI) * h];
+
+// ---------- the call tree of fib(6): every call is a card ----------
+const NT = 6, FIB = [0, 1, 1, 2, 3, 5, 8, 13];
+const NODE = {}; let leaf = 0;
+(function lay(path, n, d) { NODE[path] = { n, d, path };
+  if (n < 2) { NODE[path].lx = leaf++; return; }
+  lay(path + "L", n - 1, d + 1); lay(path + "R", n - 2, d + 1); NODE[path].lx = (NODE[path + "L"].lx + NODE[path + "R"].lx) / 2; })("", NT, 0);
+const PATHS = Object.keys(NODE), SPX = 78, TOPY = 880, STEPY = 150;
+const X0 = 540 - (leaf - 1) * SPX / 2;
+PATHS.forEach((p) => { const o = NODE[p]; o.x = X0 + o.lx * SPX; o.y = TOPY + o.d * STEPY; });
+// the order the code really runs: depth first, left call before right
+const EV = [];
+(function dfs(path) { EV.push({ k: "call", path }); const n = NODE[path].n; if (n >= 2) { dfs(path + "L"); dfs(path + "R"); } EV.push({ k: "ret", path }); })("");
+{ const t0 = W.toget + .9, t1 = W.forgets - .35; let slow = 0, w = [];       // the first dive down the left side is slow; the rest quicker
+  EV.forEach((e, i) => { const sl = e.k === "call" && slow < 6; if (sl) slow++; w.push(sl ? 3.2 : 1); });
+  const sum = w.reduce((a, b) => a + b, 0); let t = t0; EV.forEach((e, i) => { e.t = t; t += (t1 - t0) * w[i] / sum; }); }
+const CALLIX = {}; EV.filter((e) => e.k === "call").forEach((e, i) => CALLIX[e.path] = i);
+const tCall = {}, tRet = {}; EV.forEach((e) => (e.k === "call" ? tCall : tRet)[e.path] = e.t);
+function activeAt(s) { let a = null; for (const e of EV) { if (e.t > s) break; a = e; } return a; }
+function stackAt(s) { const st = []; for (const e of EV) { if (e.t > s) break; if (e.k === "call") st.push(e.path); else st.pop(); } return st; }
+// the repeats: fib(2) is worked out five times
+const TWOS = PATHS.filter((p) => NODE[p].n === 2).sort((a, b) => NODE[a].x - NODE[b].x);
+// the notebook run: what is written, what is read, what falls away
+const SPINE = ["", "L", "LL", "LLL", "LLLL", "LLLLL", "LLLLR"];
+const HITS = ["LLLR", "LLR", "LR", "R"];
+const MEMO = [["w", "LLLLL"], ["w", "LLLLR"], ["w", "LLLL"], ["r", "LLLR"], ["w", "LLL"], ["r", "LLR"], ["w", "LL"], ["r", "LR"], ["w", "L"], ["r", "R"], ["w", ""]];
+{ const t0 = W.once + .2, t1 = W.eleven - .1; MEMO.forEach((m, i) => m.push(t0 + (t1 - t0) * (i / MEMO.length) ** .85)); }
+const ENTRY = { 1: 0, 0: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 };                          // which line of the notebook holds fib(n)
+const tMemo = {}; MEMO.forEach(([k, p, t]) => tMemo[p] = t);
+const under = (p, q) => q.length > p.length && q.startsWith(p);                // q is inside p's branch
+const fallT = (q) => { for (const h of HITS) if (under(h, q)) return tMemo[h] + .25; return Infinity; };
+// the ladder: where the 11 cards that are left settle
+const KEEP = PATHS.filter((p) => fallT(p) === Infinity);
+const LAD = {}; KEEP.forEach((p) => LAD[p] = p.endsWith("R") ? 600 : 430);      // the spine straight down; each answer it read beside it
+const LADX = (p) => LAD[p];
+const SETTLE = [W.eleven - .05, 1.0];
+function nodePos(p, s) { const o = NODE[p]; if (!(p in LAD)) return [o.x, o.y]; const k = smooth((s - SETTLE[0]) / SETTLE[1]); return [lerp(o.x, LADX(p), k), o.y]; }
+
+// ---------- the camera ----------
+const WIDE = { cx: 540, cy: 1290, z: 1 };
+const ROW = { cx: 540, cy: 1060, z: 1 };
+function diveCam(s) { const st = stackAt(s); let m = 0, mx = 0, n = 0;            // follow the newest card on the stack, smoothed
+  for (let j = 0; j < 6; j++) { const q = stackAt(s - .5 + j * .1), top = q[q.length - 1] ?? ""; m += NODE[top].y; mx += NODE[top].x; n++; }
+  return { cx: Math.min(820, Math.max(260, mx / n)), cy: m / n - 40, z: 1.72 }; }
+const SHOTS = [
+  [0, 0, () => ROW],
+  [W.toget + .2, 1.0, () => ({ cx: 540, cy: 1000, z: 1.4 })],                // the 8 lifts and becomes fib(6)
+  [W.toget + 1.0, .9, diveCam],                                                 // the dive
+  [W.forgets - .25, 1.1, () => WIDE],                                           // pull out: the whole tree
+  [W.notebook - .1, .9, () => ({ cx: 540, cy: 1140, z: 1 })],                 // room for the notebook
+  [W.eleven - .1, 1.0, () => ({ cx: 540, cy: 1200, z: 1 })],                  // the ladder
+  [W.forty - .2, .8, () => WIDE],
+];
+function poseAt(k, s) { const [t, d, f] = SHOTS[k], to = f(s); if (k === 0) return to;
+  const from = poseAt(k - 1, t), p = smooth((s - t) / d); return { cx: lerp(from.cx, to.cx, p), cy: lerp(from.cy, to.cy, p), z: lerp(from.z, to.z, p) }; }
+function cam(s) { let k = 0; while (k + 1 < SHOTS.length && SHOTS[k + 1][0] <= s) k++; return poseAt(k, s); }
+const toScreen = (c, wx, wy) => [540 + (wx - c.cx) * c.z, 1080 + (wy - c.cy) * c.z];
+
+// ---------- the opening row: 0 1 1 2 3 5 8 ----------
+const RW = 104, RG = 20, RX0 = 540 - (7 * RW + 6 * RG) / 2 + RW / 2, RY = 1060;
+const rowX = (i) => RX0 + i * (RW + RG);
+const MAKE = (i) => W.fibo + .9 + (i - 2) * .42;                                // tile i is made from the two before it
+function tile(px, py, v, st, sc = 1) {
+  x.save(); x.translate(px, py); x.scale(sc, sc);
+  x.fillStyle = "rgba(29,27,23,.16)"; x.fillRect(-RW / 2 + 4, RW / 2 - 2, RW - 4, 8);
+  x.fillStyle = st === "hi" ? "#ffd21f" : st === "pk" ? "#ff6fb5" : st === "dim" ? "#e4dccb" : "#1d1b17"; x.fillRect(-RW / 2, -RW / 2, RW, RW);
+  x.font = NF(52); x.textAlign = "center"; x.fillStyle = st === "ink" ? "#f2ede2" : st === "dim" ? "#a9a291" : "#1d1b17"; x.fillText(String(v), 0, 18); x.restore(); }
+
+// ---------- a card in the tree ----------
+const CWD = 74, CHT = 60;
+function card(p, s, px, py, o) {
+  const n = NODE[p].n, a = o.a; if (a <= 0) return;
+  x.save(); x.translate(px, py); x.rotate(o.rot || 0); x.scale(o.sc || 1, o.sc || 1); x.globalAlpha = a;
+  x.fillStyle = "rgba(29,27,23,.14)"; x.fillRect(-CWD / 2 + 3, CHT / 2, CWD - 3, 6);
+  x.fillStyle = o.fill || "#fbf8f1"; x.fillRect(-CWD / 2, -CHT / 2, CWD, CHT);
+  x.lineWidth = o.edge ? 4 : 2.5; x.strokeStyle = o.edge || "#1d1b17"; x.strokeRect(-CWD / 2, -CHT / 2, CWD, CHT);
+  const vk = o.val !== undefined; x.font = NF(21); x.textAlign = "center"; x.fillStyle = "#1d1b17"; x.fillText(`fib(${n})`, 0, vk ? -2 : 8);
+  if (vk) { x.font = NF(19); x.fillStyle = o.valInk || "#d23f87"; x.fillText(`= ${o.val}`, 0, 21); }
+  x.restore(); }
+
+// a fine paper grain, drawn once
+const GRAIN = document.createElement("canvas"); GRAIN.width = 1080; GRAIN.height = 1920;
+{ const g = GRAIN.getContext("2d"); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 90000; k++) { g.fillStyle = rnd() < .5 ? "rgba(29,27,23,.05)" : "rgba(255,255,255,.08)"; g.fillRect(Math.floor(rnd() * 540) * 2, Math.floor(rnd() * 960) * 2, 2, 2); } }
+
+// ---------- fib(40): the forgetful version's calls pile up as cards; the notebook's stack up neatly ----------
+const HB = 1300, HK = 1325, HCOL = 50, HW = 13, HSTEP = 7.2;                     // 1 card = 250,000 calls → 1,325 cards
+const HEAP = []; { let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const h = Array(HCOL).fill(0);
+  for (let k = 0; k < HK; k++) { let u = 0; for (let j = 0; j < 4; j++) u += rnd(); let c = Math.round(HCOL / 2 - .5 + (u - 2) * 4.2); c = Math.max(0, Math.min(HCOL - 1, c));
+    for (let it = 0; it < 40; it++) { const l = c > 0 ? h[c - 1] : 99, r = c < HCOL - 1 ? h[c + 1] : 99, gl = h[c] - l > 2, gr = h[c] - r > 2; if (gl && gr) c += rnd() < .5 ? -1 : 1; else if (gl) c--; else if (gr) c++; else break; }   // it slides off a steep side
+    const g = (k / HK) ** (1 / 3); HEAP.push({ x: 340 + (c - HCOL / 2 + .5) * HW + (rnd() - .5) * 8, y: HB - h[c] * HSTEP - 6, r: (rnd() - .5) * .7, sh: rnd(), t: W.forty + .2 + 2.6 * g, f: .3 + rnd() * .2 }); h[c]++; } }
+function heap(s, a) { if (a <= 0) return; x.save(); x.globalAlpha = a;
+  x.fillStyle = "#cfc6b1"; x.fillRect(20, HB + 2, 640, 5);
+  for (const k of HEAP) { const p = (s - k.t + k.f) / k.f; if (p <= 0) continue;
+    const y = p >= 1 ? k.y : lerp(420, k.y, p * p);                                // falls in from above, then rests
+    x.globalAlpha = a * clamp(p * 4);
+    x.save(); x.translate(k.x, y); x.rotate(p >= 1 ? k.r : k.r * 3 * (1 - p));
+    x.fillStyle = k.sh < .7 ? "#fbf8f1" : k.sh < .9 ? "#e9e2d3" : "#d9d0bf"; x.fillRect(-10, -6, 20, 12);
+    x.strokeStyle = "#4a4740"; x.lineWidth = 1.4; x.strokeRect(-10, -6, 20, 12); x.restore(); }
+  x.restore(); }
+const TOWER = [...Array(79)].map((_, k) => W.withnb + .1 + k / 79 * 1.0);              // 1 card = 1 call → 79 cards
+function tower(s, a) { if (a <= 0) return; x.save(); x.globalAlpha = a; const X = 860, ST = 1.7;   // a small, neat deck: one thin card per call
+  x.fillStyle = "#cfc6b1"; x.fillRect(790, HB + 2, 140, 5);
+  let top = HB; TOWER.forEach((t, k) => { const p = (s - t + .22) / .22; if (p <= 0) return; const ly = HB - (k + 1) * ST, y = p >= 1 ? ly : lerp(900, ly, p * p);
+    x.globalAlpha = a * clamp(p * 4); x.fillStyle = "#1d1b17"; x.fillRect(X - 36, y, 72, ST); x.fillStyle = k % 2 ? "#ffd21f" : "#f4c430"; x.fillRect(X - 35, y + .3, 70, ST - .6);
+    if (p >= 1) top = ly; });
+  x.globalAlpha = a; if (top < HB) { x.fillStyle = "#ffd21f"; x.fillRect(X - 36, top - 22, 72, 22); x.strokeStyle = "#1d1b17"; x.lineWidth = 2; x.strokeRect(X - 36, top - 22, 72, 22);
+    x.font = NF(15); x.textAlign = "center"; x.fillStyle = "#1d1b17"; x.fillText("fib(40)", X, top - 6); }
+  if (s >= TOWER[0]) bee(X, top - 52 + Math.sin(s * 6) * 4, 7, s);
+  x.restore(); }
+
+let BEEAT = [60, 780];
+function draw(s) {
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 1920); x.filter = "none";
+  const c = cam(s), toS = (wx, wy) => toScreen(c, wx, wy);
+  const scaleOn = clamp((s - W.forty + .1) / .4);                                  // the fib(40) scene takes over
+  const treeA = (1 - scaleOn);
+
+  // ---- the opening row ----
+  const rowA = 1 - clamp((s - W.toget - .1) / .5);
+  if (rowA > 0) {
+    x.setTransform(c.z, 0, 0, c.z, 540 - c.cx * c.z, 1080 - c.cy * c.z);
+    for (let i = 0; i < 7; i++) {
+      let st = i === 6 ? "pk" : "ink", sc = 1, a = rowA;
+      if (s >= W.fibo + .5 && s < W.toget) { const mk = i >= 2 ? MAKE(i) : -1;
+        if (i >= 2 && s < mk) st = "dim";                                         // not made yet
+        const cur = [2, 3, 4, 5, 6].find((k) => s >= MAKE(k) && s < MAKE(k) + .42);
+        if (cur !== undefined && (i === cur - 1 || i === cur - 2)) st = "hi";
+        if (i >= 2 && s >= mk) sc = pop((s - mk) / .3); }
+      if (i === 6 && s >= W.toget) { a = 1; continue; }                          // the 8 becomes the first card
+      x.globalAlpha = a; tile(rowX(i), RY, FIB[i], st, sc); }
+    // a little + between the two being added
+    const cur = [2, 3, 4, 5, 6].find((k) => s >= MAKE(k) && s < MAKE(k) + .42);
+    if (cur !== undefined && s < W.toget) { const q = ease((s - MAKE(cur) + .12) / .3), y0 = RY + RW / 2 + 10;
+      x.globalAlpha = rowA; x.strokeStyle = "#d23f87"; x.lineWidth = 4; x.lineCap = "round";
+      [cur - 2, cur - 1].forEach((j) => { const ax = rowX(j), bx = rowX(cur), cx = (ax + bx) / 2, cy = y0 + 46 + (cur - j) * 26;
+        x.beginPath(); for (let u = 0; u <= q + 1e-6; u += .04) { const px = (1 - u) ** 2 * ax + 2 * (1 - u) * u * cx + u * u * bx, py = (1 - u) ** 2 * y0 + 2 * (1 - u) * u * cy + u * u * y0; u ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); });
+      mono("+", (rowX(cur - 2) + rowX(cur - 1)) / 2 + 30, y0 + 70, "#d23f87", 36, "center", 600); }
+    const ga = rowA * (1 - clamp((s - W.fibo + .2) / .4));                        // frame 0: the 25 calls, small, hanging under the 8
+    if (ga > 0) { const mp = (o) => [540 + (o.x - 540) * .62, RY + 150 + o.d * 74];
+      x.globalAlpha = ga * .55; x.strokeStyle = "#1d1b17"; x.lineWidth = 2.5;
+      x.beginPath(); x.moveTo(rowX(6), RY + RW / 2 + 4); x.lineTo(rowX(6), RY + 110); x.lineTo(mp(NODE[""])[0], RY + 110); x.lineTo(mp(NODE[""])[0], RY + 136); x.stroke();
+      PATHS.forEach((p) => { if (!p) return; const [ax, ay] = mp(NODE[p.slice(0, -1)]), [bx, by] = mp(NODE[p]); x.beginPath(); x.moveTo(ax, ay + 14); x.lineTo(bx, by - 14); x.stroke(); });
+      PATHS.forEach((p) => { const [mx, my] = mp(NODE[p]), rp = (s - 1.45 - CALLIX[p] * .045) / .28, sc = rp > 0 && rp < 1 ? 1 + Math.sin(rp * Math.PI) * .35 : 1;
+        x.save(); x.translate(mx, my); x.scale(sc, sc);
+        x.globalAlpha = ga * .14; x.fillStyle = "#1d1b17"; x.fillRect(-21, 14, 42, 4);
+        x.globalAlpha = ga * (NODE[p].n === 2 ? .95 : .7); x.fillStyle = NODE[p].n === 2 ? "#ff6fb5" : rp > 0 && rp < 1 ? "#ffd21f" : "#fbf8f1"; x.fillRect(-22, -14, 44, 28);
+        x.strokeStyle = "#1d1b17"; x.lineWidth = 2; x.strokeRect(-22, -14, 44, 28); x.restore(); }); }
+    x.globalAlpha = 1; x.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  // ---- the tree ----
+  if (s >= W.toget && treeA > 0) {
+    x.setTransform(c.z, 0, 0, c.z, 540 - c.cx * c.z, 1080 - c.cy * c.z);
+    const st = stackAt(s), act = activeAt(s), top = st[st.length - 1];
+    const fiveOn = s >= W.five - .1 && s < W.notebook + .3;
+    // edges first
+    PATHS.forEach((p) => { if (!p) return; const par = p.slice(0, -1), born = tCall[par];
+      if (s < born + .05) return; let a = clamp((s - born) / .25) * (s < tCall[p] ? .3 : .7);
+      const ft = fallT(p); if (s >= ft) a *= 1 - clamp((s - ft) / .35);
+      if (a <= 0) return; const [ax, ay] = nodePos(par, s), [bx, by] = nodePos(p, s), dy = s >= ft ? ease((s - ft) / .6) * 260 : 0;
+      const fd = clamp((s - W.five) / .3) * (1 - clamp((s - W.notebook + .3) / .4));
+      x.globalAlpha = a * treeA * (1 - .5 * fd); x.strokeStyle = "#1d1b17"; x.lineWidth = 3; x.beginPath(); x.moveTo(ax, ay + CHT / 2); x.lineTo(bx, by - CHT / 2 + dy); x.stroke(); });
+    // then the cards
+    PATHS.forEach((p) => {
+      const par = p ? p.slice(0, -1) : null, ghostT = par === null ? W.toget : tCall[par], callT = tCall[p], retT = tRet[p];
+      if (s < ghostT) return;
+      let [px, py] = nodePos(p, s), o = { a: s < callT ? .3 * clamp((s - ghostT) / .25) : 1 };
+      if (p === "" && s < W.toget + .8) {                                          // the 8 tile lifts into the first card
+        const k = ease((s - W.toget) / .8); px = lerp(rowX(6), px, k); py = lerp(RY, py, k) - Math.sin(k * Math.PI) * 90; o.a = 1; o.sc = lerp(1.4, 1, k); }
+      if (s >= callT && s < retT && p === top) { o.edge = "#d23f87"; o.sc = (o.sc || 1) * (1.04 + .02 * Math.sin(s * 9)); }
+      else if (s >= callT && s < retT) o.fill = "#f6e7ef";
+      if (s >= retT) o.val = FIB[NODE[p].n];
+      if (fiveOn && NODE[p].n === 2) { const k = TWOS.indexOf(p), t = W.five + .35 + k * .28;
+        if (s >= t) { o.fill = "#ff6fb5"; o.sc = (o.sc || 1) * pop((s - t) / .35); o.valInk = "#1d1b17"; } }
+      if (s >= W.notebook && s < W.forty) {                                       // the notebook run
+        const tm = tMemo[p];
+        if (SPINE.includes(p)) { o.fill = s >= tm ? "#fff3b0" : "#fbf8f1"; o.edge = s >= tm ? "#b38a00" : undefined; o.val = s >= tm ? FIB[NODE[p].n] : undefined; o.valInk = "#b38a00";
+          if (s >= tm) o.sc = pop((s - tm) / .3); }
+        else if (HITS.includes(p)) { o.fill = s >= tm ? "#ffd21f" : "#fbf8f1"; o.val = s >= tm ? FIB[NODE[p].n] : undefined; o.valInk = "#b38a00"; if (s >= tm) o.sc = pop((s - tm) / .3); }
+        else { o.val = undefined; o.fill = "#fbf8f1"; }
+        const ft = fallT(p); if (s >= ft) { const f = (s - ft) / .6; py += ease(f) * 260 + f * f * 120; o.rot = (NODE[p].lx % 2 ? .3 : -.3) * ease(f); o.a *= 1 - clamp((f - .3) / .5); }
+      }
+      const fd = clamp((s - W.five) / .3) * (1 - clamp((s - W.notebook + .3) / .4)); if (fd > 0 && NODE[p].n !== 2) o.a *= 1 - .5 * fd;   // focus on the repeats
+      o.a *= treeA; card(p, s, px, py, o); });
+    for (let k = 1; k < TWOS.length; k++) { const t = W.five + .35 + k * .28, q = ease((s - t + .2) / .22), fa = 1 - clamp((s - W.notebook + .3) / .4);
+      if (q <= 0 || fa <= 0) continue; const [ax, ay] = nodePos(TWOS[k - 1], s), [bx, by] = nodePos(TWOS[k], s), cx = (ax + bx) / 2, cy = Math.max(ay, by) + 70;
+      x.globalAlpha = fa * treeA * .9; x.strokeStyle = "#ff6fb5"; x.lineWidth = 3.5; x.setLineDash([2, 7]); x.lineCap = "round"; x.beginPath();
+      for (let u = 0; u <= q + 1e-6; u += .05) { const px = (1 - u) ** 2 * ax + 2 * (1 - u) * u * cx + u * u * bx, py = (1 - u) ** 2 * (ay + CHT / 2) + 2 * (1 - u) * u * cy + u * u * (by + CHT / 2); u ? x.lineTo(px, py) : x.moveTo(px, py); }
+      x.stroke(); x.setLineDash([]); }
+    // the grey cursor: plain recursion taps each call as it is made
+    const ca = clamp((s - W.toget - .9) / .3) * (1 - clamp((s - W.forgets + .1) / .3));
+    if (ca > 0 && act) { const e = EV.indexOf(act), prev = EV[e - 1] ?? act, m = clamp((s - act.t) / .08);
+      const [fx, fy] = nodePos(prev.path, s), [tx, ty] = nodePos(act.path, s);
+      x.globalAlpha = ca * treeA; rows(CURSOR, CC, lerp(fx, tx, m) + 16, lerp(fy, ty, m) + 6 + (m >= 1 ? Math.sin(clamp((s - act.t - .08) / .1) * Math.PI) * 6 : 0), 5); }
+    // the notebook reads a repeat: a gold thread from the page to the card
+    if (s >= W.notebook && s < W.forty) MEMO.forEach(([k, p, t]) => { if (k !== "r") return; const a = clamp((s - t + .15) / .15) * (1 - clamp((s - t - .35) / .3)); if (a <= 0) return;
+      const [px, py] = nodePos(p, s), nb = NBAT(s), ey = nb[1] - 100 + ENTRY[NODE[p].n] * 33 - 9, ex = nb[0] + 175 + 150, inv = [(ex - 540) / c.z + c.cx, (ey - 1080) / c.z + c.cy];
+      const q = ease((s - t + .15) / .3), tx = lerp(inv[0], px, q), ty = lerp(inv[1], py - CHT / 2, q);
+      x.globalAlpha = a * treeA; x.strokeStyle = "#e0b400"; x.lineWidth = 5; x.lineCap = "round"; x.beginPath(); x.moveTo(inv[0], inv[1]); x.lineTo(tx, ty); x.stroke();
+      x.fillStyle = "#ffd21f"; x.beginPath(); x.arc(tx, ty, 7, 0, 7); x.fill(); });
+    x.globalAlpha = 1; x.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  // ---- fib(40) ----
+  if (scaleOn > 0) {
+    const a = scaleOn * (1 - clamp((s - W.msg + .1) / .4));
+    heap(s, a);
+    if (a > 0) { x.globalAlpha = a;
+      mono("1 card = 250,000 calls", 330, 1340, "#9c9584", 22); if (s >= W.withnb) mono("1 card = 1 call", 860, 1340, "#9c9584", 22);
+      const g = clamp((s - W.forty - .2) / 2.6), calls = 331160281 * g ** 3, secs = 18.2 * g;
+      mono("forgetful", 330, 1390, "#1d1b17", 30, "center", 600);
+      big(fmt(calls), 330, 1468, 54, g >= 1 ? "#1d1b17" : "#8a8476"); mono(`calls · ${secs.toFixed(1)} s`, 330, 1516, "#6b665b", 28);
+      const la = clamp((s - W.withnb) / .3);
+      if (la > 0) { x.globalAlpha = a * la; mono("with a notebook", 860, 1390, "#d23f87", 30, "center", 600);
+        big("79", 860, 1468, 54, "#d23f87"); mono("calls", 860, 1516, "#6b665b", 28);
+        const ia = clamp((s - W.instant) / .2); if (ia > 0) { x.globalAlpha = a * ia; big("0.00002 s", 860, 1580, 40, "#d23f87", back((s - W.instant) / .35)); } }
+      x.globalAlpha = a * clamp((s - W.laptop) / .3); mono("fib(40) · Python 3.13, the same laptop", 540, 590, "#9c9584", 24);
+      x.globalAlpha = 1; }
+    tower(s, a);
+  }
+
+  // a paper header: the tree slides under the caption, never through it
+  { const ha = clamp((s - W.toget - .6) / .4) * (1 - scaleOn); if (ha > 0) { x.globalAlpha = ha;
+    const g = x.createLinearGradient(0, 0, 0, 690); g.addColorStop(0, "#f2ede2"); g.addColorStop(.9, "#f2ede2"); g.addColorStop(1, "rgba(242,237,226,0)");
+    x.fillStyle = g; x.fillRect(0, 0, 1080, 690); x.globalAlpha = 1; } }
+  // ---------- the numbers and the notebook (screen space) ----------
+  const NY = 530, zone = (a, fn) => { if (a <= 0) return; x.globalAlpha = a; fn(); x.globalAlpha = 1; };
+  // the dive: a call counter
+  zone(clamp((s - W.toget - 1.0) / .3) * (1 - clamp((s - W.forgets) / .25)), () => {
+    const n = EV.filter((e) => e.k === "call" && e.t <= s).length; big(String(n), 540, NY - 20, 96, "#8a8476", .96 + .04 * ease((s - activeAt(s).t) / .1)); mono(n === 1 ? "call" : "calls", 540, NY + 22, "#6b665b", 28); });
+  // fib(2), five times
+  zone(clamp((s - W.five) / .25) * (1 - clamp((s - W.calls25) / .25)), () => {
+    const k = TWOS.filter((p, i) => s >= W.five + .35 + i * .28).length; big(`fib(2) × ${k}`, 540, NY, 84, "#d23f87", k ? pop((s - W.five - .35 - (k - 1) * .28) / .3) : 1); });
+  zone(clamp((s - W.calls25) / .25) * (1 - clamp((s - W.notebook + .1) / .25)), () => {
+    big("25", 540, NY, 150, "#1d1b17", back((s - W.calls25) / .35)); mono("calls, to make 8", 540, NY + 52, "#6b665b", 30); });
+  // the notebook
+  const nbA = clamp((s - W.notebook) / .3) * (1 - clamp((s - W.forty + .2) / .3));
+  if (nbA > 0) { const [nx, ny] = NBAT(s), fr = s < W.notebook + .7 ? "closed" : s < W.once ? "open" : (MEMO.some(([k, p, t]) => k === "w" && s >= t && s < t + .3) ? "write" : "written");
+    const im = NB[fr], sc = 1.25 * (s < W.notebook + .7 ? back((s - W.notebook) / .5) : 1);
+    x.globalAlpha = nbA; x.drawImage(im, nx - im.width * sc / 2, ny - im.height * sc / 2, im.width * sc, im.height * sc);
+    // what is written in it so far
+    const lines = MEMO.filter(([k, p, t]) => k === "w" && s >= t).map(([k, p]) => p);
+    lines.forEach((p, i) => { const t = tMemo[p], a = clamp((s - t) / .2);
+      x.globalAlpha = nbA * a; mono(`fib(${NODE[p].n}) = ${FIB[NODE[p].n]}`, nx + 175, ny - 100 + i * 33, "#1d1b17", 26, "left", 600); });
+    MEMO.forEach(([k, p, t]) => { if (k !== "r") return; const ua = clamp((s - t + .2) / .12) * (1 - clamp((s - t - .45) / .3)); if (ua <= 0) return;
+      x.globalAlpha = nbA * ua; x.fillStyle = "#e0b400"; x.fillRect(nx + 172, ny - 100 + ENTRY[NODE[p].n] * 33 + 6, 158 * ease((s - t + .2) / .2), 4); });
+    const rd = MEMO.filter(([k, p, t]) => k === "r" && s >= t).length;
+    x.globalAlpha = 1;
+    const wr = MEMO.filter(([k, p, t]) => k === "w" && s >= t).pop(), hop = wr ? Math.abs(Math.sin(clamp((s - wr[2]) / .3) * Math.PI)) * 14 : 0;
+    x.globalAlpha = nbA; bee(nx - 40, ny - 172 - hop + Math.sin(s * 6) * 3, 8, s);                 // the bee keeps the notebook
+  }
+  // 11 calls, 7 new answers
+  zone(clamp((s - W.eleven - .1) / .25) * (1 - clamp((s - W.forty + .1) / .25)), () => {
+    big("11", 200, 1010, 120, "#1d1b17", back((s - W.eleven - .1) / .35)); mono("calls", 200, 1056, "#6b665b", 28);
+    const b = clamp((s - W.eleven - .6) / .25); if (b > 0) { x.globalAlpha *= b; big("7", 200, 1230, 120, "#b38a00", back((s - W.eleven - .6) / .35)); mono("new answers", 200, 1276, "#6b665b", 28); } });
+  // your turn
+  zone(clamp((s - W.turn - .2) / .25) * (1 - clamp((s - W.end + .2) / .3)), () => {
+    x.save(); x.translate(540, 1000); const k = back((s - W.turn - .2) / .4); x.scale(1.9 * k, 1.9 * k);
+    x.fillStyle = "rgba(29,27,23,.14)"; x.fillRect(-CWD / 2 + 3, CHT / 2, CWD - 3, 6); x.fillStyle = "#fbf8f1"; x.fillRect(-CWD / 2, -CHT / 2, CWD, CHT);
+    x.lineWidth = 2.5; x.strokeStyle = "#1d1b17"; x.strokeRect(-CWD / 2, -CHT / 2, CWD, CHT); x.font = NF(21); x.textAlign = "center"; x.fillStyle = "#1d1b17"; x.fillText("fib(7)", 0, 8); x.restore();
+    const ta = clamp((s - W.turn - .5) / .5), kids = [[380, 1180, "fib(6)"], [700, 1180, "fib(5)"]];
+    x.strokeStyle = "#1d1b17"; x.lineWidth = 3; kids.forEach(([kx, ky, lb], j) => { const q = ease((s - W.turn - .45 - j * .15) / .35); if (q <= 0) return;
+      x.globalAlpha = q; x.beginPath(); x.moveTo(540, 1000 + CHT * .95); x.lineTo(lerp(540, kx, q), lerp(1060, ky - 42, q)); x.stroke();
+      x.save(); x.translate(kx, ky); x.scale(1.4, 1.4); x.fillStyle = "#fbf8f1"; x.fillRect(-CWD / 2, -CHT / 2, CWD, CHT); x.strokeRect(-CWD / 2, -CHT / 2, CWD, CHT);
+      x.font = NF(21); x.textAlign = "center"; x.fillStyle = "#1d1b17"; x.fillText(lb, 0, 8); x.restore();
+      x.globalAlpha = q * .35; [-70, 70].forEach((dx) => { x.setLineDash([3, 8]); x.beginPath(); x.moveTo(kx, ky + 46); x.lineTo(kx + dx, ky + 150); x.stroke(); x.setLineDash([]); }); });
+    x.globalAlpha = ta; big("?", 540, 1480, 200, "#d23f87", .9 + .1 * pop((s - W.turn - .9) / .4)); mono("calls · answer in the comments", 540, 1556, "#6b665b", 30); });
+  // the message: the bee rests on the closed notebook, and "Forgetting" gets a hand-drawn line
+  zone(clamp((s - W.msg - .2) / .3) * (1 - clamp((s - W.turn + .1) / .3)), () => {
+    const im = NB.closed, sc = 1.1 * back((s - W.msg - .2) / .5); x.drawImage(im, 540 - im.width * sc / 2, 1290 - im.height * sc / 2, im.width * sc, im.height * sc);
+    bee(540, 1290 - im.height * sc / 2 - 30 + Math.sin(s * 5) * 3, 8, s);
+    const q = ease((s - W.msg - 1.5) / .5); if (q > 0) { x.strokeStyle = "#d23f87"; x.lineWidth = 7; x.lineCap = "round"; x.beginPath();
+      for (let u = 0; u <= q + 1e-6; u += .02) { const px = 320 + u * 440, py = 1035 + Math.sin(u * 9) * 4 - u * 8; u ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } });
+
+  x.globalAlpha = 1; x.drawImage(GRAIN, 0, 0);
+
+  // ---------- the bee: on the 8, then away while plain recursion works; back with the notebook; home to the logo ----------
+  const L = logoAt(), FLY = W.end + .5;
+  let bp = null, bs = 9;
+  if (s < W.fibo + .5) { const [tx, ty] = toS(rowX(6), RY - 92); bp = [tx, ty + Math.sin(s * 6) * 4]; }
+  else if (s < W.toget) { const cur = [2, 3, 4, 5, 6].findLast((k) => s >= MAKE(k) - .2) ?? 2, prev = Math.max(2, cur - 1);
+    const p = clamp((s - MAKE(cur) + .2) / .3), a = toS(rowX(cur === 2 ? 6 : prev), RY - 92), b = toS(rowX(cur), RY - 92); bp = hopTo(a, b, cur === 2 ? 1 : p, 50); }
+  else if (s < W.toget + 1.2) { const a = toS(rowX(6), RY - 92); bp = hopTo(a, [1180, 520], (s - W.toget - .2) / .9, 60); }
+  else if (s >= W.notebook && s < W.forty) { bp = null; }
+  if (bp) { bee(bp[0], bp[1], bs, s); BEEAT = bp; }
+  if (s >= FLY) { const q = ein((s - FLY) / 1.6), from = [1180, 900]; bee(lerp(from[0], L[0], q), lerp(from[1], L[1], q) - Math.sin(q * Math.PI) * 220, 7, s); }
+
+  // ---------- the words ----------
+  const tOut = clamp((s - W.fibo + .1) / .3);
+  show("top", clamp((s - W.fibo) / .25) * (1 - clamp((s - W.end) / .3)));
+  show("top1", 1 - tOut, 1, -40 * ease(tOut));
+  show("h-a", 1 - tOut, 1 + .02 * ease(s / 2.5), -60 * ease(tOut));
+  lines("c2", s, W.fibo, W.toget); lines("c3a", s, W.toget, W.again); lines("c3b", s, W.again, W.forgets);
+  lines("c4a", s, W.forgets, W.calls25); lines("c4b", s, W.calls25, W.notebook); lines("c5", s, W.notebook, W.eleven);
+  lines("c6", s, W.eleven, W.forty); lines("c7a", s, W.forty, W.withnb); lines("c7b", s, W.withnb, W.msg);
+  lines("h-f", s, W.msg + .1, W.turn, .2); lines("c9", s, W.turn, W.end); lines("t-end", s, W.end + .1, 99, .2);
+  show("t-share", clamp((s - W.end - .7) / .35), 1, 20 * (1 - ease((s - W.end - .7) / .35)));
+}
+const NBAT = (s) => [lerp(1240, 230, ease((s - W.notebook) / .6)), 600];          // the notebook flies in from the right with the bee
+let LOGOP;
+function logoAt() { if (LOGOP) return LOGOP; const r = document.getElementById("sig").getBoundingClientRect(), pr = document.querySelector(".post").getBoundingClientRect();
+  return (LOGOP = [r.right - pr.left + 58, r.top - pr.top + r.height / 2 - 4]); }
+function show(id, o, sc = 1, dy = 0) { const e = document.getElementById(id); e.style.opacity = o; e.style.transform = `translateY(${dy}px) scale(${sc})`; }
+function lines(id, s, a, b, stag = .16) {
+  const e = document.getElementById(id), out = clamp((s - b + .2) / .2), on = s >= a && s < b;
+  e.style.opacity = on ? 1 - out : 0; e.style.transform = `translateY(${-16 * ease(out)}px)`;
+  [...e.children].forEach((ln, k) => { const p = ease((s - a - k * stag) / .4); ln.style.opacity = p; ln.style.transform = `translateY(${(1 - p) * 28}px)`; });
+}
+const at = (s) => draw(s);
+window.setT = (t) => at(t * DUR);
+window.TIMES = { W, DUR, EV: EV.map((e) => [e.k, e.path, +e.t.toFixed(3)]), MEMO: MEMO.map((m) => [m[0], m[1], +m[2].toFixed(3)]), TWOS };
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+Promise.all([document.fonts.load('600 40px "IBM Plex Mono"'), document.fonts.load('400 40px "IBM Plex Mono"'), document.fonts.load('400 80px "Instrument Serif"'),
+  document.fonts.load('italic 400 80px "Instrument Serif"'), document.fonts.load('700 40px "Pixelify Sans"'),
+  ...Object.values(NB).map((im) => im.decode().catch(() => {}))]).then(() => document.fonts.ready).then(() => at(+(q.get("s") ?? 0)));
+</script>
+</body>
+</html>

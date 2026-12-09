@@ -110,6 +110,9 @@ function activeAt(s) { let a = null; for (const e of EV) { if (e.t > s) break; a
 function stackAt(s) { const st = []; for (const e of EV) { if (e.t > s) break; if (e.k === "call") st.push(e.path); else st.pop(); } return st; }
 // the repeats: fib(2) is worked out five times
 const TWOS = PATHS.filter((p) => NODE[p].n === 2).sort((a, b) => NODE[a].x - NODE[b].x);
+const PT = (k) => W.five + .4 + k * .38;                                         // when the k-th fib(2) lights up
+// the repeats in the dive: a call for an answer that was already worked out once (the bee flinches)
+const REP = []; { const done = new Set(); EV.forEach((e) => { const n = NODE[e.path].n; if (e.k === "call" && done.has(n)) REP.push(e.t); if (e.k === "ret") done.add(n); }); }
 // the notebook run: what is written, what is read, what falls away
 const SPINE = ["", "L", "LL", "LLL", "LLLL", "LLLLL", "LLLLR"];
 const HITS = ["LLLR", "LLR", "LR", "R"];
@@ -124,6 +127,9 @@ const KEEP = PATHS.filter((p) => fallT(p) === Infinity);
 const LAD = {}; KEEP.forEach((p) => LAD[p] = p.endsWith("R") ? 600 : 430);      // the spine straight down; each answer it read beside it
 const LADX = (p) => LAD[p];
 const SETTLE = [W.eleven - .05, 1.0];
+const FLOOR = (p) => 1700 + (NODE[p].lx % 3) * 16, FROT = (p) => ((NODE[p].lx * 7) % 5 - 2) * .16;    // where a forgotten card comes to rest
+const BR = [W.forty - .35, W.forty + .55];                                          // the bridge into fib(40)
+const FALLEN = PATHS.filter((p) => !KEEP.includes(p));
 function nodePos(p, s) { const o = NODE[p]; if (!(p in LAD)) return [o.x, o.y]; const k = smooth((s - SETTLE[0]) / SETTLE[1]); return [lerp(o.x, LADX(p), k), o.y]; }
 
 // ---------- the camera ----------
@@ -132,11 +138,15 @@ const ROW = { cx: 540, cy: 1060, z: 1 };
 function diveCam(s) { const st = stackAt(s); let m = 0, mx = 0, n = 0;            // follow the newest card on the stack, smoothed
   for (let j = 0; j < 6; j++) { const q = stackAt(s - .5 + j * .1), top = q[q.length - 1] ?? ""; m += NODE[top].y; mx += NODE[top].x; n++; }
   return { cx: Math.min(820, Math.max(260, mx / n)), cy: m / n - 40, z: 1.72 }; }
+function twoCam(s) { const u = smooth((s - PT(0) + .3) / (PT(4) - PT(0) + .6)), xs = TWOS.map((p) => NODE[p].x);
+  return { cx: Math.min(760, Math.max(320, lerp(xs[0], xs[4], u))), cy: 1330, z: 1.45 }; }
 const SHOTS = [
   [0, 0, () => ROW],
   [W.toget + .2, 1.0, () => ({ cx: 540, cy: 1000, z: 1.4 })],                // the 8 lifts and becomes fib(6)
   [W.toget + 1.0, .9, diveCam],                                                 // the dive
   [W.forgets - .25, 1.1, () => WIDE],                                           // pull out: the whole tree
+  [W.five - .05, 1.0, twoCam],                                                  // a slow pan along the five fib(2)s as they light
+  [W.calls25 - .1, 1.0, () => WIDE],                                            // and back out for 25
   [W.notebook - .1, .9, () => ({ cx: 540, cy: 1140, z: 1 })],                 // room for the notebook
   [W.eleven - .1, 1.0, () => ({ cx: 540, cy: 1200, z: 1 })],                  // the ladder
   [W.forty - .2, .8, () => WIDE],
@@ -160,8 +170,9 @@ function tile(px, py, v, st, sc = 1) {
 const CWD = 74, CHT = 60;
 function card(p, s, px, py, o) {
   const n = NODE[p].n, a = o.a; if (a <= 0) return;
-  x.save(); x.translate(px, py); x.rotate(o.rot || 0); x.scale(o.sc || 1, o.sc || 1); x.globalAlpha = a;
-  x.fillStyle = "rgba(29,27,23,.14)"; x.fillRect(-CWD / 2 + 3, CHT / 2, CWD - 3, 6);
+  const d = NODE[p].d, dsc = 1 - d * .03;
+  x.save(); x.translate(px, py); x.rotate(o.rot || 0); x.scale((o.sc || 1) * dsc, (o.sc || 1) * dsc); x.globalAlpha = a;
+  x.fillStyle = `rgba(29,27,23,${.12 + d * .015})`; x.fillRect(-CWD / 2 + 3 + d, CHT / 2, CWD - 3, 5 + d * 1.6);
   x.fillStyle = o.fill || "#fbf8f1"; x.fillRect(-CWD / 2, -CHT / 2, CWD, CHT);
   x.lineWidth = o.edge ? 4 : 2.5; x.strokeStyle = o.edge || "#1d1b17"; x.strokeRect(-CWD / 2, -CHT / 2, CWD, CHT);
   const vk = o.val !== undefined; x.font = NF(21); x.textAlign = "center"; x.fillStyle = "#1d1b17"; x.fillText(`fib(${n})`, 0, vk ? -2 : 8);
@@ -178,7 +189,8 @@ const HB = 1300, HK = 1325, HCOL = 50, HW = 13, HSTEP = 7.2;                    
 const HEAP = []; { let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const h = Array(HCOL).fill(0);
   for (let k = 0; k < HK; k++) { let u = 0; for (let j = 0; j < 4; j++) u += rnd(); let c = Math.round(HCOL / 2 - .5 + (u - 2) * 4.2); c = Math.max(0, Math.min(HCOL - 1, c));
     for (let it = 0; it < 40; it++) { const l = c > 0 ? h[c - 1] : 99, r = c < HCOL - 1 ? h[c + 1] : 99, gl = h[c] - l > 2, gr = h[c] - r > 2; if (gl && gr) c += rnd() < .5 ? -1 : 1; else if (gl) c--; else if (gr) c++; else break; }   // it slides off a steep side
-    const g = (k / HK) ** (1 / 3); HEAP.push({ x: 340 + (c - HCOL / 2 + .5) * HW + (rnd() - .5) * 8, y: HB - h[c] * HSTEP - 6, r: (rnd() - .5) * .7, sh: rnd(), t: W.forty + .2 + 2.6 * g, f: .3 + rnd() * .2 }); h[c]++; } }
+    const g = (k / HK) ** (1 / 3); if (k < 14) { HEAP.push({ x: 340 + (c - HCOL / 2 + .5) * HW + (rnd() - .5) * 8, y: HB - h[c] * HSTEP - 6, r: (rnd() - .5) * .7, sh: rnd() * .7, t: BR[0] + .62 + k * .022, f: .001 }); h[c]++; continue; }
+    HEAP.push({ x: 340 + (c - HCOL / 2 + .5) * HW + (rnd() - .5) * 8, y: HB - h[c] * HSTEP - 6, r: (rnd() - .5) * .7, sh: rnd(), t: W.forty + .2 + 2.6 * g, f: .3 + rnd() * .2 }); h[c]++; } }
 function heap(s, a) { if (a <= 0) return; x.save(); x.globalAlpha = a;
   x.fillStyle = "#cfc6b1"; x.fillRect(20, HB + 2, 640, 5);
   for (const k of HEAP) { const p = (s - k.t + k.f) / k.f; if (p <= 0) continue;
@@ -188,18 +200,19 @@ function heap(s, a) { if (a <= 0) return; x.save(); x.globalAlpha = a;
     x.fillStyle = k.sh < .7 ? "#fbf8f1" : k.sh < .9 ? "#e9e2d3" : "#d9d0bf"; x.fillRect(-10, -6, 20, 12);
     x.strokeStyle = "#4a4740"; x.lineWidth = 1.4; x.strokeRect(-10, -6, 20, 12); x.restore(); }
   x.restore(); }
-const TOWER = [...Array(79)].map((_, k) => W.withnb + .1 + k / 79 * 1.0);              // 1 card = 1 call → 79 cards
+const TOWER = [...Array(79)].map((_, k) => k < 11 ? BR[0] + .62 + k * .022 : W.withnb + .1 + (k - 11) / 68 * 1.0);   // 1 card = 1 call → 79 cards; the first 11 are the ladder
 function tower(s, a) { if (a <= 0) return; x.save(); x.globalAlpha = a; const X = 860, ST = 1.7;   // a small, neat deck: one thin card per call
   x.fillStyle = "#cfc6b1"; x.fillRect(790, HB + 2, 140, 5);
-  let top = HB; TOWER.forEach((t, k) => { const p = (s - t + .22) / .22; if (p <= 0) return; const ly = HB - (k + 1) * ST, y = p >= 1 ? ly : lerp(900, ly, p * p);
+  let top = HB; TOWER.forEach((t, k) => { const p = k < 11 ? (s >= t ? 1 : 0) : (s - t + .22) / .22; if (p <= 0) return; const ly = HB - (k + 1) * ST, y = p >= 1 ? ly : lerp(900, ly, p * p);
     x.globalAlpha = a * clamp(p * 4); x.fillStyle = "#1d1b17"; x.fillRect(X - 36, y, 72, ST); x.fillStyle = k % 2 ? "#ffd21f" : "#f4c430"; x.fillRect(X - 35, y + .3, 70, ST - .6);
     if (p >= 1) top = ly; });
-  x.globalAlpha = a; if (top < HB) { x.fillStyle = "#ffd21f"; x.fillRect(X - 36, top - 22, 72, 22); x.strokeStyle = "#1d1b17"; x.lineWidth = 2; x.strokeRect(X - 36, top - 22, 72, 22);
+  x.globalAlpha = a * clamp((s - W.withnb) / .3); if (top < HB && s >= W.withnb) { x.fillStyle = "#ffd21f"; x.fillRect(X - 36, top - 22, 72, 22); x.strokeStyle = "#1d1b17"; x.lineWidth = 2; x.strokeRect(X - 36, top - 22, 72, 22);
     x.font = NF(15); x.textAlign = "center"; x.fillStyle = "#1d1b17"; x.fillText("fib(40)", X, top - 6); }
-  if (s >= TOWER[0]) bee(X, top - 52 + Math.sin(s * 6) * 4, 7, s);
+  if (s >= W.withnb + .1) bee(X, top - 52 + Math.sin(s * 6) * 4, 7, s);
   x.restore(); }
 
 let BEEAT = [60, 780];
+const PERCH = [950, 470];                                                         // the bee watches the dive from beside the caption
 function draw(s) {
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 1920); x.filter = "none";
   const c = cam(s), toS = (wx, wy) => toScreen(c, wx, wy);
@@ -208,7 +221,7 @@ function draw(s) {
 
   // ---- the opening row ----
   const rowA = 1 - clamp((s - W.toget - .1) / .5);
-  if (rowA > 0) {
+  if (s < W.toget + 1.1) {
     x.setTransform(c.z, 0, 0, c.z, 540 - c.cx * c.z, 1080 - c.cy * c.z);
     for (let i = 0; i < 7; i++) {
       let st = i === 6 ? "pk" : "ink", sc = 1, a = rowA;
@@ -218,7 +231,10 @@ function draw(s) {
         if (cur !== undefined && (i === cur - 1 || i === cur - 2)) st = "hi";
         if (i >= 2 && s >= mk) sc = pop((s - mk) / .3); }
       if (i === 6 && s >= W.toget) { a = 1; continue; }                          // the 8 becomes the first card
-      x.globalAlpha = a; tile(rowX(i), RY, FIB[i], st, sc); }
+      let ty = RY, rot = 0; a = 1;
+      if (s >= W.toget) { const f = (s - W.toget - (5 - i) * .045) / .7; if (f >= 1) continue;   // the rest slide down and away, nearest the 8 first
+        if (f > 0) { ty += f * f * 1000; rot = (i - 2.5) * .07 * f; } }
+      x.save(); x.translate(rowX(i), ty); x.rotate(rot); x.globalAlpha = a; tile(0, 0, FIB[i], st, sc); x.restore(); }
     // a little + between the two being added
     const cur = [2, 3, 4, 5, 6].find((k) => s >= MAKE(k) && s < MAKE(k) + .42);
     if (cur !== undefined && s < W.toget) { const q = ease((s - MAKE(cur) + .12) / .3), y0 = RY + RW / 2 + 10;
@@ -247,7 +263,7 @@ function draw(s) {
     // edges first
     PATHS.forEach((p) => { if (!p) return; const par = p.slice(0, -1), born = tCall[par];
       if (s < born + .05) return; let a = clamp((s - born) / .25) * (s < tCall[p] ? .3 : .7);
-      const ft = fallT(p); if (s >= ft) a *= 1 - clamp((s - ft) / .35);
+      const ft = fallT(p); if (s >= ft) a *= 1 - clamp((s - ft) / .35); if (s >= BR[0]) a *= 1 - clamp((s - BR[0]) / .2);
       if (a <= 0) return; const [ax, ay] = nodePos(par, s), [bx, by] = nodePos(p, s), dy = s >= ft ? ease((s - ft) / .6) * 260 : 0;
       const fd = clamp((s - W.five) / .3) * (1 - clamp((s - W.notebook + .3) / .4));
       x.globalAlpha = a * treeA * (1 - .5 * fd); x.strokeStyle = "#1d1b17"; x.lineWidth = 3; x.beginPath(); x.moveTo(ax, ay + CHT / 2); x.lineTo(bx, by - CHT / 2 + dy); x.stroke(); });
@@ -261,7 +277,7 @@ function draw(s) {
       if (s >= callT && s < retT && p === top) { o.edge = "#d23f87"; o.sc = (o.sc || 1) * (1.04 + .02 * Math.sin(s * 9)); }
       else if (s >= callT && s < retT) o.fill = "#f6e7ef";
       if (s >= retT) o.val = FIB[NODE[p].n];
-      if (fiveOn && NODE[p].n === 2) { const k = TWOS.indexOf(p), t = W.five + .35 + k * .28;
+      if (fiveOn && NODE[p].n === 2) { const k = TWOS.indexOf(p), t = PT(k);
         if (s >= t) { o.fill = "#ff6fb5"; o.sc = (o.sc || 1) * pop((s - t) / .35); o.valInk = "#1d1b17"; } }
       if (s >= W.notebook && s < W.forty) {                                       // the notebook run
         const tm = tMemo[p];
@@ -269,11 +285,12 @@ function draw(s) {
           if (s >= tm) o.sc = pop((s - tm) / .3); }
         else if (HITS.includes(p)) { o.fill = s >= tm ? "#ffd21f" : "#fbf8f1"; o.val = s >= tm ? FIB[NODE[p].n] : undefined; o.valInk = "#b38a00"; if (s >= tm) o.sc = pop((s - tm) / .3); }
         else { o.val = undefined; o.fill = "#fbf8f1"; }
-        const ft = fallT(p); if (s >= ft) { const f = (s - ft) / .6; py += ease(f) * 260 + f * f * 120; o.rot = (NODE[p].lx % 2 ? .3 : -.3) * ease(f); o.a *= 1 - clamp((f - .3) / .5); }
+        const ft = fallT(p); if (s >= ft) { const f = clamp((s - ft) / .7); py = lerp(py, FLOOR(p), f * f); o.rot = FROT(p) * ease(f); }
       }
       const fd = clamp((s - W.five) / .3) * (1 - clamp((s - W.notebook + .3) / .4)); if (fd > 0 && NODE[p].n !== 2) o.a *= 1 - .5 * fd;   // focus on the repeats
+      if (s >= BR[0]) return;                                                     // from here the bridge carries them
       o.a *= treeA; card(p, s, px, py, o); });
-    for (let k = 1; k < TWOS.length; k++) { const t = W.five + .35 + k * .28, q = ease((s - t + .2) / .22), fa = 1 - clamp((s - W.notebook + .3) / .4);
+    for (let k = 1; k < TWOS.length; k++) { const t = PT(k), q = ease((s - t + .2) / .22), fa = 1 - clamp((s - W.notebook + .3) / .4);
       if (q <= 0 || fa <= 0) continue; const [ax, ay] = nodePos(TWOS[k - 1], s), [bx, by] = nodePos(TWOS[k], s), cx = (ax + bx) / 2, cy = Math.max(ay, by) + 70;
       x.globalAlpha = fa * treeA * .9; x.strokeStyle = "#ff6fb5"; x.lineWidth = 3.5; x.setLineDash([2, 7]); x.lineCap = "round"; x.beginPath();
       for (let u = 0; u <= q + 1e-6; u += .05) { const px = (1 - u) ** 2 * ax + 2 * (1 - u) * u * cx + u * u * bx, py = (1 - u) ** 2 * (ay + CHT / 2) + 2 * (1 - u) * u * cy + u * u * (by + CHT / 2); u ? x.lineTo(px, py) : x.moveTo(px, py); }
@@ -309,6 +326,16 @@ function draw(s) {
       x.globalAlpha = 1; }
     tower(s, a);
   }
+  // the bridge: the forgotten cards sweep into the pile's first cards; the ladder folds into the deck's first 11
+  if (s >= BR[0] && s < BR[1] + .2) { const c0 = cam(BR[0]);
+    const fly = (sx, sy, ex, ey, sw, sh, ew, eh, rot0, q, fill, edge, label) => { const px = lerp(sx, ex, q), py = lerp(sy, ey, q) - Math.sin(q * Math.PI) * 120, w = lerp(sw, ew, q), h = lerp(sh, eh, q);
+      x.save(); x.translate(px, py); x.rotate(rot0 * (1 - q)); x.fillStyle = fill; x.fillRect(-w / 2, -h / 2, w, h); x.strokeStyle = edge; x.lineWidth = lerp(2.5, 1.4, q); x.strokeRect(-w / 2, -h / 2, w, h);
+      if (label && q < .5) { x.globalAlpha *= 1 - q * 2; x.font = NF(21 * w / CWD); x.textAlign = "center"; x.fillStyle = "#1d1b17"; x.fillText(label, 0, 7 * w / CWD); } x.restore(); };
+    FALLEN.forEach((p, k) => { const q = ein((s - BR[0] - k * .022) / .6); if (q >= 1) return; const [sx, sy] = toScreen(c0, NODE[p].x, FLOOR(p)), H = HEAP[k];
+      x.globalAlpha = 1; fly(sx, sy, H.x, H.y, CWD * c0.z, CHT * c0.z, 20, 12, FROT(p), q, "#fbf8f1", "#4a4740", `fib(${NODE[p].n})`); });
+    KEEP.forEach((p, k) => { const q = ein((s - BR[0] - k * .022) / .6); if (q >= 1) return; const [wx, wy] = nodePos(p, BR[0]), [sx, sy] = toScreen(c0, wx, wy);
+      x.globalAlpha = 1; fly(sx, sy, 860, HB - (k + 1) * 1.7, CWD * c0.z, CHT * c0.z, 72, 1.7, 0, q, "#ffd21f", "#1d1b17", `fib(${NODE[p].n})`); });
+    x.globalAlpha = 1; }
 
   // a paper header: the tree slides under the caption, never through it
   { const ha = clamp((s - W.toget - .6) / .4) * (1 - scaleOn); if (ha > 0) { x.globalAlpha = ha;
@@ -321,7 +348,7 @@ function draw(s) {
     const n = EV.filter((e) => e.k === "call" && e.t <= s).length; big(String(n), 540, NY - 20, 96, "#8a8476", .96 + .04 * ease((s - activeAt(s).t) / .1)); mono(n === 1 ? "call" : "calls", 540, NY + 22, "#6b665b", 28); });
   // fib(2), five times
   zone(clamp((s - W.five) / .25) * (1 - clamp((s - W.calls25) / .25)), () => {
-    const k = TWOS.filter((p, i) => s >= W.five + .35 + i * .28).length; big(`fib(2) × ${k}`, 540, NY, 84, "#d23f87", k ? pop((s - W.five - .35 - (k - 1) * .28) / .3) : 1); });
+    const k = TWOS.filter((p, i) => s >= PT(i)).length; big(`fib(2) × ${k}`, 540, NY, 84, "#d23f87", k ? pop((s - PT(k - 1)) / .3) : 1); });
   zone(clamp((s - W.calls25) / .25) * (1 - clamp((s - W.notebook + .1) / .25)), () => {
     big("25", 540, NY, 150, "#1d1b17", back((s - W.calls25) / .35)); mono("calls, to make 8", 540, NY + 52, "#6b665b", 30); });
   // the notebook
@@ -338,7 +365,8 @@ function draw(s) {
     const rd = MEMO.filter(([k, p, t]) => k === "r" && s >= t).length;
     x.globalAlpha = 1;
     const wr = MEMO.filter(([k, p, t]) => k === "w" && s >= t).pop(), hop = wr ? Math.abs(Math.sin(clamp((s - wr[2]) / .3) * Math.PI)) * 14 : 0;
-    x.globalAlpha = nbA; bee(nx - 40, ny - 172 - hop + Math.sin(s * 6) * 3, 8, s);                 // the bee keeps the notebook
+    const home = [nx - 40, ny - 172 - hop + Math.sin(s * 6) * 3], bq = (s - W.notebook) / .7;
+    x.globalAlpha = 1; const bb = bq < 1 ? hopTo(PERCH, home, bq, 80) : home; bee(bb[0], bb[1], 8, s);   // the bee flies down and keeps the notebook
   }
   // 11 calls, 7 new answers
   zone(clamp((s - W.eleven - .1) / .25) * (1 - clamp((s - W.forty + .1) / .25)), () => {
@@ -357,9 +385,11 @@ function draw(s) {
       x.globalAlpha = q * .35; [-70, 70].forEach((dx) => { x.setLineDash([3, 8]); x.beginPath(); x.moveTo(kx, ky + 46); x.lineTo(kx + dx, ky + 150); x.stroke(); x.setLineDash([]); }); });
     x.globalAlpha = ta; big("?", 540, 1480, 200, "#d23f87", .9 + .1 * pop((s - W.turn - .9) / .4)); mono("calls · answer in the comments", 540, 1556, "#6b665b", 30); });
   // the message: the bee rests on the closed notebook, and "Forgetting" gets a hand-drawn line
-  zone(clamp((s - W.msg - .2) / .3) * (1 - clamp((s - W.turn + .1) / .3)), () => {
-    const im = NB.closed, sc = 1.1 * back((s - W.msg - .2) / .5); x.drawImage(im, 540 - im.width * sc / 2, 1290 - im.height * sc / 2, im.width * sc, im.height * sc);
-    bee(540, 1290 - im.height * sc / 2 - 30 + Math.sin(s * 5) * 3, 8, s);
+  zone(clamp((s - W.msg - .2) / .3), () => {
+    const im = NB.closed, sc = s < W.end ? 1.1 * back((s - W.msg - .2) / .5) : .8, ny = NBEND(s);
+    x.drawImage(im, 540 - im.width * sc / 2, ny - im.height * sc / 2, im.width * sc, im.height * sc);
+    if (s < W.end + .5) bee(540, ny - im.height * sc / 2 - 30 + Math.sin(s * 5) * 3, s < W.end ? 8 : 7, s);   // the bee rides it, then flies to the logo
+    if (s >= W.turn) return;
     const q = ease((s - W.msg - 1.5) / .5); if (q > 0) { x.strokeStyle = "#d23f87"; x.lineWidth = 7; x.lineCap = "round"; x.beginPath();
       for (let u = 0; u <= q + 1e-6; u += .02) { const px = 320 + u * 440, py = 1035 + Math.sin(u * 9) * 4 - u * 8; u ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } });
 
@@ -371,10 +401,11 @@ function draw(s) {
   if (s < W.fibo + .5) { const [tx, ty] = toS(rowX(6), RY - 92); bp = [tx, ty + Math.sin(s * 6) * 4]; }
   else if (s < W.toget) { const cur = [2, 3, 4, 5, 6].findLast((k) => s >= MAKE(k) - .2) ?? 2, prev = Math.max(2, cur - 1);
     const p = clamp((s - MAKE(cur) + .2) / .3), a = toS(rowX(cur === 2 ? 6 : prev), RY - 92), b = toS(rowX(cur), RY - 92); bp = hopTo(a, b, cur === 2 ? 1 : p, 50); }
-  else if (s < W.toget + 1.2) { const a = toS(rowX(6), RY - 92); bp = hopTo(a, [1180, 520], (s - W.toget - .2) / .9, 60); }
-  else if (s >= W.notebook && s < W.forty) { bp = null; }
+  else if (s < W.toget + 1.2) { const a = toS(rowX(6), RY - 92); bp = hopTo(a, PERCH, (s - W.toget - .2) / .9, 60); }
+  else if (s < W.notebook) { const tr = REP.filter((t) => t <= s).pop() ?? -9, tp = [0, 1, 2, 3, 4].map(PT).filter((t) => t <= s).pop() ?? -9, f = s - Math.max(tr, tp);
+    bp = [PERCH[0] + (f < .3 ? Math.sin(f * 60) * 5 * (1 - f / .3) : 0), PERCH[1] - (f < .3 ? Math.sin(f / .3 * Math.PI) * 14 : 0) + Math.sin(s * 6) * 3]; }
   if (bp) { bee(bp[0], bp[1], bs, s); BEEAT = bp; }
-  if (s >= FLY) { const q = ein((s - FLY) / 1.6), from = [1180, 900]; bee(lerp(from[0], L[0], q), lerp(from[1], L[1], q) - Math.sin(q * Math.PI) * 220, 7, s); }
+  if (s >= FLY) { const q = ein((s - FLY) / 1.6), from = [540, NBEND(FLY) - NB.closed.height * .4 - 30]; bee(lerp(from[0], L[0], q), lerp(from[1], L[1], q) - Math.sin(q * Math.PI) * 220, 7, s); }
 
   // ---------- the words ----------
   const tOut = clamp((s - W.fibo + .1) / .3);
@@ -387,6 +418,7 @@ function draw(s) {
   lines("h-f", s, W.msg + .1, W.turn, .2); lines("c9", s, W.turn, W.end); lines("t-end", s, W.end + .1, 99, .2);
   show("t-share", clamp((s - W.end - .7) / .35), 1, 20 * (1 - ease((s - W.end - .7) / .35)));
 }
+const NBEND = (s) => s < W.turn - .1 ? 1290 : s < W.end ? lerp(1290, 2250, ein((s - W.turn + .1) / .6)) : lerp(2250, 1500, ease((s - W.end - .05) / .6));
 const NBAT = (s) => [lerp(1240, 230, ease((s - W.notebook) / .6)), 600];          // the notebook flies in from the right with the bee
 let LOGOP;
 function logoAt() { if (LOGOP) return LOGOP; const r = document.getElementById("sig").getBoundingClientRect(), pr = document.querySelector(".post").getBoundingClientRect();
