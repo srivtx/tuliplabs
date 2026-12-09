@@ -1031,3 +1031,76 @@ at(film_phrase(27.21, 2.69, 1.4) * 1.0, Z["end"] - .3, d5)
 at(bee_sting(.7), Z["fly"], d5); at(wings(1.6, .6), Z["fly"], d5); at(bee_sting(), Z["fly"] + 1.6, d5)
 write(os.path.join(out, "day3-v5.wav"), d5[: int(42.5 * SR)])
 print("wrote day3-v5.wav", round(Z["stop"], 2))
+
+# day 3, v6 (brand/instagram/day3.html, 47.2 s; v5's sound stays day3-v5.wav): a story first. Frame 0 is the shop: a door
+# chime, and each day's sales ring in as their numbers pop up. The 317 years move to the end as the scale-up (soft ticks
+# as the calendars arrive, a low rise, a landing). The comparison is two stacks: 38 grey tokens rattle, 16 gold coins
+# ring, one chord. Polish: fewer camera whooshes and no tap clicks; everything sits in one soft stereo room, rounded off
+# above 9 kHz, so it sounds like one space instead of dry clicks.
+def room(y, seed, tail=1.1, decay=.32):
+    r = np.random.default_rng(seed); n = int(tail * SR); t = np.arange(n) / SR
+    ir = sosfilt(butter(2, 4200, fs=SR, output="sos"), r.uniform(-1, 1, n)) * np.exp(-t / decay); ir /= np.sqrt((ir ** 2).sum())
+    from scipy.signal import fftconvolve
+    return fftconvolve(y, ir)[: len(y)]
+def write_st(path, L, R):
+    m = max(np.abs(L).max(), np.abs(R).max(), 1e-9); x = np.stack([L, R], 1) / m * .5
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype("<i2").tobytes())
+BF6, QT6, t = [], [], 5.2
+for q, (l, r) in enumerate(Q3):
+    if q == 1: t = 10.0
+    pace = .4 if q == 0 else .05; t0 = t
+    for i in range(l, r + 1): BF6.append(t); t += pace
+    QT6.append((t0, t)); t += .04 if q >= 1 else 0
+wt6 = lambda k: [13.9, 14.5, 15.1][k - 1] if k <= 3 else 15.7 + (k - 4) * .18
+V6 = dict(out=2.6, bf2=8.8, blur=10.0, stop=BF6[-1] + .1, ps=12.5, q=17.5, up=19.7, before=22.8, take=25.3, land=26.95,
+          ex=28.7, cmp=31.8)
+V6["sc"] = V6["cmp"] + 3.6; V6["grid"] = (V6["sc"] + .9, V6["sc"] + 2.9); V6["col"] = V6["sc"] + 4.3
+V6["your"] = V6["sc"] + 4.9; V6["end"] = V6["your"] + 3.8
+UPS6, BES6 = V6["up"] + .7, V6["before"] + .9
+d6 = np.zeros(int(48 * SR))
+for k, nn in enumerate(("E6", "C6")): at(glock(NOTE[nn], 1.6, .55), .04 + k * .16, d6)                  # the shop door
+at(epiano(NOTE["C3"], 1.6, .6), 0, d6); at(wings(1.1, .25), .3, d6)                                    # the bee flies in
+for i in range(10): at(coin3(1700 + 90 * A3[i], .38), .35 + i * .1, d6)                               # each day's sales ring up
+at(air(.9, .8), V6["out"] + .1, d6)                                                                    # push in: the question
+for k, t0 in enumerate(BF6): at(coin3(1568, .55 if k < 6 else .28), t0 + (.07 if k < 6 else 0), d6)
+at(epiano(NOTE["E3"], .7, .8), QT6[0][1] - .03, d6)                                                    # 27, by hand
+at(air(.9, .7), V6["bf2"], d6)                                                                         # pull out: again
+at(shepard(V6["stop"] - V6["blur"], .9, .7), V6["blur"], d6)                                           # again, and again
+at(drum(.4), V6["stop"], d6)                                                                           # dead stop
+at(glide(400, 800, .35, .7), V6["ps"], d6); at(air(.8, .6), V6["ps"], d6); at(wings(4.3, .15), V6["ps"] + .1, d6)
+for k in range(1, 11): at(marimba(NOTE[SC3[k - 1]], 1.0 if k <= 3 else .7, .85 if k <= 3 else .55), wt6(k), d6)
+for k, nn in enumerate(("G4", "C5")): at(marimba(NOTE[nn], 1.0, .7), V6["q"] + .15 + k * .25, d6)       # same question
+for k, nn in enumerate(("C5", "D5", "E5", "G5", "A5", "C6", "D6", "E6")):
+    at(marimba(NOTE[nn], .9, .7), UPS6 + 1.0 * (1 - (1 - (k + .5) / 8) ** (1 / 3)), d6)
+at(glock(NOTE["E6"], 1.2, .75), UPS6 + 1.0, d6)                                                        # 31
+at(glide(500, 900, .45, .3), V6["up"] + 1.9, d6)
+for k, nn in enumerate(("A4", "E4")): at(epiano(NOTE[nn], .7, .75), BES6 + k * .25, d6)
+at(glock(NOTE["B5"], .9, .65), BES6 + .6, d6)                                                          # 4
+at(glide(500, 900, .45, .3), V6["before"] + 1.7, d6)
+at(woodblock(.45, 900), V6["take"] + .05, d6); at(air(.8, .5), V6["take"], d6)                         # minus
+at(glide(600, 260, .4, .5), V6["take"] + .1, d6)
+for k in range(4): at(coin3(2093 - 120 * k, .3), V6["take"] + .15 + k * .06, d6)
+at(aha_chime(.9), V6["land"], d6); at(coin3(2637, .6), V6["land"], d6)                                  # … silence … 27
+for k, nn in enumerate(("A4", "E4")): at(epiano(NOTE[nn], .6, .65), V6["ex"] + 1.0 + k * .12, d6)       # 36 and 3
+at(coin3(2637, .45), V6["ex"] + 1.5, d6); at(glock(NOTE["G5"], 1.0, .45), V6["ex"] + 1.5, d6)           # 33
+for j in range(38): at(woodblock(.2, 560 + 4 * j + rng.uniform(-15, 15)), V6["cmp"] + .3 + .9 * j / 38 + .08, d6)   # 38 grey tokens
+for j in range(16): at(coin3(1568 * 2 ** (j / 24), .35), V6["cmp"] + 1.4 + .7 * j / 16 + .08, d6)          # 16 gold coins
+for nn in ("C4", "G4", "C5", "E5", "G5"): at(marimba(NOTE[nn], 1.8, .5), V6["cmp"] + 2.15, d6)           # the heights say it
+at(glock(NOTE["C6"], 1.0, .35), V6["cmp"] + 2.35, d6)
+at(glock(NOTE["E6"], .9, .45), V6["sc"] + .55, d6)                                                     # the bee's 2.3 days
+n = int(2.2 * SR); tt = np.arange(n) / SR
+at(np.sin(2 * np.pi * np.cumsum(55 + 45 * (tt / 2.2) ** 1.5) / SR) * np.clip(tt / .4, 0, 1) * np.clip((2.2 - tt) / .1, 0, 1) * .06, V6["grid"][0], d6)
+for k in range(0, 317, 3): at(flick(.3 + .2 * rng.uniform()), V6["grid"][0] + (tk5(k) - G5[0]) / (G5[1] - G5[0]) * 2.0, d6)   # the years arrive
+at(drum(.4), V6["grid"][1], d6); at(epiano(NOTE["C2"], 1.8, .7), V6["grid"][1], d6)                      # 317 years
+at(glide(520, 240, .3, .45), V6["col"], d6); at(click(1.0, True) * .12, V6["col"] + .28, d6)           # the years fall into a line
+at(air(1.0, .6), V6["your"], d6)
+for k, nn in enumerate(("G4", "D5")): at(marimba(NOTE[nn], 1.0, .65), V6["your"] + .3 + k * .25, d6)  # your turn
+for k in range(6): at(woodblock(.22, 700 if k % 2 else 620), V6["your"] + 1.0 + k * .36, d6)          # thinking time
+at(film_phrase(27.21, 2.69, 1.4) * 1.0, V6["end"] - .3, d6)
+at(wings(1.9, .45), V6["end"] - .1, d6); at(bee_sting(.8), V6["end"] + 1.8, d6)                        # the bee flies home
+d6 = sosfilt(butter(2, 35, "highpass", fs=SR, output="sos"), d6)
+dry = sosfilt(butter(2, 9500, fs=SR, output="sos"), d6); g = np.abs(dry).max()
+L6 = dry + room(dry, 11) * g * .9 * .16; R6 = dry + room(dry, 12) * g * .9 * .16
+write_st(os.path.join(out, "day3-v6.wav"), L6[: int(47.25 * SR)], R6[: int(47.25 * SR)])
+print("wrote day3-v6.wav", round(V6["stop"], 2), V6["your"], V6["end"])
