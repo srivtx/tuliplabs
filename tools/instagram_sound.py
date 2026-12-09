@@ -1116,7 +1116,7 @@ print("wrote day3-v6.wav", round(V6["stop"], 2), V6["your"], V6["end"])
 # the whole motif (D5 A5 E6 F#6) with the pad opening to D major. Pluto: two marimba notes, big then small. The message
 # gets the film's final chord; the bee its wings and sting. Timings are read from planet.html's clock.
 import re as _re
-_src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "brand", "instagram", "planet.html")).read()
+_src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "brand", "instagram", "planet-v3.html")).read()
 PL_DUR = float(_re.search(r"const DUR = ([\d.]+);", _src).group(1))
 PB = {k: float(v) for k, v in _re.findall(r"(\w+): ([\d.]+)", _re.search(r"const B = \{(.*?)\};", _src).group(1))}
 def _arr(name):                                                                                  # const NAME = [..] (flattened)
