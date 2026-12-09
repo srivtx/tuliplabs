@@ -7,7 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
-/* #KillTheSheet, day 3 of 455, v4: prefix sums. v1, v2, v3 kept (day3-v1/-v2/-v3.html).
+/* #KillTheSheet, day 3 of 455, v5: prefix sums, the silent-explainer cut. v1…v4 kept (day3-v1…-v4.html).
+   v4 was "too fast: we have no voiceover, it's hard to follow". v5 reads, then watches: every caption gets its reading
+   time (Netflix's subtitle rules: ≤ 20 characters a second, ≥ 0.83 s a line; hold it long enough to read twice) before
+   anything moves; numbers stay still ≥ 0.5 s; camera moves take ≥ 0.9 s; v4's five quick questions are cut and the
+   bee's quick totals no longer flip an equation. The years are now desk calendars (GPT drew the frames, art/
+   day3-calendar-sheet-raw.png; redrawn here in our pixels) that tear their pages off.
+   v4 notes:
    v3 was "not pleasing to the eye, too many things happening": every frame held ~8 things of equal weight on a locked
    camera, so it read as 27 slides. v4 is directed: ONE hero per beat, a virtual camera that moves only when the focus
    moves (9 moves), focus pulls that blur what doesn't matter, type that arrives line by line, no scoreboard until the
@@ -54,8 +60,8 @@ canvas{position:absolute;inset:0}
   <div class="L cap" id="c-a2" style="top:200px"><span class="ln">Everything up to day 7:</span><span class="ln"><i>31.</i></span></div>
   <div class="L cap" id="c-a3" style="top:200px"><span class="ln">Everything before day 2:</span><span class="ln"><i>4.</i></span></div>
   <div class="L cap" id="c-a4" style="top:200px"><span class="ln">Take it away.</span></div>
-  <div class="L cap" id="c-r" style="top:200px"><span class="ln">Every question:</span><span class="ln"><i>one subtraction.</i></span></div>
-  <div class="L cap" id="c-c" style="top:200px"><span class="ln">Same 6 answers.</span></div>
+    <div class="L cap" id="c-ex" style="top:200px"><span class="ln">Any range:</span><span class="ln"><i>one subtraction.</i></span></div>
+  <div class="L cap" id="c-c" style="top:200px"><span class="ln">6 questions:</span><span class="ln"><i>16 steps, not 38.</i></span></div>
   <div class="L cap" id="c-y" style="top:200px"><span class="ln">Your turn: day 4 to day 9?</span><span class="ln"><i>Answer in the comments.</i></span></div>
   <div class="L serif" id="h-f" style="top:560px;font-size:118px"><span class="ln">Pay <i>once.</i></span><span class="ln">Answer every</span><span class="ln">question in <i>one step.</i></span>
     <span class="ln mono" style="margin-top:40px">brute force: <b>O(n·q)</b> · prefix sums: <b>O(n + q)</b></span></div>
@@ -79,18 +85,20 @@ const CC = { k: "#4a4740", w: "#b9b3a6" };
 const NF = (px) => `600 ${px}px "IBM Plex Mono"`;
 
 // ---------- the clock ----------
-const DUR = 28;
-const COLD = { pull: [0, 1.3], grid: [.1, 1.55], col: [2.0, 2.3] }, T0 = 2.3, OUT = 4.0;
-const Q1 = { t: 4.7, pace: .26 }, BLUR = 6.7, STOP = 8.3;                             // brute force: one by hand, five in a blur
+const DUR = 42.5;
+const COLD = { pull: [0, 1.7], grid: [.05, 2.0], col: [2.6, 2.9] }, T0 = 2.9, OUT = 4.9;   // read, then watch: every caption gets its reading time
+const Q1 = { t: 6.7, pace: .4 }, BF2 = 9.9, BLUR = 11.1;                              // brute force: one by hand, five in a blur
 const BF = [], QT = [];
-{ let t = Q1.t; Q.forEach(([l, r], q) => { if (q === 1) t = BLUR; const pace = q === 0 ? Q1.pace : .045, t0 = t;
+{ let t = Q1.t; Q.forEach(([l, r], q) => { if (q === 1) t = BLUR; const pace = q === 0 ? Q1.pace : .05, t0 = t;
     for (let i = l; i <= r; i++) { BF.push({ q, i, t }); t += pace; } QT.push([t0, t]); if (q >= 1) t += .04; }); }
-const PS = { t0: 8.55, slow: [9.0, 9.45, 9.9], fast: 10.2, st: .13 };                 // the bee: three slowly, then quick
+const STOP = BF[BF.length - 1].t + .1;
+const PS = { t0: 13.6, slow: [15.0, 15.6, 16.2], fast: 16.8, st: .18 };               // the bee: three slowly, then the rest
 const wt = (k) => k <= 0 ? PS.t0 + .3 : k <= 3 ? PS.slow[k - 1] : PS.fast + (k - 4) * PS.st;   // when total k is written
-const AHA = { q: 11.4, up: 12.4, before: 14.0, take: 15.6, land: 16.6, rest: 17.9 };
-const UPS = AHA.up + .15, UPD = .8, F31 = AHA.up + 1.05, BES = AHA.before + .5, BED = .45, F4 = AHA.before + 1.05, LIFT = .9;
-const PQ = [18.15, 18.5, 18.85, 19.2, 19.55];                                         // questions 2…6, one subtraction each
-const CMP = 19.95, YOUR = 21.55, MSG = 23.55, END = 25.15, FLY = 25.75;
+const AHA = { q: 18.6, up: 20.8, before: 23.9, take: 26.4, land: 28.05, rest: 29.8 };
+const UPS = AHA.up + .7, UPD = 1.0, F31 = AHA.up + 1.9, BES = AHA.before + .9, BED = .6, F4 = AHA.before + 1.7, LIFT = .9;
+const PQ = [];                                                                        // v4's five quick questions: cut
+const EX = AHA.rest, EXT = EX + 1.0, EXE = EX + 1.5;                                  // one more range, slowly: days 1 to 8
+const CMP = 32.9, YOUR = 35.6, END = 39.4, MSG = END, FLY = 40.2;                    // (v4's "Pay once" card cut: one ending)
 
 const cv = document.getElementById("cv"), x = cv.getContext("2d");
 const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v)) ** 3, lerp = (a, b, t) => a + (b - a) * t;
@@ -139,17 +147,17 @@ const beeX = (s) => beePos(s)[0];
 const follow = (s) => { let m = 0; for (let j = 0; j < 5; j++) m += beeX(s - .3 + j * .06); return { cx: Math.min(750, Math.max(330, m / 5)), cy: 1010, z: 1.8 }; };
 const SHOTS = [
   [0, 0, () => ({ cx: 540, cy: 1080, z: 1 })],                    // the title card, as day 1
-  [OUT, .9, () => ({ cx: 540, cy: 1000, z: 1.72 })],                // push in: days 2 to 7, brute force by hand
-  [BLUR - .25, .8, () => WIDE],                                     // pull out: every question, again
-  [PS.t0, .7, follow],                                              // track the bee along the totals
-  [AHA.q, .7, () => WIDE],                                          // the same question
-  [AHA.up, .9, () => ({ cx: 444, cy: 1160, z: 1.3 })],              // frame days 0 to 7: everything up to day 7
-  [AHA.before, .55, () => ({ cx: 337, cy: 1180, z: 1.6 })],         // track left and in: before day 2
-  [AHA.take, .7, () => WIDE],                                       // pull out to take it away
-  [AHA.land, 1.3, () => ({ cx: 540, cy: 1105, z: 1.13 })],          // a slow push on 27
-  [AHA.rest, .5, () => WIDE],
-  [YOUR, .8, () => ({ cx: 700, cy: 1040, z: 1.55 })],               // push in: your days
-  [MSG - .15, .7, () => ({ cx: 700, cy: 820, z: 1.55 })],           // tilt away
+  [OUT + .1, 1.1, () => ({ cx: 540, cy: 1000, z: 1.72 })],         // push in: days 2 to 7, brute force by hand
+  [BF2, 1.0, () => WIDE],                                           // pull out: every question, again
+  [PS.t0, .9, follow],                                              // track the bee along the totals
+  [AHA.q, .9, () => WIDE],                                          // the same question
+  [AHA.up + .5, 1.1, () => ({ cx: 444, cy: 1160, z: 1.3 })],        // frame days 0 to 7: everything up to day 7
+  [AHA.before + .1, .9, () => ({ cx: 337, cy: 1180, z: 1.6 })],     // track left and in: before day 2
+  [AHA.take, .9, () => WIDE],                                       // pull out to take it away
+  [AHA.land, 1.6, () => ({ cx: 540, cy: 1105, z: 1.13 })],          // a slow push on 27
+  [AHA.rest, .8, () => WIDE],
+  [YOUR, 1.0, () => ({ cx: 700, cy: 1040, z: 1.55 })],              // push in: your days
+  [MSG - .15, .8, () => ({ cx: 700, cy: 820, z: 1.55 })],           // tilt away
 ];
 function poseAt(k, s) { const [t, d, f] = SHOTS[k], to = f(s); if (k === 0) return to;
   const from = poseAt(k - 1, t), p = smooth((s - t) / d); return { cx: lerp(from.cx, to.cx, p), cy: lerp(from.cy, to.cy, p), z: lerp(from.z, to.z, p) }; }
@@ -166,66 +174,78 @@ function beePos(s) {
   if (s < wt(1)) return hopTo([-160, BASE - 420], onStack(0), (s - PS.t0) / (wt(1) - PS.t0), 90);
   if (s < wt(N)) { let k = 1; while (k < N && wt(k + 1) <= s) k++; return hopTo(onStack(k - 1), onStack(k), (s - wt(k)) / (wt(k + 1) - wt(k)), 34); }
   if (s < AHA.q) return onStack(N - 1);
-  if (s < UPS) return hopTo(onStack(N - 1), [lineX(0) - 26, BR1 + 4], (s - AHA.q) / (UPS - AHA.q), 140);
+  if (s < UPS) return hopTo(onStack(N - 1), [lineX(0) - 26, BR1 + 4], (s - AHA.q - .6) / .9, 140);
   if (s < AHA.before + .1) return [Math.max(lineX(0) - 26, upX(s)), BR1 + 4];
   if (s < BES) return hopTo([lineX(8), BR1 + 4], [lineX(0) - 26, BR2 + 4], (s - AHA.before - .1) / (BES - AHA.before - .1), 70);
   if (s < AHA.take + .2) return [Math.max(lineX(0) - 26, beX(s)), BR2 + 4];
   if (s < AHA.rest) { const p = hopTo([lineX(2), BR2 + 4], PERCH, (s - AHA.take - .2) / .8, 120);
     if (s > AHA.land) p[1] -= Math.abs(Math.sin((s - AHA.land) * 13)) * 24 * (1 - clamp((s - AHA.land) / .9));   // a happy hop as 27 lands
     return p; }
-  if (s < YOUR) { const q = asked(s); if (q === 0) return hopTo(PERCH, [lineX(8), TY - 54], (s - AHA.rest) / .3, 30);
-    const from = q > 1 ? [lineX(Q[q - 1][1] + 1), TY - 54] : [lineX(8), TY - 54]; return hopTo(from, [lineX(Q[q][1] + 1), TY - 54], (s - PQ[q - 1]) / .22, 26); }
-  return hopTo([lineX(Q[5][1] + 1), TY - 54], CORNER, (s - YOUR - .1) / .7, 90);
+  if (s < YOUR) return PERCH;
+  return hopTo(PERCH, CORNER, (s - YOUR - .3) / .9, 90);
 }
 
 // ---------- what is lit, what is out of focus ----------
 function style(i, s) {
   if (s < Q1.t - .3) return GOLD;
-  if (s < BLUR - .25) { const done = BF.filter((e) => e.q === 0 && e.t <= s).length; return i >= 2 && i <= 7 ? (i < 2 + done ? LIT : GOLD) : DIM; }
+  if (s < BF2) { const done = BF.filter((e) => e.q === 0 && e.t <= s).length; return i >= 2 && i <= 7 ? (i < 2 + done ? LIT : GOLD) : DIM; }
   if (s < STOP) { const c = curBF(s); if (c && c.q > 0) { const [l, r] = Q[c.q]; return i >= l && i <= r ? LIT : GOLD; } return GOLD; }
   if (s < AHA.q) { const k = built(s); return k >= 1 && i === k - 1 && s < wt(N) + .25 ? LIT : GOLD; }
   if (s < AHA.rest) {
     if (s < UPS) return i >= 2 && i <= 7 ? LIT : DIM;
     if (s < AHA.before) return colX(i) + CW / 2 < upX(s) ? LIT : (s > UPS + UPD ? DIM : GOLD);
     return i < 2 ? (colX(i) + CW / 2 < beX(s) ? PINK : LIT) : i <= 7 ? LIT : DIM; }
-  if (s < CMP) { const q = asked(s); const [l, r] = q === 0 ? [2, 7] : Q[q]; return i >= l && i <= r ? LIT : DIM; }
+  if (s < CMP) { const [l, r] = s >= EXT ? [1, 8] : [2, 7]; return i >= l && i <= r ? LIT : DIM; }
   if (s < YOUR) return GOLD;
   return i >= 4 ? LIT : DIM;
 }
 function blurOf(i, s) { let a = 0, l = 0, r = 9;
-  if (s >= Q1.t - .4 && s < BLUR) { a = clamp((s - Q1.t + .4) / .4) * (1 - clamp((s - BLUR + .3) / .3)); l = 2; r = 7; }
+  if (s >= Q1.t - .4 && s < BF2 + .3) { a = clamp((s - Q1.t + .4) / .4) * (1 - clamp((s - BF2) / .3)); l = 2; r = 7; }
   else if (s >= AHA.q && s < UPS + .3) { a = clamp((s - AHA.q - .3) / .4) * (1 - clamp((s - UPS) / .3)); l = 2; r = 7; }
   else if (s >= AHA.land && s < AHA.rest) { a = clamp((s - AHA.land) / .5) * (1 - clamp((s - AHA.rest + .2) / .3)); l = 2; r = 7; }
   else if (s >= YOUR) { a = clamp((s - YOUR - .2) / .5); l = 4; r = 9; }
   return i < l || i > r ? a * 3.2 : 0; }
 
-// ---------- the cold open: 317 years, one square each ----------
-const YEARS = 10000000000 / (365.25 * 86400), COLS = 16, CELL = 38, GAP = 6, GX = (1080 - (COLS * (CELL + GAP) - GAP)) / 2, GY = 560;
+// ---------- the cold open: 317 years, one desk calendar each (drawn by GPT, redrawn in our pixels) ----------
+const CAL = ["...kk....kk..", ".kkkkkkkkkkkk", ".kppppppppppk", ".kppppppppppk", ".kkkkkkkkkkkk", "skwwwwwwwwwwk",
+  "skwgwgwgwgwwk", "skwwwwwwwwwwk", "skwgwgwgwgwwk", "skwwwwwwwwwwk", "kkkkkkkkkkkkk"];
+const CAL_CURL = [...CAL.slice(0, 7), "skwwwwwwwwwkk", "skwgwgwgwgkfk", "skwwwwwwwkffk", "kkkkkkkkkkkk."];   // the page lifts
+const CAL_FLIP = ["...kk....kk..", ".kkkkkkkkkkkk", ".kffffffffffk", ".kffffffffffk", ".kkkkkkkkkkkk", ...CAL.slice(5)];   // and goes over
+const NEWC = { k: "#2a2620", p: "#ff6fb5", w: "#fbf8f1", g: "#c9c2b2", s: "#b9b3a6", f: "#ddd6c6" };
+const USED = { k: "#8a8476", p: "#a9a291", w: "#e7e0d2", g: "#cdc6b6", s: "#d3ccbd", f: "#ddd6c6" };
+const YEARS = 10000000000 / (365.25 * 86400), COLS = 16, PXC = 3, CWD = 13 * PXC, CHT = 11 * PXC, SPX = 44, SPY = 40;
+const GX = (1080 - (COLS * SPX - (SPX - CWD))) / 2, GY = 560, NC = Math.ceil(YEARS);
+const TK = [...Array(NC)].map((_, k) => { const v = k / YEARS, u = v < .5 ? Math.sqrt(v / 2) : 1 - Math.sqrt(2 * (1 - v)) / 2;
+  return COLD.grid[0] + (COLD.grid[1] - COLD.grid[0]) * u; });                       // when year k starts to burn (the fill is eased)
 const BL = [X0 - 20, X0 - 20 + N * (CW + G) + 28];                                   // the baseline the grid collapses into
 function cold(s) {
   const a = 1 - clamp((s - COLD.col[1]) / .12); if (a <= 0) return;
-  const pz = ease((s - COLD.pull[0]) / (COLD.pull[1] - COLD.pull[0])), z = lerp(2.0, 1, pz), AX = GX + CELL / 2, AY = GY + CELL / 2;
+  const pz = ease((s - COLD.pull[0]) / (COLD.pull[1] - COLD.pull[0])), z = lerp(2.0, 1, pz), AX = GX + CWD / 2, AY = GY + CHT / 2;
   const px = lerp(300, AX, pz), py = lerp(1000, AY, pz);
-  const g = ein((s - COLD.grid[0]) / (COLD.grid[1] - COLD.grid[0])), filled = g * YEARS, nC = Math.ceil(YEARS);
+  const g = ein((s - COLD.grid[0]) / (COLD.grid[1] - COLD.grid[0])), filled = g * YEARS;
   x.save(); x.beginPath(); x.rect(0, 470, 1080, 1450); x.clip();
   x.setTransform(z, 0, 0, z, px - AX * z, py - AY * z); x.globalAlpha = a;
-  for (let k = 0; k < nC; k++) { const c = k % COLS, r = Math.floor(k / COLS); let w = k === nC - 1 ? CELL * (YEARS - k) : CELL;
-    let cx0 = GX + c * (CELL + GAP), cy0 = GY + r * (CELL + GAP), h = CELL;
+  const pages = [];
+  for (let k = 0; k < NC; k++) { const c = k % COLS, r = Math.floor(k / COLS), cx0 = GX + c * SPX, cy0 = GY + r * SPY;
     const cp = ein((s - COLD.col[0] - (19 - r) * .006) / .24);                         // the match cut: the years fall into a line
-    if (cp > 0) { const tw = (BL[1] - BL[0]) / COLS, tx = BL[0] + c * tw; cx0 = lerp(cx0, tx, cp); w = lerp(w, tw, cp); cy0 = lerp(cy0, BASE + 2, cp); h = lerp(h, 6, cp); }
-    const part = clamp(filled - k), d = filled - k, sc = d > 0 && d < 8 && cp === 0 ? 1 + .22 * (1 - d / 8) : 1;
-    if (cp === 0) { x.fillStyle = "rgba(29,27,23,.08)"; x.fillRect(cx0, cy0, w, h); }
-    if (part > 0 || cp > 0) { x.fillStyle = cp > 0 ? (cp > .7 ? "#cfc6b1" : "#8a8476") : "#8a8476";
-      const fw = cp > 0 ? w : w * part; x.fillRect(cx0 + w / 2 - fw * sc / 2 + (cp > 0 ? 0 : (w * part - w) / 2 * 0), cy0 + h / 2 - h * sc / 2, fw * sc, h * sc); } }
+    if (cp > 0) { const tw = (BL[1] - BL[0]) / COLS;
+      x.fillStyle = cp > .7 ? "#cfc6b1" : "#a9a291"; x.fillRect(lerp(cx0, BL[0] + c * tw, cp), lerp(cy0, BASE + 2, cp), lerp(CWD, tw, cp), lerp(CHT, 6, cp)); continue; }
+    const ph = (s - TK[k] + .1) / .32;
+    if (ph <= 0) { x.fillStyle = "rgba(29,27,23,.06)"; x.fillRect(cx0, cy0, CWD, CHT); continue; }
+    if (ph >= 1) { rows(CAL, USED, cx0, cy0, PXC); if (k % 2 === 0 && ph < 3) pages.push([cx0, cy0, (s - TK[k] - .2) / .55]); continue; }
+    const sc = 1 + .25 * (1 - ease(ph / .3)), R = ph < .4 ? CAL : ph < .7 ? CAL_CURL : CAL_FLIP;       // a new year pops in, its page turns
+    x.save(); x.translate(cx0 + CWD / 2, cy0 + CHT / 2); x.scale(sc, sc); rows(R, NEWC, -CWD / 2, -CHT / 2, PXC); x.restore(); }
+  pages.forEach(([cx0, cy0, q]) => { if (q < 0 || q > 1) return;                     // the torn page flies off, up and right
+    x.save(); x.globalAlpha = a * (1 - q); x.translate(cx0 + CWD - 6 + 60 * q, cy0 + 6 - 90 * q - 40 * Math.sin(q * Math.PI)); x.rotate(-.4 + 2.2 * q);
+    x.fillStyle = "#2a2620"; x.fillRect(-11, -8, 22, 16); x.fillStyle = "#fbf8f1"; x.fillRect(-8, -5, 16, 10); x.restore(); });
   const la = 1 - clamp((s - COLD.col[0]) / .12);
-  if (la > 0) { x.globalAlpha = a * la; x.fillStyle = "#ffd21f"; x.fillRect(GX, GY, Math.max(4, CELL * (200000 / (365.25 * 86400))), CELL);
-    x.strokeStyle = "#1d1b17"; x.lineWidth = 3; x.strokeRect(GX, GY, CELL, CELL);
-    mono("↑ prefix sums: 2.3 days", GX, GY - 22, "#24803c", 28, "left", 600);
+  if (la > 0) { x.globalAlpha = a * la; x.fillStyle = "#ffd21f"; x.fillRect(GX - 14, GY, 6, CHT); x.strokeStyle = "#1d1b17"; x.lineWidth = 2; x.strokeRect(GX - 14, GY, 6, CHT);
+    mono("↑ prefix sums: 2.3 days", GX - 14, GY - 22, "#24803c", 28, "left", 600);
     bee(GX + 470, GY - 34 + Math.sin(s * 6) * 4, 6, s); }
   x.restore();
-  const ca = clamp((s - .9) / .2) * (1 - clamp((s - COLD.col[0]) / .15));             // the count, once the grid is in view
+  const ca = clamp((s - 1.2) / .25) * (1 - clamp((s - COLD.col[0]) / .15));            // the count, once the grid is in view
   if (ca > 0) { x.globalAlpha = ca; const landed = g >= 1, sc = landed ? lerp(1.15, 1, ease((s - COLD.grid[1]) / .3)) : 1;
-    big(`${filled < 10 ? filled.toFixed(1) : Math.round(filled)} years`, 540, GY + 20 * (CELL + GAP) + 92, 84, landed ? "#1d1b17" : "#4a4740", sc); x.globalAlpha = 1; }
+    big(`${filled < 10 ? filled.toFixed(1) : Math.round(filled)} years`, 540, GY + 20 * SPY + 92, 84, landed ? "#1d1b17" : "#4a4740", sc); x.globalAlpha = 1; }
 }
 
 let BEEAT = [60, 780];
@@ -279,7 +299,7 @@ function draw(s) {
         if (s < AHA.q && k === built(s) && k > 0) hi = true;
         if (aha && k === 8 && s >= UPS + UPD) { hi = true; sc = pop((s - UPS - UPD) / .3) + .06; }
         if (aha && k === 2 && s >= BES + BED) { sub = true; sc = pop((s - BES - BED) / .3) + .06; }
-        if (rest) { const q = asked(s); if (q > 0) { hi = k === Q[q][1] + 1; sub = k === Q[q][0]; if (hi || sub) sc = pop((s - PQ[q - 1]) / .25) + .06; } }
+        if (rest && s >= EXT) { hi = k === 9; sub = k === 1; if (hi || sub) sc = pop((s - EXT) / .3) + .06; }
         x.save(); x.translate(lx, TY + 27); x.scale(sc, sc);
         x.fillStyle = hi ? "#ffd21f" : sub ? "#ff6fb5" : "#1d1b17"; x.fillRect(-w / 2, -27, w, 54);
         x.font = NF(28); x.textAlign = "center"; x.fillStyle = hi || sub ? "#1d1b17" : "#f2ede2"; x.fillText(String(P[k]), 0, 10); x.restore(); }
@@ -294,12 +314,12 @@ function draw(s) {
   }
   // ---- the bee (its own layer: it stays while the stage leaves) ----
   if (s >= MSG - .1 && s < FLY) {                                                    // then it flies to the message and waits there
-    const c0 = cam(MSG - .1), b0 = beePos(MSG - .1), p = (s - MSG + .1) / .8, [sx, sy] = s < END ? hopTo(toScreen(c0, b0[0], b0[1]), [860, 470], p, 120) : hopTo([860, 470], [960, 880], (s - END) / .5, 60);
+    const c0 = cam(MSG - .1), b0 = beePos(MSG - .1), p = (s - MSG + .1) / .8, [sx, sy] = hopTo(toScreen(c0, b0[0], b0[1]), [960, 900], p, -60);
     x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; bee(sx, sy + Math.sin(s * 7) * 4 * clamp(p), lerp(9 * c0.z, 8, ein(p)), s); BEEAT = [sx, sy]; }
   else if (s >= T0 && s < MSG - .1) { const [bx, by] = beePos(s), sh = s >= PS.t0 ? Math.sin(s * 7) * 4 : 0;
     const ba = s < OUT ? clamp((s - T0 - .3) / .3) : s < PS.t0 ? 1 - clamp((s - OUT - .5) / .2) : clamp((s - PS.t0) / .15);
     x.setTransform(c.z, 0, 0, c.z, 540 - c.cx * c.z, 1080 - c.cy * c.z);
-    x.globalAlpha = ba * (1 - .7 * cmpDim); bee(bx, by + sh, 9, s);
+    x.globalAlpha = ba * (1 - cmpDim); bee(bx, by + sh, 9, s);
     const sc = toScreen(c, bx, by + sh); BEEAT = sc; }
   x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1;
 
@@ -307,7 +327,7 @@ function draw(s) {
   const NY = 640;
   const zone = (a, fn) => { if (a <= 0) return; x.globalAlpha = a; fn(); x.globalAlpha = 1; };
   // brute force, by hand: the sum grows, the terms under it
-  zone(clamp((s - Q1.t) / .2) * (1 - clamp((s - BLUR + .3) / .25)), () => {
+  zone(clamp((s - Q1.t) / .2) * (1 - clamp((s - BLUR + .15) / .2)), () => {
     const terms = BF.filter((e) => e.q === 0 && e.t <= s).map((e) => A[e.i]); if (!terms.length) return;
     const sum = terms.reduce((a, b) => a + b, 0), done = s >= QT[0][1] - .02, last = BF.filter((e) => e.q === 0 && e.t <= s).pop();
     big(String(sum), 540, NY, 170, done ? "#1d1b17" : "#8a8476", done ? back((s - QT[0][1]) / .3) : .96 + .04 * ease((s - last.t) / .1));
@@ -318,7 +338,9 @@ function draw(s) {
     big(String(n), 540, NY, 170, s >= STOP ? "#1d1b17" : "#8a8476", s >= STOP ? back((s - STOP) / .3) : 1);
     mono(s >= STOP ? "additions, for 6 questions" : `additions · question ${cq.q + 1} of 6`, 540, NY + 62, "#6b665b", 32); });
   // the bee's running total: one addition each
-  zone(clamp((s - wt(1)) / .15) * (1 - clamp((s - AHA.q) / .25)), () => { const k = Math.max(1, built(s));
+  const fastPart = built(s) >= 4 && built(s) < N;                                     // the quick ones: no flipping numbers to chase
+  zone(clamp((s - wt(4) - .1) / .2) * (1 - clamp((s - wt(N)) / .15)), () => big("+ one addition per day", 540, NY - 20, 44, "#8a8476"));
+  zone(clamp((s - wt(1)) / .15) * (1 - clamp((s - AHA.q) / .25)) * (fastPart ? 1 - clamp((s - wt(4)) / .12) : 1), () => { const k = Math.max(1, built(s));
     eq([[`${P[k - 1]} + ${A[k - 1]} = `, "#1d1b17"], [String(P[k]), "#b38a00"]], NY, 120, .94 + .06 * back((s - wt(k)) / .2)); });
   // the climax: 31 and 4 leave the row, meet, and become 27
   if (s >= F31 && s < AHA.rest) {
@@ -335,17 +357,17 @@ function draw(s) {
     const ra = clamp((s - AHA.land) / .12) * (1 - clamp((s - AHA.rest + .1) / .3));
     if (ra > 0) { x.globalAlpha = ra; big("27", 540, NY + 20, 230, "#1d1b17", back((s - AHA.land) / .35)); mono("days 2 to 7", 540, NY + 84, "#6b665b", 32); x.globalAlpha = 1; }
   }
-  // every other question: one subtraction
-  zone(clamp((s - PQ[0]) / .15) * (1 - clamp((s - CMP) / .25)), () => { const q = Math.max(1, asked(s)), [l, r] = Q[q];
-    eq([[`${P[r + 1]} − ${P[l]} = `, "#1d1b17"], [String(P[r + 1] - P[l]), "#d23f87"]], NY, 120, .94 + .06 * back((s - PQ[q - 1]) / .2));
-    mono(`day ${l} to day ${r}`, 540, NY + 56, "#6b665b", 30); });
+  // one more range, the same way
+  zone(clamp((s - EXE) / .2) * (1 - clamp((s - CMP) / .25)), () => {
+    eq([["36 − 3 = ", "#1d1b17"], ["33", "#d23f87"]], NY, 120, .94 + .06 * back((s - EXE) / .3)); mono("day 1 to day 8", 540, NY + 56, "#6b665b", 30); });
   // the comparison, once
   zone(clamp((s - CMP - .1) / .25) * (1 - clamp((s - YOUR) / .3)), () => {
     const n38 = Math.round(38 * ease((s - CMP - .1) / .7)), in16 = clamp((s - CMP - .95) / .12);
     big(String(n38), 300, NY + 30, 190, "#8a8476"); chip("BRUTE FORCE · additions", 300, NY + 70, "#1d1b17", "#f2ede2", 24);
     const sk = ease((s - CMP - 1.25) / .3); if (sk > 0) { x.fillStyle = "#d23f87"; x.fillRect(300 - 130, NY - 52, 260 * sk, 10); }
     if (in16 > 0) { x.globalAlpha = in16; big("16", 780, NY + 30, 190, "#1d1b17", back((s - CMP - .95) / .3)); chip("PREFIX SUMS · steps", 780, NY + 70, "#1d1b17", "#ffd21f", 24);
-      mono(`${N} additions + ${Q.length} subtractions`, 780, NY + 156, "#6b665b", 22); } });
+      mono(`${N} additions + ${Q.length} subtractions`, 780, NY + 156, "#6b665b", 22); }
+    x.globalAlpha = clamp((s - CMP - 1.6) / .3) * clamp((s - CMP - .1) / .25) * (1 - clamp((s - YOUR) / .3)); mono("brute force: O(n·q) · prefix sums: O(n + q)", 540, NY + 230, "#d23f87", 26, "center", 600); });
   // your turn
   zone(clamp((s - YOUR - .2) / .25) * (1 - clamp((s - MSG + .2) / .3)), () => {
     big("?", 540, NY + 30, 220, "#d23f87", .9 + .1 * pop((s - YOUR - .2) / .4)); mono("use the running totals", 540, NY + 86, "#6b665b", 30); });
@@ -359,9 +381,9 @@ function draw(s) {
   const tOut = clamp((s - OUT) / .3);
   show("top1", clamp((s - T0) / .25) * (1 - tOut), 1, -40 * ease(tOut));
   show("h-a", clamp((s - T0 - .1) / .3) * (1 - tOut), .97 + .03 * ease((s - T0) / 1.5), -60 * ease(tOut));
-  lines("c-bf1", s, OUT + .15, BLUR - .25); lines("c-bf2", s, BLUR - .25, PS.t0); lines("c-ps", s, PS.t0, AHA.q);
+  lines("c-bf1", s, OUT + .15, BF2); lines("c-bf2", s, BF2, PS.t0); lines("c-ps", s, PS.t0, AHA.q);
   lines("c-a1", s, AHA.q, AHA.up); lines("c-a2", s, AHA.up, AHA.before); lines("c-a3", s, AHA.before, AHA.take); lines("c-a4", s, AHA.take, AHA.rest);
-  lines("c-r", s, AHA.rest, CMP); lines("c-c", s, CMP, YOUR); lines("c-y", s, YOUR, MSG);
+  lines("c-ex", s, EX, CMP); lines("c-c", s, CMP, YOUR); lines("c-y", s, YOUR, MSG);
   lines("h-f", s, MSG + .15, END, .18); lines("t-end", s, END + .1, 99, .2);
   show("t-share", clamp((s - END - .7) / .35), 1, 20 * (1 - ease((s - END - .7) / .35)));
 }

@@ -962,3 +962,72 @@ at(film_phrase(27.21, 2.69, 1.4) * 1.0, X["end"] - .3, d4v)
 at(bee_sting(.7), X["fly"], d4v); at(wings(1.6, .6), X["fly"], d4v); at(bee_sting(), X["fly"] + 1.6, d4v)
 write(os.path.join(out, "day3-v4.wav"), d4v[: int(28 * SR)])
 print("wrote day3-v4.wav", round(BF4[-1], 2))
+
+# day 3, v5 (brand/instagram/day3.html, 40.5 s; v4's sound stays day3-v4.wav): the silent-explainer cut. Read, then watch:
+# every caption gets its reading time before anything moves, so every sound sits later. The cold open is new: each year
+# is a desk calendar that tears its page off, so the years are a riffle of paper flicks, one per flying page, speeding up
+# with the eased fill. The rest is v4's sound, re-timed: the bee's slow totals ring, the quick ones tick; no quick questions.
+def flick(v=1.0):
+    n = int(.045 * SR); t = np.arange(n) / SR
+    y = sosfilt(butter(2, [2200, 7000], "bandpass", fs=SR, output="sos"), rng.uniform(-1, 1, n))
+    return y * np.exp(-t / .012) * .5 * v
+Y5 = 10000000000 / (365.25 * 86400); G5 = (.05, 2.0)
+def tk5(k):
+    v = k / Y5; u = (v / 2) ** .5 if v < .5 else 1 - (2 * (1 - v)) ** .5 / 2
+    return G5[0] + (G5[1] - G5[0]) * u
+BF5, QT5, t = [], [], 6.7
+for q, (l, r) in enumerate(Q3):
+    if q == 1: t = 11.1
+    pace = .4 if q == 0 else .05; t0 = t
+    for i in range(l, r + 1): BF5.append(t); t += pace
+    QT5.append((t0, t)); t += .04 if q >= 1 else 0
+wt5 = lambda k: [15.0, 15.6, 16.2][k - 1] if k <= 3 else 16.8 + (k - 4) * .18
+Z = dict(t0=2.9, out=4.9, bf2=9.9, blur=11.1, stop=BF5[-1] + .1, ps=13.6, q=18.6, up=20.8, before=23.9, take=26.4, land=28.05,
+         ex=29.8, cmp=32.9, your=35.6, end=39.4, fly=40.2)
+UPS5, BES5 = Z["up"] + .7, Z["before"] + .9
+d5 = np.zeros(int(43 * SR))
+at(drum(.5), 0, d5); at(epiano(NOTE["C3"], 1.2, .8), 0, d5)                                             # frame 0
+for k in range(0, 317, 2): at(flick(.5 + .3 * rng.uniform()), tk5(k) + .2, d5)                         # the pages tear off
+n = int(1.9 * SR); tt = np.arange(n) / SR
+at(np.sin(2 * np.pi * np.cumsum(55 + 40 * (tt / 1.9)) / SR) * np.clip(tt / .3, 0, 1) * np.clip((1.9 - tt) / .1, 0, 1) * .05, .1, d5)   # a low rise under it
+at(drum(.4), 2.0, d5); at(glock(NOTE["E6"], 1.0, .7), 2.05, d5)                                         # 317 years
+at(glide(520, 240, .3, .5), 2.6, d5); at(click(1.0, True) * .15, 2.88, d5)                              # the years fall into a line
+for k, nn in enumerate(("G4", "C5", "D5", "G5")): at(marimba(NOTE[nn], 1.0, .6), Z["t0"] + .05 + k * .1, d5)
+for i in range(10):
+    for j in range(A3[i]): at(coin3(1900 + 60 * i + 25 * j, .2), Z["t0"] + .1 + i * .07 + j * .035 + .16, d5)
+at(air(.9), Z["out"] + .1, d5)                                                                           # push in
+for k, t0 in enumerate(BF5): at(coin3(1568, .55 if k < 6 else .33), t0 + (.07 if k < 6 else 0), d5); at(click(1.0, True) * .08, t0, d5)
+at(epiano(NOTE["E3"], .6, .8), QT5[0][1] - .03, d5)
+at(air(.9, .8), Z["bf2"], d5)                                                                            # pull out
+at(shepard(Z["stop"] - Z["blur"], .9, 1.0), Z["blur"], d5)                                               # again, and again
+at(drum(.45), Z["stop"], d5)                                                                             # dead stop
+at(glide(400, 800, .35, .8), Z["ps"], d5); at(air(.8, .7), Z["ps"], d5); at(wings(4.3, .18), Z["ps"] + .1, d5)
+for k in range(1, 11): at(marimba(NOTE[SC3[k - 1]], 1.0 if k <= 3 else .7, .85 if k <= 3 else .6), wt5(k), d5); at(click(1.3, True) * .08, wt5(k), d5)
+at(air(.8, .7), Z["q"], d5)
+for k, nn in enumerate(("G4", "C5")): at(marimba(NOTE[nn], 1.0, .7), Z["q"] + .15 + k * .25, d5)        # same question
+at(air(1.0, .6), Z["up"] + .5, d5)
+for k, nn in enumerate(("C5", "D5", "E5", "G5", "A5", "C6", "D6", "E6")):
+    at(marimba(NOTE[nn], .9, .8), UPS5 + 1.0 * (1 - (1 - (k + .5) / 8) ** (1 / 3)), d5)
+at(glock(NOTE["E6"], 1.2, .8), UPS5 + 1.0, d5)                                                          # 31
+at(glide(500, 900, .45, .35), Z["up"] + 1.9, d5)                                                         # it rises out of the row
+at(air(.8, .8), Z["before"] + .1, d5); at(glide(700, 500, .35, .4), Z["before"] + .1, d5)
+for k, nn in enumerate(("A4", "E4")): at(epiano(NOTE[nn], .7, .8), BES5 + k * .25, d5)
+at(glock(NOTE["B5"], .9, .7), BES5 + .6, d5)                                                            # 4
+at(glide(500, 900, .45, .35), Z["before"] + 1.7, d5)
+at(woodblock(.5, 900), Z["take"] + .05, d5); at(air(.8, .6), Z["take"], d5)                             # minus · take it away
+at(glide(600, 260, .4, .6), Z["take"] + .1, d5)
+for k in range(4): at(coin3(2093 - 120 * k, .35), Z["take"] + .15 + k * .06, d5)
+at(aha_chime(), Z["land"], d5); at(coin3(2637, .7), Z["land"], d5)                                       # … silence … 27
+for k, nn in enumerate(("A4", "E4")): at(epiano(NOTE[nn], .6, .7), Z["ex"] + 1.0 + k * .12, d5)     # days 1 to 8: 36 and 3
+at(coin3(2637, .5), Z["ex"] + 1.5, d5); at(glock(NOTE["G5"], 1.0, .5), Z["ex"] + 1.5, d5)               # 33
+for k in range(14): at(woodblock(.3, 640 + 10 * k), Z["cmp"] + .1 + .7 * (1 - (1 - (k + .5) / 14) ** (1 / 3)), d5)   # 38 rattles up
+for nn in ("C5", "E5", "G5", "C6"): at(marimba(NOTE[nn], 1.4, .6), Z["cmp"] + .95, d5)                 # 16
+at(glide(900, 400, .25, .3), Z["cmp"] + 1.25, d5)                                                        # 38 struck out
+at(air(1.0, .7), Z["your"], d5)
+for k, nn in enumerate(("G4", "D5")): at(marimba(NOTE[nn], 1.0, .7), Z["your"] + .3 + k * .25, d5)    # your turn
+for k in range(8): at(woodblock(.28, 700 if k % 2 else 620), Z["your"] + .9 + k * .3, d5)              # thinking time
+at(air(.8, .6), Z["end"] - .15, d5)
+at(film_phrase(27.21, 2.69, 1.4) * 1.0, Z["end"] - .3, d5)
+at(bee_sting(.7), Z["fly"], d5); at(wings(1.6, .6), Z["fly"], d5); at(bee_sting(), Z["fly"] + 1.6, d5)
+write(os.path.join(out, "day3-v5.wav"), d5[: int(42.5 * SR)])
+print("wrote day3-v5.wav", round(Z["stop"], 2))
