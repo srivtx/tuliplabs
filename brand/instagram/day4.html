@@ -71,10 +71,10 @@ const CC = { k: "#4a4740", w: "#b9b3a6" };
 const NF = (px) => `600 ${px}px "IBM Plex Mono"`;
 const NB = {}; ["closed", "open", "write", "written"].forEach((k) => { NB[k] = new Image(); NB[k].src = `art/day4-notebook-${k}.png`; });
 
-// ---------- the clock: one entry per spoken phrase (estimates until the voice exists, then Whisper) ----------
-const W = { hook: 0, fibo: 2.5, toget: 5.6, again: 9.6, forgets: 13.0, five: 14.4, calls25: 16.4, notebook: 18.4, once: 19.6,
-  eleven: 22.8, forty: 25.3, laptop: 27.6, withnb: 30.0, instant: 31.6, msg: 33.0, turn: 35.6, end: 39.4 };
-const DUR = 44.5;
+// ---------- the clock: where each spoken phrase starts in voice/day4-edit.wav ----------
+const W = { hook: 0, fibo: 2.90, toget: 6.18, again: 10.56, forgets: 13.48, five: 14.48, calls25: 16.97, notebook: 19.77, once: 20.76,
+  eleven: 25.11, forty: 27.82, laptop: 31.20, withnb: 32.74, instant: 35.34, msg: 36.42, turn: 38.77, end: 41.7 };     // voice/day4-edit.wav (take 2)
+const DUR = 46.5;
 
 const cv = document.getElementById("cv"), x = cv.getContext("2d");
 const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v)) ** 3, lerp = (a, b, t) => a + (b - a) * t;
@@ -277,7 +277,8 @@ function draw(s) {
       big(fmt(calls), 330, 1468, 54, g >= 1 ? "#1d1b17" : "#8a8476"); mono(`calls · ${secs.toFixed(1)} s`, 330, 1516, "#6b665b", 28);
       const la = clamp((s - W.withnb) / .3);
       if (la > 0) { x.globalAlpha = a * la; mono("with a notebook", 860, 1390, "#d23f87", 30, "center", 600);
-        big("79", 860, 1468, 54, "#d23f87"); mono("calls · 0.00002 s", 860, 1516, "#6b665b", 28); }
+        big("79", 860, 1468, 54, "#d23f87"); mono("calls", 860, 1516, "#6b665b", 28);
+        const ia = clamp((s - W.instant) / .2); if (ia > 0) { x.globalAlpha = a * ia; big("0.00002 s", 860, 1580, 40, "#d23f87", back((s - W.instant) / .35)); } }
       x.globalAlpha = a * clamp((s - W.laptop) / .3); mono("fib(40) · Python 3.13, the same laptop", 540, 590, "#9c9584", 24);
       x.globalAlpha = 1; }
     ladder(s, a);
@@ -313,8 +314,8 @@ function draw(s) {
   }
   // 11 calls, 7 new answers
   zone(clamp((s - W.eleven - .1) / .25) * (1 - clamp((s - W.forty + .1) / .25)), () => {
-    big("11", 870, 1010, 120, "#1d1b17", back((s - W.eleven - .1) / .35)); mono("calls", 870, 1056, "#6b665b", 28);
-    const b = clamp((s - W.eleven - .6) / .25); if (b > 0) { x.globalAlpha *= b; big("7", 870, 1230, 120, "#b38a00", back((s - W.eleven - .6) / .35)); mono("new answers", 870, 1276, "#6b665b", 28); } });
+    big("11", 200, 1010, 120, "#1d1b17", back((s - W.eleven - .1) / .35)); mono("calls", 200, 1056, "#6b665b", 28);
+    const b = clamp((s - W.eleven - .6) / .25); if (b > 0) { x.globalAlpha *= b; big("7", 200, 1230, 120, "#b38a00", back((s - W.eleven - .6) / .35)); mono("new answers", 200, 1276, "#6b665b", 28); } });
   // your turn
   zone(clamp((s - W.turn - .2) / .25) * (1 - clamp((s - W.end + .2) / .3)), () => {
     x.save(); x.translate(540, 1000); const k = back((s - W.turn - .2) / .4); x.scale(1.9 * k, 1.9 * k);
