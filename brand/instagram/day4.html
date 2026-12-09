@@ -104,6 +104,7 @@ const EV = [];
 { const t0 = W.toget + .9, t1 = W.forgets - .35; let slow = 0, w = [];       // the first dive down the left side is slow; the rest quicker
   EV.forEach((e, i) => { const sl = e.k === "call" && slow < 6; if (sl) slow++; w.push(sl ? 3.2 : 1); });
   const sum = w.reduce((a, b) => a + b, 0); let t = t0; EV.forEach((e, i) => { e.t = t; t += (t1 - t0) * w[i] / sum; }); }
+const CALLIX = {}; EV.filter((e) => e.k === "call").forEach((e, i) => CALLIX[e.path] = i);
 const tCall = {}, tRet = {}; EV.forEach((e) => (e.k === "call" ? tCall : tRet)[e.path] = e.t);
 function activeAt(s) { let a = null; for (const e of EV) { if (e.t > s) break; a = e; } return a; }
 function stackAt(s) { const st = []; for (const e of EV) { if (e.t > s) break; if (e.k === "call") st.push(e.path); else st.pop(); } return st; }
@@ -114,6 +115,7 @@ const SPINE = ["", "L", "LL", "LLL", "LLLL", "LLLLL", "LLLLR"];
 const HITS = ["LLLR", "LLR", "LR", "R"];
 const MEMO = [["w", "LLLLL"], ["w", "LLLLR"], ["w", "LLLL"], ["r", "LLLR"], ["w", "LLL"], ["r", "LLR"], ["w", "LL"], ["r", "LR"], ["w", "L"], ["r", "R"], ["w", ""]];
 { const t0 = W.once + .2, t1 = W.eleven - .1; MEMO.forEach((m, i) => m.push(t0 + (t1 - t0) * (i / MEMO.length) ** .85)); }
+const ENTRY = { 1: 0, 0: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 };                          // which line of the notebook holds fib(n)
 const tMemo = {}; MEMO.forEach(([k, p, t]) => tMemo[p] = t);
 const under = (p, q) => q.length > p.length && q.startsWith(p);                // q is inside p's branch
 const fallT = (q) => { for (const h of HITS) if (under(h, q)) return tMemo[h] + .25; return Infinity; };
@@ -129,7 +131,7 @@ const WIDE = { cx: 540, cy: 1290, z: 1 };
 const ROW = { cx: 540, cy: 1060, z: 1 };
 function diveCam(s) { const st = stackAt(s); let m = 0, mx = 0, n = 0;            // follow the newest card on the stack, smoothed
   for (let j = 0; j < 6; j++) { const q = stackAt(s - .5 + j * .1), top = q[q.length - 1] ?? ""; m += NODE[top].y; mx += NODE[top].x; n++; }
-  return { cx: Math.min(820, Math.max(260, mx / n)), cy: m / n + 60, z: 1.55 }; }
+  return { cx: Math.min(820, Math.max(260, mx / n)), cy: m / n - 40, z: 1.72 }; }
 const SHOTS = [
   [0, 0, () => ROW],
   [W.toget + .2, 1.0, () => ({ cx: 540, cy: 1000, z: 1.4 })],                // the 8 lifts and becomes fib(6)
@@ -171,21 +173,30 @@ const GRAIN = document.createElement("canvas"); GRAIN.width = 1080; GRAIN.height
 { const g = GRAIN.getContext("2d"); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let k = 0; k < 90000; k++) { g.fillStyle = rnd() < .5 ? "rgba(29,27,23,.05)" : "rgba(255,255,255,.08)"; g.fillRect(Math.floor(rnd() * 540) * 2, Math.floor(rnd() * 960) * 2, 2, 2); } }
 
-// ---------- fib(40): the forgetful tree as a haze, the notebook as a ladder ----------
-function haze(s, a) {
-  const g = clamp((s - W.forty - .2) / 2.6);                                      // it keeps branching
-  const depth = 2 + g * 12; x.save(); x.globalAlpha = a; x.lineCap = "round";
-  (function br(px, py, ang, len, d) { if (d > depth) return; const f = clamp(depth - d);
-    const ex = px + Math.sin(ang) * len * f, ey = py + Math.cos(ang) * len * f;
-    x.strokeStyle = `rgba(74,71,64,${.75 - d * .04})`; x.lineWidth = Math.max(.6, 4.5 - d * .32); x.beginPath(); x.moveTo(px, py); x.lineTo(ex, ey); x.stroke();
-    if (f < 1) return; br(ex, ey, ang - .52 + d * .012, len * .8, d + 1); br(ex, ey, ang + .44 - d * .01, len * .74, d + 1); })(330, 640, 0, 122, 0);
+// ---------- fib(40): the forgetful version's calls pile up as cards; the notebook's stack up neatly ----------
+const HB = 1300, HK = 1325, HCOL = 50, HW = 13, HSTEP = 7.2;                     // 1 card = 250,000 calls → 1,325 cards
+const HEAP = []; { let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const h = Array(HCOL).fill(0);
+  for (let k = 0; k < HK; k++) { let u = 0; for (let j = 0; j < 4; j++) u += rnd(); let c = Math.round(HCOL / 2 - .5 + (u - 2) * 4.2); c = Math.max(0, Math.min(HCOL - 1, c));
+    for (let it = 0; it < 40; it++) { const l = c > 0 ? h[c - 1] : 99, r = c < HCOL - 1 ? h[c + 1] : 99, gl = h[c] - l > 2, gr = h[c] - r > 2; if (gl && gr) c += rnd() < .5 ? -1 : 1; else if (gl) c--; else if (gr) c++; else break; }   // it slides off a steep side
+    const g = (k / HK) ** (1 / 3); HEAP.push({ x: 340 + (c - HCOL / 2 + .5) * HW + (rnd() - .5) * 8, y: HB - h[c] * HSTEP - 6, r: (rnd() - .5) * .7, sh: rnd(), t: W.forty + .2 + 2.6 * g, f: .3 + rnd() * .2 }); h[c]++; } }
+function heap(s, a) { if (a <= 0) return; x.save(); x.globalAlpha = a;
+  x.fillStyle = "#cfc6b1"; x.fillRect(20, HB + 2, 640, 5);
+  for (const k of HEAP) { const p = (s - k.t + k.f) / k.f; if (p <= 0) continue;
+    const y = p >= 1 ? k.y : lerp(420, k.y, p * p);                                // falls in from above, then rests
+    x.globalAlpha = a * clamp(p * 4);
+    x.save(); x.translate(k.x, y); x.rotate(p >= 1 ? k.r : k.r * 3 * (1 - p));
+    x.fillStyle = k.sh < .7 ? "#fbf8f1" : k.sh < .9 ? "#e9e2d3" : "#d9d0bf"; x.fillRect(-10, -6, 20, 12);
+    x.strokeStyle = "#4a4740"; x.lineWidth = 1.4; x.strokeRect(-10, -6, 20, 12); x.restore(); }
   x.restore(); }
-function ladder(s, a) {
-  const g = clamp((s - W.withnb - .1) / 1.0), n = Math.round(g * 41); if (a <= 0) return;
-  x.save(); x.globalAlpha = a; const X = 860, Y0 = 640, H = 640;
-  x.fillStyle = "#1d1b17"; x.fillRect(X - 30, Y0, 5, H * g); x.fillRect(X + 25, Y0, 5, H * g);
-  for (let k = 0; k < n; k++) { const y = Y0 + 8 + k * (H - 16) / 40; x.fillStyle = k === n - 1 && g < 1 ? "#ff6fb5" : "#d23f87"; x.fillRect(X - 30, y, 60, 4); }
-  if (g > 0) bee(X + 66, Y0 + H * g - 10 + Math.sin(s * 6) * 4, 7, s);
+const TOWER = [...Array(79)].map((_, k) => W.withnb + .1 + k / 79 * 1.0);              // 1 card = 1 call → 79 cards
+function tower(s, a) { if (a <= 0) return; x.save(); x.globalAlpha = a; const X = 860, ST = 1.7;   // a small, neat deck: one thin card per call
+  x.fillStyle = "#cfc6b1"; x.fillRect(790, HB + 2, 140, 5);
+  let top = HB; TOWER.forEach((t, k) => { const p = (s - t + .22) / .22; if (p <= 0) return; const ly = HB - (k + 1) * ST, y = p >= 1 ? ly : lerp(900, ly, p * p);
+    x.globalAlpha = a * clamp(p * 4); x.fillStyle = "#1d1b17"; x.fillRect(X - 36, y, 72, ST); x.fillStyle = k % 2 ? "#ffd21f" : "#f4c430"; x.fillRect(X - 35, y + .3, 70, ST - .6);
+    if (p >= 1) top = ly; });
+  x.globalAlpha = a; if (top < HB) { x.fillStyle = "#ffd21f"; x.fillRect(X - 36, top - 22, 72, 22); x.strokeStyle = "#1d1b17"; x.lineWidth = 2; x.strokeRect(X - 36, top - 22, 72, 22);
+    x.font = NF(15); x.textAlign = "center"; x.fillStyle = "#1d1b17"; x.fillText("fib(40)", X, top - 6); }
+  if (s >= TOWER[0]) bee(X, top - 52 + Math.sin(s * 6) * 4, 7, s);
   x.restore(); }
 
 let BEEAT = [60, 780];
@@ -210,16 +221,21 @@ function draw(s) {
       x.globalAlpha = a; tile(rowX(i), RY, FIB[i], st, sc); }
     // a little + between the two being added
     const cur = [2, 3, 4, 5, 6].find((k) => s >= MAKE(k) && s < MAKE(k) + .42);
-    if (cur !== undefined && s < W.toget) { x.globalAlpha = rowA; mono("+", (rowX(cur - 2) + rowX(cur - 1)) / 2, RY + 104, "#d23f87", 44, "center", 600);
-      mono("=", (rowX(cur - 1) + rowX(cur)) / 2, RY + 104, "#6b665b", 44, "center", 600); }
+    if (cur !== undefined && s < W.toget) { const q = ease((s - MAKE(cur) + .12) / .3), y0 = RY + RW / 2 + 10;
+      x.globalAlpha = rowA; x.strokeStyle = "#d23f87"; x.lineWidth = 4; x.lineCap = "round";
+      [cur - 2, cur - 1].forEach((j) => { const ax = rowX(j), bx = rowX(cur), cx = (ax + bx) / 2, cy = y0 + 46 + (cur - j) * 26;
+        x.beginPath(); for (let u = 0; u <= q + 1e-6; u += .04) { const px = (1 - u) ** 2 * ax + 2 * (1 - u) * u * cx + u * u * bx, py = (1 - u) ** 2 * y0 + 2 * (1 - u) * u * cy + u * u * y0; u ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); });
+      mono("+", (rowX(cur - 2) + rowX(cur - 1)) / 2 + 30, y0 + 70, "#d23f87", 36, "center", 600); }
     const ga = rowA * (1 - clamp((s - W.fibo + .2) / .4));                        // frame 0: the 25 calls, small, hanging under the 8
     if (ga > 0) { const mp = (o) => [540 + (o.x - 540) * .62, RY + 150 + o.d * 74];
       x.globalAlpha = ga * .55; x.strokeStyle = "#1d1b17"; x.lineWidth = 2.5;
       x.beginPath(); x.moveTo(rowX(6), RY + RW / 2 + 4); x.lineTo(rowX(6), RY + 110); x.lineTo(mp(NODE[""])[0], RY + 110); x.lineTo(mp(NODE[""])[0], RY + 136); x.stroke();
       PATHS.forEach((p) => { if (!p) return; const [ax, ay] = mp(NODE[p.slice(0, -1)]), [bx, by] = mp(NODE[p]); x.beginPath(); x.moveTo(ax, ay + 14); x.lineTo(bx, by - 14); x.stroke(); });
-      PATHS.forEach((p) => { const [mx, my] = mp(NODE[p]); x.globalAlpha = ga * .14; x.fillStyle = "#1d1b17"; x.fillRect(mx - 21, my + 14, 42, 4);
-        x.globalAlpha = ga * (NODE[p].n === 2 ? .95 : .7); x.fillStyle = NODE[p].n === 2 ? "#ff6fb5" : "#fbf8f1"; x.fillRect(mx - 22, my - 14, 44, 28);
-        x.strokeStyle = "#1d1b17"; x.lineWidth = 2; x.strokeRect(mx - 22, my - 14, 44, 28); }); }
+      PATHS.forEach((p) => { const [mx, my] = mp(NODE[p]), rp = (s - 1.45 - CALLIX[p] * .045) / .28, sc = rp > 0 && rp < 1 ? 1 + Math.sin(rp * Math.PI) * .35 : 1;
+        x.save(); x.translate(mx, my); x.scale(sc, sc);
+        x.globalAlpha = ga * .14; x.fillStyle = "#1d1b17"; x.fillRect(-21, 14, 42, 4);
+        x.globalAlpha = ga * (NODE[p].n === 2 ? .95 : .7); x.fillStyle = NODE[p].n === 2 ? "#ff6fb5" : rp > 0 && rp < 1 ? "#ffd21f" : "#fbf8f1"; x.fillRect(-22, -14, 44, 28);
+        x.strokeStyle = "#1d1b17"; x.lineWidth = 2; x.strokeRect(-22, -14, 44, 28); x.restore(); }); }
     x.globalAlpha = 1; x.setTransform(1, 0, 0, 1, 0, 0);
   }
 
@@ -233,7 +249,8 @@ function draw(s) {
       if (s < born + .05) return; let a = clamp((s - born) / .25) * (s < tCall[p] ? .3 : .7);
       const ft = fallT(p); if (s >= ft) a *= 1 - clamp((s - ft) / .35);
       if (a <= 0) return; const [ax, ay] = nodePos(par, s), [bx, by] = nodePos(p, s), dy = s >= ft ? ease((s - ft) / .6) * 260 : 0;
-      x.globalAlpha = a * treeA; x.strokeStyle = "#1d1b17"; x.lineWidth = 3; x.beginPath(); x.moveTo(ax, ay + CHT / 2); x.lineTo(bx, by - CHT / 2 + dy); x.stroke(); });
+      const fd = clamp((s - W.five) / .3) * (1 - clamp((s - W.notebook + .3) / .4));
+      x.globalAlpha = a * treeA * (1 - .5 * fd); x.strokeStyle = "#1d1b17"; x.lineWidth = 3; x.beginPath(); x.moveTo(ax, ay + CHT / 2); x.lineTo(bx, by - CHT / 2 + dy); x.stroke(); });
     // then the cards
     PATHS.forEach((p) => {
       const par = p ? p.slice(0, -1) : null, ghostT = par === null ? W.toget : tCall[par], callT = tCall[p], retT = tRet[p];
@@ -254,7 +271,13 @@ function draw(s) {
         else { o.val = undefined; o.fill = "#fbf8f1"; }
         const ft = fallT(p); if (s >= ft) { const f = (s - ft) / .6; py += ease(f) * 260 + f * f * 120; o.rot = (NODE[p].lx % 2 ? .3 : -.3) * ease(f); o.a *= 1 - clamp((f - .3) / .5); }
       }
+      const fd = clamp((s - W.five) / .3) * (1 - clamp((s - W.notebook + .3) / .4)); if (fd > 0 && NODE[p].n !== 2) o.a *= 1 - .5 * fd;   // focus on the repeats
       o.a *= treeA; card(p, s, px, py, o); });
+    for (let k = 1; k < TWOS.length; k++) { const t = W.five + .35 + k * .28, q = ease((s - t + .2) / .22), fa = 1 - clamp((s - W.notebook + .3) / .4);
+      if (q <= 0 || fa <= 0) continue; const [ax, ay] = nodePos(TWOS[k - 1], s), [bx, by] = nodePos(TWOS[k], s), cx = (ax + bx) / 2, cy = Math.max(ay, by) + 70;
+      x.globalAlpha = fa * treeA * .9; x.strokeStyle = "#ff6fb5"; x.lineWidth = 3.5; x.setLineDash([2, 7]); x.lineCap = "round"; x.beginPath();
+      for (let u = 0; u <= q + 1e-6; u += .05) { const px = (1 - u) ** 2 * ax + 2 * (1 - u) * u * cx + u * u * bx, py = (1 - u) ** 2 * (ay + CHT / 2) + 2 * (1 - u) * u * cy + u * u * (by + CHT / 2); u ? x.lineTo(px, py) : x.moveTo(px, py); }
+      x.stroke(); x.setLineDash([]); }
     // the grey cursor: plain recursion taps each call as it is made
     const ca = clamp((s - W.toget - .9) / .3) * (1 - clamp((s - W.forgets + .1) / .3));
     if (ca > 0 && act) { const e = EV.indexOf(act), prev = EV[e - 1] ?? act, m = clamp((s - act.t) / .08);
@@ -262,16 +285,19 @@ function draw(s) {
       x.globalAlpha = ca * treeA; rows(CURSOR, CC, lerp(fx, tx, m) + 16, lerp(fy, ty, m) + 6 + (m >= 1 ? Math.sin(clamp((s - act.t - .08) / .1) * Math.PI) * 6 : 0), 5); }
     // the notebook reads a repeat: a gold thread from the page to the card
     if (s >= W.notebook && s < W.forty) MEMO.forEach(([k, p, t]) => { if (k !== "r") return; const a = clamp((s - t + .15) / .15) * (1 - clamp((s - t - .35) / .3)); if (a <= 0) return;
-      const [px, py] = nodePos(p, s), nb = NBAT(s), inv = [(nb[0] - 540) / c.z + c.cx, (nb[1] - 1080) / c.z + c.cy];
-      x.globalAlpha = a * treeA; x.strokeStyle = "#e0b400"; x.lineWidth = 5; x.beginPath(); x.moveTo(inv[0], inv[1]); x.lineTo(px, py - CHT / 2); x.stroke(); });
+      const [px, py] = nodePos(p, s), nb = NBAT(s), ey = nb[1] - 100 + ENTRY[NODE[p].n] * 33 - 9, ex = nb[0] + 175 + 150, inv = [(ex - 540) / c.z + c.cx, (ey - 1080) / c.z + c.cy];
+      const q = ease((s - t + .15) / .3), tx = lerp(inv[0], px, q), ty = lerp(inv[1], py - CHT / 2, q);
+      x.globalAlpha = a * treeA; x.strokeStyle = "#e0b400"; x.lineWidth = 5; x.lineCap = "round"; x.beginPath(); x.moveTo(inv[0], inv[1]); x.lineTo(tx, ty); x.stroke();
+      x.fillStyle = "#ffd21f"; x.beginPath(); x.arc(tx, ty, 7, 0, 7); x.fill(); });
     x.globalAlpha = 1; x.setTransform(1, 0, 0, 1, 0, 0);
   }
 
   // ---- fib(40) ----
   if (scaleOn > 0) {
     const a = scaleOn * (1 - clamp((s - W.msg + .1) / .4));
-    haze(s, a);
+    heap(s, a);
     if (a > 0) { x.globalAlpha = a;
+      mono("1 card = 250,000 calls", 330, 1340, "#9c9584", 22); if (s >= W.withnb) mono("1 card = 1 call", 860, 1340, "#9c9584", 22);
       const g = clamp((s - W.forty - .2) / 2.6), calls = 331160281 * g ** 3, secs = 18.2 * g;
       mono("forgetful", 330, 1390, "#1d1b17", 30, "center", 600);
       big(fmt(calls), 330, 1468, 54, g >= 1 ? "#1d1b17" : "#8a8476"); mono(`calls · ${secs.toFixed(1)} s`, 330, 1516, "#6b665b", 28);
@@ -281,18 +307,18 @@ function draw(s) {
         const ia = clamp((s - W.instant) / .2); if (ia > 0) { x.globalAlpha = a * ia; big("0.00002 s", 860, 1580, 40, "#d23f87", back((s - W.instant) / .35)); } }
       x.globalAlpha = a * clamp((s - W.laptop) / .3); mono("fib(40) · Python 3.13, the same laptop", 540, 590, "#9c9584", 24);
       x.globalAlpha = 1; }
-    ladder(s, a);
+    tower(s, a);
   }
 
   // a paper header: the tree slides under the caption, never through it
   { const ha = clamp((s - W.toget - .6) / .4) * (1 - scaleOn); if (ha > 0) { x.globalAlpha = ha;
-    const g = x.createLinearGradient(0, 0, 0, 660); g.addColorStop(0, "#f2ede2"); g.addColorStop(.88, "#f2ede2"); g.addColorStop(1, "rgba(242,237,226,0)");
-    x.fillStyle = g; x.fillRect(0, 0, 1080, 660); x.globalAlpha = 1; } }
+    const g = x.createLinearGradient(0, 0, 0, 690); g.addColorStop(0, "#f2ede2"); g.addColorStop(.9, "#f2ede2"); g.addColorStop(1, "rgba(242,237,226,0)");
+    x.fillStyle = g; x.fillRect(0, 0, 1080, 690); x.globalAlpha = 1; } }
   // ---------- the numbers and the notebook (screen space) ----------
   const NY = 530, zone = (a, fn) => { if (a <= 0) return; x.globalAlpha = a; fn(); x.globalAlpha = 1; };
   // the dive: a call counter
   zone(clamp((s - W.toget - 1.0) / .3) * (1 - clamp((s - W.forgets) / .25)), () => {
-    const n = EV.filter((e) => e.k === "call" && e.t <= s).length; big(String(n), 540, NY, 110, "#8a8476", .96 + .04 * ease((s - activeAt(s).t) / .1)); mono(n === 1 ? "call" : "calls", 540, NY + 50, "#6b665b", 30); });
+    const n = EV.filter((e) => e.k === "call" && e.t <= s).length; big(String(n), 540, NY - 20, 96, "#8a8476", .96 + .04 * ease((s - activeAt(s).t) / .1)); mono(n === 1 ? "call" : "calls", 540, NY + 22, "#6b665b", 28); });
   // fib(2), five times
   zone(clamp((s - W.five) / .25) * (1 - clamp((s - W.calls25) / .25)), () => {
     const k = TWOS.filter((p, i) => s >= W.five + .35 + i * .28).length; big(`fib(2) × ${k}`, 540, NY, 84, "#d23f87", k ? pop((s - W.five - .35 - (k - 1) * .28) / .3) : 1); });
@@ -307,6 +333,8 @@ function draw(s) {
     const lines = MEMO.filter(([k, p, t]) => k === "w" && s >= t).map(([k, p]) => p);
     lines.forEach((p, i) => { const t = tMemo[p], a = clamp((s - t) / .2);
       x.globalAlpha = nbA * a; mono(`fib(${NODE[p].n}) = ${FIB[NODE[p].n]}`, nx + 175, ny - 100 + i * 33, "#1d1b17", 26, "left", 600); });
+    MEMO.forEach(([k, p, t]) => { if (k !== "r") return; const ua = clamp((s - t + .2) / .12) * (1 - clamp((s - t - .45) / .3)); if (ua <= 0) return;
+      x.globalAlpha = nbA * ua; x.fillStyle = "#e0b400"; x.fillRect(nx + 172, ny - 100 + ENTRY[NODE[p].n] * 33 + 6, 158 * ease((s - t + .2) / .2), 4); });
     const rd = MEMO.filter(([k, p, t]) => k === "r" && s >= t).length;
     x.globalAlpha = 1;
     const wr = MEMO.filter(([k, p, t]) => k === "w" && s >= t).pop(), hop = wr ? Math.abs(Math.sin(clamp((s - wr[2]) / .3) * Math.PI)) * 14 : 0;
@@ -321,7 +349,19 @@ function draw(s) {
     x.save(); x.translate(540, 1000); const k = back((s - W.turn - .2) / .4); x.scale(1.9 * k, 1.9 * k);
     x.fillStyle = "rgba(29,27,23,.14)"; x.fillRect(-CWD / 2 + 3, CHT / 2, CWD - 3, 6); x.fillStyle = "#fbf8f1"; x.fillRect(-CWD / 2, -CHT / 2, CWD, CHT);
     x.lineWidth = 2.5; x.strokeStyle = "#1d1b17"; x.strokeRect(-CWD / 2, -CHT / 2, CWD, CHT); x.font = NF(21); x.textAlign = "center"; x.fillStyle = "#1d1b17"; x.fillText("fib(7)", 0, 8); x.restore();
-    big("?", 540, 1300, 200, "#d23f87", .9 + .1 * pop((s - W.turn - .5) / .4)); mono("calls · answer in the comments", 540, 1380, "#6b665b", 30); });
+    const ta = clamp((s - W.turn - .5) / .5), kids = [[380, 1180, "fib(6)"], [700, 1180, "fib(5)"]];
+    x.strokeStyle = "#1d1b17"; x.lineWidth = 3; kids.forEach(([kx, ky, lb], j) => { const q = ease((s - W.turn - .45 - j * .15) / .35); if (q <= 0) return;
+      x.globalAlpha = q; x.beginPath(); x.moveTo(540, 1000 + CHT * .95); x.lineTo(lerp(540, kx, q), lerp(1060, ky - 42, q)); x.stroke();
+      x.save(); x.translate(kx, ky); x.scale(1.4, 1.4); x.fillStyle = "#fbf8f1"; x.fillRect(-CWD / 2, -CHT / 2, CWD, CHT); x.strokeRect(-CWD / 2, -CHT / 2, CWD, CHT);
+      x.font = NF(21); x.textAlign = "center"; x.fillStyle = "#1d1b17"; x.fillText(lb, 0, 8); x.restore();
+      x.globalAlpha = q * .35; [-70, 70].forEach((dx) => { x.setLineDash([3, 8]); x.beginPath(); x.moveTo(kx, ky + 46); x.lineTo(kx + dx, ky + 150); x.stroke(); x.setLineDash([]); }); });
+    x.globalAlpha = ta; big("?", 540, 1480, 200, "#d23f87", .9 + .1 * pop((s - W.turn - .9) / .4)); mono("calls · answer in the comments", 540, 1556, "#6b665b", 30); });
+  // the message: the bee rests on the closed notebook, and "Forgetting" gets a hand-drawn line
+  zone(clamp((s - W.msg - .2) / .3) * (1 - clamp((s - W.turn + .1) / .3)), () => {
+    const im = NB.closed, sc = 1.1 * back((s - W.msg - .2) / .5); x.drawImage(im, 540 - im.width * sc / 2, 1290 - im.height * sc / 2, im.width * sc, im.height * sc);
+    bee(540, 1290 - im.height * sc / 2 - 30 + Math.sin(s * 5) * 3, 8, s);
+    const q = ease((s - W.msg - 1.5) / .5); if (q > 0) { x.strokeStyle = "#d23f87"; x.lineWidth = 7; x.lineCap = "round"; x.beginPath();
+      for (let u = 0; u <= q + 1e-6; u += .02) { const px = 320 + u * 440, py = 1035 + Math.sin(u * 9) * 4 - u * 8; u ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } });
 
   x.globalAlpha = 1; x.drawImage(GRAIN, 0, 0);
 

@@ -72,8 +72,9 @@ def aha_g(v=1.0):                                                               
     for n in ("G3", "D4", "G4", "B4", "D5"): at(marimba(NOTE[n], 2.6, .55 * v), .15)
     return out
 
-# frame 0: the 8
+# frame 0: the 8; then its 25 calls ripple as "twenty-five calls" is said
 place(glock(NOTE["D6"], .8, .2), .08, .1)
+for i in range(25): place(tick(1500 - i * 18, .11), 1.45 + i * .045, -.3 + i * .025)
 # the row: each new number, a step up the scale
 mk = lambda i: W["fibo"] + .9 + (i - 2) * .42
 for i, n in zip(range(2, 7), ("G5", "A5", "B5", "D6", "G6")): place(marimba(NOTE[n], 1.0, .34), mk(i), -.3 + .15 * (i - 2))
@@ -97,9 +98,14 @@ for k, path, t in T["MEMO"]:
         place(swoosh(.7, .12, 900, 3500), t + .25, .15)                               # its forgotten branch falls away
 place(marimba(NOTE["G4"], 1.4, .4), W["eleven"] + .1); place(glock(NOTE["B5"], 1.0, .24), W["eleven"] + .6)   # 11 · 7
 # fib(40)
-place(swell(2.7, .5), W["forty"] + .2)
-for k in range(41): place(tick(900 + 12 * k, .1), W["withnb"] + .1 + k / 40)            # 41 rungs
+def rustle(dur, v=.3):                                                              # a rain of paper cards
+    n = int(dur * SR); t = np.arange(n) / SR; g = (t / dur); y = noise(n, 1500, 6500) * (.25 + .75 * np.abs(np.sin(2 * np.pi * 17 * t * (1 + g))))
+    return y * np.clip(t / .3, 0, 1) * np.clip((dur - t) / .35, 0, 1) * (.4 + .6 * g) * v * .22
+place(rustle(2.9, .55), W["forty"] + .15, -.35); place(swell(2.7, .3), W["forty"] + .2, -.3)
+for k in range(60): place(tick(700 + rng.uniform(0, 600), .06), W["forty"] + .2 + 2.6 * (k / 60) ** (1 / 3) + .3, -.45 + rng.uniform(-.1, .1))   # cards landing on the pile
+for k in range(79): place(tick(1600 + 9 * k, .07), W["withnb"] + .1 + k / 79, .35)       # the neat deck, card by card
 place(glock(NOTE["G6"], 1.2, .3), W["instant"], .2)                                     # instant
+place(tick(520, .3), W["msg"] + .25); place(pencil(.5, .28), W["msg"] + 1.5, .1)        # the notebook shuts; "Forgetting" underlined
 place(glock(NOTE["D6"], .9, .18), W["turn"] + .2)                                       # your turn
 fly = W["end"] + .5
 place(wings(1.6, .8), fly); place(glock(NOTE["E6"], .5, .2), fly + 1.6); place(glock(NOTE["B6"], .7, .2), fly + 1.69)   # the bee lands by the logo
