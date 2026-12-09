@@ -754,3 +754,25 @@ at(bee_sting(.7), FLYD, d3d); at(wings(1.6, .6), FLYD, d3d); at(bee_sting(), FLY
 for n in ("G5", "C6"): at(glock(NOTE[n], 2.4, .5), FLYD + 2.2, d3d)
 write(os.path.join(out, "day3.wav"), d3d[: int(36 * SR)])
 print("wrote day3.wav", [round(x, 2) for x in BF3[-1:]], QT3[-1])
+
+# day 3 pace test (brand/instagram/day3-test.html, 14.5 s): the same instruments as day 3, one sound per beat.
+# The question: two soft marimba notes. The bee draws the yellow bracket: a marimba note for each day it passes, a
+# glock ping as 23 lights up. The pink "before": two e-piano notes down, a lower ping at 4. The pink coins lift away:
+# a falling glide and a clink per coin. 19: a bright clink and a warm chord, held; the bee's sting at the end.
+TB = dict(q=.3, up=2.9, before=6.0, take=9.1, hold=11.5)
+dt = np.zeros(int(15 * SR))
+for k, n in enumerate(("G4", "C5")): at(marimba(NOTE[n], 1.2, .7), TB["q"] + .1 + k * .22, dt)          # the question
+for k in range(4): at(marimba(NOTE["C4"], .9, .35), .4 + k * .62, dt)                                   # a calm pulse under it
+for k, n in enumerate(("C5", "D5", "E5", "G5", "A5", "C6")): at(marimba(NOTE[n], 1.0, .8), TB["up"] + 1.3 * (1 - (1 - (k + .5) / 6) ** (1 / 3)), dt)
+at(glock(NOTE["E6"], 1.6, .9), TB["up"] + 1.3, dt); at(wings(1.4, .2), TB["up"], dt)                   # 23
+at(glide(700, 500, .45, .5), TB["before"], dt)                                                          # the bee goes back
+for k, n in enumerate(("A4", "E4")): at(epiano(NOTE[n], .8, .8), TB["before"] + .5 + k * .3, dt)
+at(glock(NOTE["B5"], 1.4, .7), TB["before"] + 1.2, dt)                                                  # 4
+at(glide(600, 260, 1.0, .7), TB["take"], dt)                                                            # take it away
+for k in range(4): at(coin3(2093 - 120 * k, .45), TB["take"] + .1 + k * .12, dt)
+at(coin3(2637, .7), TB["take"] + .9, dt)                                                                # 19
+for n in ("C4", "G4", "C5", "E5", "G5"): at(marimba(NOTE[n], 2.6, .55), TB["take"] + .92, dt)
+for k, n in enumerate(("E5", "G5", "C6")): at(marimba(NOTE[n], 1.6, .55), TB["hold"] + .1 + k * .3, dt)  # one subtraction
+at(bee_sting(.8), TB["hold"] + 1.6, dt)
+write(os.path.join(out, "day3-test.wav"), dt[: int(14.5 * SR)])
+print("wrote day3-test.wav")

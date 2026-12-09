@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#KillTheSheet Day 3 · pace test: the aha beat · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* A pace test for the series (2026-12-09): day 3's key idea told the new way, to compare with day3.html (v1).
+   Rules: one thing moves at a time, words live in one place (a caption line), each caption holds until it can be read,
+   and the key idea is drawn, not written. Six days of sales 3 1 4 1 5 9, running totals 0 3 4 8 9 14 23, already written.
+   Question: days 2 to 5. Everything up to day 5 lights up and the bee draws its bracket to 23; the days before day 2
+   turn pink and the bee goes back to 4; the pink coins lift away and what is left is days 2 to 5: 23 − 4 = 19. Hold. */
+:root{--ink:#1d1b17;--muted:#6b665b;--pink:#ff6fb5;--deep:#d23f87;--sun:#ffd21f;
+  --f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#f2ede2;color:var(--ink)}
+canvas{position:absolute;inset:0}
+.L{position:absolute;left:0;right:0;text-align:center;transform-origin:50% 50%;opacity:0}
+.cap{font:400 84px/1.02 var(--f-serif);letter-spacing:-.015em}
+.cap i{color:var(--deep)}
+.mono{font:400 30px/1.4 var(--f-mono);color:var(--muted)}
+.tag{display:inline-block;font:600 30px var(--f-mono);letter-spacing:.02em;background:var(--ink);color:#f2ede2;padding:9px 18px 10px;border-radius:9px}
+</style>
+</head>
+<body>
+<section class="post" data-post="day3-test">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="L" id="top" style="top:70px"><span class="tag">DAY 3 / 455</span><span class="mono" style="margin-left:16px">#killthesheet · prefix sums</span></div>
+  <!-- the one place for words -->
+  <div class="L cap" id="c1" style="top:1270px">Total sales,<br><i>day 2 to day 5?</i></div>
+  <div class="L cap" id="c2" style="top:1270px">Everything up to day 5:<br><i>23.</i></div>
+  <div class="L cap" id="c3" style="top:1270px">Everything before day 2:<br><i>4.</i></div>
+  <div class="L cap" id="c4" style="top:1270px">Take it away.<br>23 − 4 = <i>19.</i></div>
+  <div class="L cap" id="c5" style="top:1270px">One subtraction.<br><i>No re-adding.</i></div>
+</section>
+<script>
+const A = [3, 1, 4, 1, 5, 9], N = A.length, P = [0]; A.forEach((v) => P.push(P[P.length - 1] + v));
+const L0 = 2, R0 = 5;                                                               // the question: days 2 to 5
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
+const NF = (px) => `600 ${px}px "IBM Plex Mono"`;
+
+// ---------- the clock: one beat at a time, each held until it can be read ----------
+const DUR = 14.5;
+const B = { q: .3, up: 2.9, before: 6.0, take: 9.1, hold: 11.5, out: 14.0 };
+const UP_DRAW = 1.3, BEFORE_DRAW = .7, LIFT = 1.1;
+
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v)) ** 3, lerp = (a, b, t) => a + (b - a) * t;
+const ein = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; };
+const pop = (v) => { v = clamp(v); return 1 + Math.sin(v * Math.PI) * .25; };
+function rows(R, pal, px, py, Pp) { R.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c]; x.fillRect(Math.round(px + i * Pp), Math.round(py + j * Pp), Pp, Pp); })); }
+const bee = (bx, by, Pp, s) => rows(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bx - 4.5 * Pp, by - 3.5 * Pp, Pp);
+function mono(text, px, py, ink = "#6b665b", size = 30, align = "center", weight = 400) { x.font = `${weight} ${size}px "IBM Plex Mono"`; x.fillStyle = ink; x.textAlign = align; x.fillText(text, px, py); x.textAlign = "left"; }
+
+// ---------- the stage: big coins, few of them ----------
+const CW = 112, G = 28, X0 = (1080 - (N * CW + (N - 1) * G)) / 2, colX = (i) => X0 + i * (CW + G), lineX = (k) => X0 + k * (CW + G) - G / 2;
+const BASE = 880, COIN = 26, TY = 950, BR1 = 1062, BR2 = 1112;
+const GOLD = { face: "#f0c24a", side: "#b8862b", hi: "#fbe7a0" }, LIT = { face: "#ffd21f", side: "#d6a800", hi: "#fff3b0" },
+  PINK = { face: "#ff8cc4", side: "#d23f87", hi: "#ffd6ea" }, DIM = { face: "#e6d7ad", side: "#c9b789", hi: "#f2ead2" };
+function coin(px, py, st) {
+  const w = 104;
+  x.fillStyle = st.side; x.fillRect(px + 6, py + 3, w - 12, 22); x.fillRect(px, py + 8, w, 12);
+  x.fillStyle = st.face; x.fillRect(px + 6, py, w - 12, 16); x.fillRect(px, py + 5, w, 6);
+  x.fillStyle = st.hi; x.fillRect(px + 16, py + 4, 30, 4);
+}
+function bracket(x0, x1, y, col, p, label, s) {                                      // drawn left to right, label when done
+  if (p <= 0) return; const xe = lerp(x0, x1, ease(p));
+  x.fillStyle = col; x.fillRect(x0, y, xe - x0, 6); x.fillRect(x0, y - 18, 6, 24); if (p >= 1) x.fillRect(x1 - 6, y - 18, 6, 24);
+}
+function tagBox(k, y, bg, ink, sc = 1) {
+  const w = 96, h = 60, lx = lineX(k);
+  x.save(); x.translate(lx, y + h / 2); x.scale(sc, sc);
+  x.fillStyle = bg; x.fillRect(-w / 2, -h / 2, w, h); x.font = NF(34); x.textAlign = "center"; x.fillStyle = ink; x.fillText(String(P[k]), 0, 12); x.restore();
+}
+
+let BEEAT = [lineX(0), TY - 60];
+function draw(s) {
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 1920);
+  const inA = clamp(s / .3), outA = 1 - clamp((s - B.out) / .45), A_ = inA * outA;
+  const zoom = 1 + .035 * ein((s - B.up) / (B.hold - B.up));                        // a slow push-in on the stage
+  x.setTransform(zoom, 0, 0, zoom, 540 * (1 - zoom), 820 * (1 - zoom));
+  x.globalAlpha = A_;
+
+  const upP = clamp((s - B.up) / UP_DRAW), beP = clamp((s - B.before) / BEFORE_DRAW), lift = (s - B.take) / LIFT;
+  // the coins
+  for (let i = 0; i < N; i++) {
+    const inQ = i >= L0 && i <= R0, before = i < L0;
+    let st = GOLD;
+    if (s < B.up) st = GOLD;
+    else if (s < B.before) st = lineX(i) + CW / 2 < lerp(lineX(0), lineX(R0 + 1), ease(upP)) ? LIT : GOLD;   // lit as the bracket passes
+    else st = before ? (lineX(i) + CW / 2 < lerp(lineX(0), lineX(L0), ease(beP)) ? PINK : LIT) : inQ ? LIT : GOLD;
+    for (let j = 0; j < A[i]; j++) {
+      let y = BASE - (j + 1) * COIN, a = 1;
+      if (before && s >= B.take) { const f = ease(lift - j * .08 - i * .12); y -= f * 340; a = 1 - clamp((lift - j * .08 - i * .12 - .35) / .5); }
+      if (a <= 0) continue;
+      x.globalAlpha = A_ * a; coin(colX(i) + (CW - 104) / 2, y, st);
+    }
+    x.globalAlpha = A_;
+    const gone = before && s >= B.take ? clamp(lift / .6) : 0;
+    x.globalAlpha = A_ * (1 - gone); x.font = NF(40); x.textAlign = "center"; x.fillStyle = "#1d1b17";
+    x.fillText(String(A[i]), colX(i) + CW / 2, BASE - A[i] * COIN - 18);
+    x.globalAlpha = A_; mono(`day ${i}`, colX(i) + CW / 2, BASE + 40, "#9c9584", 24);
+  }
+  x.fillStyle = "#cfc6b1"; x.fillRect(X0 - 30, BASE + 2, N * (CW + G) + 30, 6);
+  // the running totals, already written
+  for (let k = 0; k <= N; k++) {
+    x.fillStyle = "rgba(29,27,23,.18)"; x.fillRect(lineX(k) - 1.5, BASE + 52, 3, TY - BASE - 52);
+    const is23 = k === R0 + 1 && s >= B.up + UP_DRAW, is4 = k === L0 && s >= B.before + BEFORE_DRAW;
+    const sc = is23 ? pop((s - B.up - UP_DRAW) / .35) : is4 ? pop((s - B.before - BEFORE_DRAW) / .35) : 1;
+    tagBox(k, TY, is23 ? "#ffd21f" : is4 ? "#ff6fb5" : "#1d1b17", is23 || is4 ? "#1d1b17" : "#f2ede2", sc);
+  }
+  x.globalAlpha = A_ * (1 - clamp((s - B.up) / .4)); mono("running totals, written once", 540, TY + 112, "#6b665b", 26); x.globalAlpha = A_;
+  // the two brackets, the bee drawing each one
+  bracket(lineX(0), lineX(R0 + 1), BR1, "#e0b400", upP, "", s);
+  bracket(lineX(0), lineX(L0), BR2, "#ff6fb5", beP, "", s);
+  // the question: a dashed box round days 2 to 5, breathing until the bracket starts
+  const qa = clamp((s - B.q) / .3) * (1 - clamp((s - B.up) / .3)) + clamp((s - B.take - LIFT * .9) / .4);
+  if (qa > 0) { x.globalAlpha = A_ * Math.min(1, qa); x.strokeStyle = "#1d1b17"; x.lineWidth = 4; x.setLineDash([14, 10]);
+    const top = BASE - 9 * COIN - 70, pad = 10 + (s < B.up ? Math.sin(s * 4) * 4 : 0);
+    x.strokeRect(colX(L0) - pad, top - pad, colX(R0) + CW - colX(L0) + 2 * pad, BASE + 56 - top + 2 * pad); x.setLineDash([]); x.globalAlpha = A_; }
+  // the answer, big, above the stage
+  const ra = clamp((s - B.take - LIFT * .8) / .35);
+  if (ra > 0) { x.globalAlpha = A_ * ra; const sc = .85 + .15 * ease(ra);
+    x.save(); x.translate(540, 470); x.scale(sc, sc); x.font = NF(210); x.textAlign = "center"; x.fillStyle = "#1d1b17"; x.fillText("19", 0, 0); x.restore();
+    mono("days 2 to 5", 540, 520, "#6b665b", 32); x.globalAlpha = A_; }
+  // the bee: waits, draws the yellow bracket, goes back for the pink, then rises to the answer
+  let bx, by;
+  if (s < B.up) { bx = lineX(0) - 20; by = BR1 + 4; }
+  else if (s < B.before) { const p = ease(upP); bx = lerp(lineX(0), lineX(R0 + 1), p); by = BR1 + 4 - Math.sin(p * Math.PI) * 14; }
+  else if (s < B.take) { const p = ease(beP), back = ease((s - B.before) / .5);
+    bx = p > 0 ? lerp(lineX(0), lineX(L0), p) : lineX(R0 + 1); by = BR2 + 4;
+    if (s - B.before < .5) { bx = lerp(lineX(R0 + 1), lineX(0), back); by = lerp(BR1 + 4, BR2 + 4, back) - Math.sin(back * Math.PI) * 60; }
+    else { const p2 = ease((s - B.before - .5) / BEFORE_DRAW); bx = lerp(lineX(0), lineX(L0), p2); } }
+  else { const p = ein((s - B.take - .6) / 1.2); bx = lerp(lineX(L0), 760, p); by = lerp(BR2 + 4, 400, p) - Math.sin(p * Math.PI) * 80; }
+  bee(bx, by + Math.sin(s * 7) * 4, 9, s); BEEAT = [bx, by];
+  x.globalAlpha = 1; x.setTransform(1, 0, 0, 1, 0, 0);
+
+  // ---------- the words: one place, one at a time ----------
+  show("top", A_);
+  show("c1", win(s, B.q, B.up - .25) * outA, 1);
+  show("c2", win(s, B.up + .1, B.before - .25) * outA, 1);
+  show("c3", win(s, B.before + .1, B.take - .25) * outA, 1);
+  show("c4", win(s, B.take + .1, B.hold - .25) * outA, 1);
+  show("c5", win(s, B.hold, 99) * outA, .97 + .03 * ease((s - B.hold) / 1.5));
+}
+function show(id, o, sc = 1) { const e = document.getElementById(id); e.style.opacity = o; e.style.transform = `scale(${sc})`; }
+const win = (s, a, b, fi = .3, fo = .25) => clamp((s - a) / fi) * (1 - clamp((s - b) / fo));
+window.setT = (t) => draw(t * DUR);
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+document.fonts.ready.then(() => draw(+(q.get("s") ?? 10.5)));
+</script>
+</body>
+</html>
