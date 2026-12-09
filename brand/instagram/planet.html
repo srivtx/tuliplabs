@@ -7,7 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
-/* A news explainer, v4 (2026-12-10): the voiced cut. The owner's final audio is Gemini's v5 mix material: the owner's own
+/* A news explainer, v6 (2026-12-10): v4 again (the owner: "previous was cleaner"), with TESS on the opening photo and a
+   short hook ("An AI found a new world / in old NASA photos."). v5 (headline top, subtitles bottom) is planet-v5.html.
+   v4 (2026-12-10): the voiced cut. The owner's final audio is Gemini's v5 mix material: the owner's own
    cloned voice (gemini/voice/tulip-host-reel1.wav, 46.25 s) over ElevenLabs "Curious Orbit". It is not regenerated; the
    picture is rebuilt to the voice, word by word (Whisper word timings), in our look: the caption IS the spoken line (one
    text layer, serif, the key words pink as they're said); every claim drawn in-world; the trick taught on a clean toy
@@ -24,11 +26,8 @@ body.render{background:transparent}
 canvas{position:absolute;inset:0}
 .L{position:absolute;left:0;right:0;text-align:center;transform-origin:50% 0;opacity:0}
 .ln{display:block}
-.head{font:400 80px/1.14 var(--f-serif);letter-spacing:0}
-.head i{color:var(--deep)}
-.kick{font:400 28px/1.3 var(--f-mono);color:var(--muted);margin-bottom:14px}
-.sub{font:400 52px/1.2 var(--f-serif);letter-spacing:0;text-wrap:balance;color:var(--ink);width:920px;left:80px;right:auto}
-.sub i{color:var(--deep)}
+.cap{font:400 74px/1.16 var(--f-serif);letter-spacing:0}
+.cap i{color:var(--deep)}
 .mono{font:400 30px/1.45 var(--f-mono);color:var(--muted)}
 .mono b{color:var(--deep);font-weight:600}
 .night{color:var(--cream)}
@@ -41,20 +40,27 @@ canvas{position:absolute;inset:0}
 <body>
 <section class="post" data-post="planet">
   <canvas id="cv" width="1080" height="1920"></canvas>
-  <!-- top: the scene in a few words; bottom: what's being said -->
-  <div class="L head" id="h0" style="top:112px"><span class="ln kick">real news · december 2026</span><span class="ln">An AI found a new world</span><span class="ln"><i>in old NASA photos.</i></span></div>
-  <div class="L head" id="h1" style="top:112px"><span class="ln kick">the prompt</span><span class="ln">One prompt.</span><span class="ln"><i>Five hours.</i></span></div>
-  <div class="L head" id="h2" style="top:112px"><span class="ln kick">the find</span><span class="ln">About 800 km wide:</span><span class="ln"><i>a third of Pluto.</i></span></div>
-  <div class="L head" id="h3" style="top:112px"><span class="ln kick">why nobody saw it</span><span class="ln">In one photo,</span><span class="ln"><i>it's just noise.</i></span></div>
-  <div class="L head" id="h4" style="top:112px"><span class="ln kick">24 photos, one sky</span><span class="ln">Stars stay still.</span><span class="ln"><i>The planet moves.</i></span></div>
-  <div class="L head" id="h5" style="top:112px"><span class="ln kick">the obvious way</span><span class="ln">Stack them all?</span><span class="ln"><i>It vanishes.</i></span></div>
-  <div class="L head" id="h6" style="top:112px"><span class="ln kick">claude's idea</span><span class="ln">So it wrote</span><span class="ln"><i>its own algorithm.</i></span></div>
-  <div class="L head" id="h7" style="top:112px"><span class="ln kick">shift and stack</span><span class="ln">Slide each photo</span><span class="ln"><i>along the path.</i></span></div>
-  <div class="L head" id="h8" style="top:112px"><span class="ln kick">shift and stack</span><span class="ln">Stars smear.</span><span class="ln"><i>The planet adds up.</i></span></div>
-  <div class="L head" id="h9" style="top:112px"><span class="ln kick">path after path</span><span class="ln">Wrong paths blur.</span><span class="ln"><i>One locks on.</i></span></div>
-  <div class="L head" id="h10" style="top:112px"><span class="ln kick">tess tno-2 · a candidate, under review</span><span class="ln">No bigger telescope.</span><span class="ln"><i>A better algorithm.</i></span></div>
-  <div class="L sub" id="sub" style="top:1494px"></div>
+  <div class="L mono" id="kick" style="top:112px">real news · December 2026</div>
+  <!-- the captions: the spoken line, line by line as it's said -->
+  <div class="L cap" id="k0" style="top:172px;font-size:84px"><span class="ln">An AI found a new world</span><span class="ln"><i>in old NASA photos.</i></span></div>
+  <div class="L cap" id="k1" style="top:196px"><span class="ln">A PhD student gave Claude</span><span class="ln"><i>one prompt:</i></span></div>
+  <div class="L cap" id="k2" style="top:196px"><span class="ln">Five hours later,</span><span class="ln">it found <i>a frozen world,</i></span></div>
+  <div class="L cap" id="k3" style="top:196px"><span class="ln">a third the size</span><span class="ln"><i>of Pluto.</i></span></div>
+  <div class="L cap" id="k4" style="top:196px"><span class="ln">Astronomers missed it, because</span><span class="ln"><i>in any single photo,</i></span></div>
+  <div class="L cap" id="k5" style="top:196px"><span class="ln">it's dimmer than</span><span class="ln"><i>the camera noise.</i></span></div>
+  <div class="L cap" id="k6" style="top:196px"><span class="ln">Across 24 photos,</span><span class="ln"><i>stars stay still,</i></span></div>
+  <div class="L cap" id="k7" style="top:196px"><span class="ln">while the planet</span><span class="ln"><i>slowly moves.</i></span></div>
+  <div class="L cap" id="k8" style="top:196px"><span class="ln">Stack them normally,</span><span class="ln"><i>and it vanishes.</i></span></div>
+  <div class="L cap" id="k9" style="top:196px"><span class="ln">So Claude wrote its own</span><span class="ln"><i>shift-and-stack</i> algorithm.</span></div>
+  <div class="L cap" id="k10" style="top:196px"><span class="ln">Slide each photo backward</span><span class="ln"><i>along a guessed path.</i></span></div>
+  <div class="L cap" id="k11" style="top:196px"><span class="ln">The frozen stars</span><span class="ln"><i>smear into streaks,</i></span></div>
+  <div class="L cap" id="k12" style="top:196px"><span class="ln">while the faint moving dot</span><span class="ln"><i>lines up and stacks bright.</i></span></div>
+  <div class="L cap" id="k13" style="top:196px"><span class="ln">Claude tested</span><span class="ln"><i>25,000 paths.</i></span></div>
+  <div class="L cap" id="k14" style="top:196px"><span class="ln">Wrong angle: <i>blur.</i></span><span class="ln">Wrong angle: <i>blur.</i></span></div>
+  <div class="L cap" id="k15" style="top:196px"><span class="ln">Right angle…</span><span class="ln"><i>one sharp world.</i></span></div>
+  <div class="L cap" id="k16" style="top:172px"><span class="ln">It didn't need</span><span class="ln">a bigger telescope.</span><span class="ln"><i>It wrote an algorithm.</i></span></div>
   <div class="L mono" id="honest" style="top:1236px">a toy sky, drawn big so you can see it</div>
+  <div class="L mono" id="cand" style="top:1478px">a candidate, under review</div>
   <!-- the ending, on the night sky -->
   <div class="L end night" id="e1" style="top:760px"><span class="ln">The photos were public.</span><span class="ln"><i>Anyone could have looked.</i></span></div>
   <div class="L mono" id="e2" style="top:1010px;color:#b9b2a4">send this to the friend who says AI just guesses</div>
@@ -90,29 +96,11 @@ const W = { hook: 0, prompt: 5.1, one: 6.5, find: 7.78, nine: 8.48, five: 8.68, 
   stack: 22.1, andit: 22.56, vanish: 23.2, so: 24.3, shift: 25.46, slide: 26.92, photo: 27.46, along: 28.14, theFrozen: 29.28,
   smear: 30.38, whileF: 31.46, dot: 32.74, linesUp: 33.16, bright: 34.4, tested: 35.26, w1: 37.7, blur1: 38.34, w2: 38.8,
   blur2: 39.56, right: 40.06, oneW: 41.02, didnt: 42.2, bigger: 42.64, wrote: 43.76, end: 44.75 };
-const HEADS = [0, 5.05, 10.9, 12.76, 17.32, 22.1, 24.3, 26.92, 29.28, 35.26, 42.2];                       // a scene's headline, until the next
-const SUBS = [
-  [0, 2.9, "This week, an <i>AI</i> found a new dwarf planet"],
-  [2.9, 4.85, "hiding in <i>old NASA photos.</i>"],
-  [5.1, 7.6, "A PhD student gave Claude <i>one prompt:</i>"],
-  [7.78, 8.6, "<i>“find Planet Nine.”</i>"],
-  [8.68, 10.95, "Five hours later, it found <i>a frozen world,</i>"],
-  [11.0, 12.5, "a third the size of <i>Pluto.</i>"],
-  [12.76, 15.5, "Astronomers missed it, because in <i>any single photo,</i>"],
-  [15.66, 17.15, "it's dimmer than <i>the camera noise.</i>"],
-  [17.32, 20.0, "Across <i>24 photos,</i> stars stay still,"],
-  [20.04, 21.85, "while the planet <i>slowly moves.</i>"],
-  [22.1, 24.0, "Stack them normally, and it <i>vanishes.</i>"],
-  [24.3, 26.8, "So Claude wrote its own <i>shift-and-stack</i> algorithm."],
-  [26.92, 29.25, "Slide each photo <i>backward</i> along a guessed path."],
-  [29.28, 31.44, "The frozen stars smear into <i>streaks,</i>"],
-  [31.46, 35.1, "while the faint moving dot <i>lines up and stacks bright.</i>"],
-  [35.26, 37.5, "Claude tested <i>25,000 paths.</i>"],
-  [37.7, 38.75, "Wrong angle: <i>blur.</i>"],
-  [38.8, 39.95, "Wrong angle: <i>blur.</i>"],
-  [40.06, 42.05, "Right angle… <i>one sharp world.</i>"],
-  [42.2, 43.7, "It didn't need a <i>bigger telescope.</i>"],
-  [43.76, 44.8, "It wrote <i>an algorithm.</i>"]];
+const CAPS = [                                                                          // id, line times; each ends where the next begins
+  ["k0", [0, 0]], ["k1", [W.prompt, W.one]], ["k2", [W.five, 9.74]], ["k3", [W.third, 11.78]], ["k4", [W.astro, 14.16]],
+  ["k5", [W.dimmer, 16.34]], ["k6", [W.across, W.stars]], ["k7", [W.whileP, 20.74]], ["k8", [W.stack, W.andit]],
+  ["k9", [W.so, W.shift]], ["k10", [W.slide, W.along]], ["k11", [W.theFrozen, W.smear]], ["k12", [W.whileF, W.linesUp]],
+  ["k13", [W.tested, 35.64]], ["k14", [W.w1, W.w2]], ["k15", [W.right, W.oneW]], ["k16", [W.didnt, W.bigger, W.wrote]]];
 const FL0 = 17.85, FLD = 1.25, NF = 24;                                                   // TESS: 24 flashes
 const SHOT = [FL0, FL0 + 11 * FLD / 23, FL0 + FLD];                                    // the toy shows photos 1, 12, 24
 const HOP = [W.planet, 20.9, 21.34];
@@ -289,7 +277,7 @@ function draw(s) {
   // A: the hook, the found world
   layer(win(s, -1, W.prompt - .05, .1, .3), () => { x.save(); const p = 1 + .03 * smooth(s / 5); x.translate(DX, DY); x.scale(p, p); x.translate(-DX, -DY);
     print(FOUND, GAIN.shift); glowAt(DX, DY, .5, 72); x.restore();
-    x.imageSmoothingEnabled = false; x.drawImage(TIMG[Math.floor(s * 2.5) % 2 ? "idle1" : "idle0"], 776, 408 + Math.sin(s * 2.2) * 6, 240, 180); });   // TESS, who took them
+    x.imageSmoothingEnabled = false; x.drawImage(TIMG[Math.floor(s * 2.5) % 2 ? "idle1" : "idle0"], 780, 414 + Math.sin(s * 2.2) * 6, 240, 180); });   // TESS, who took the photos
   // B: the prompt
   layer(win(s, T1[0], T1[1], .3, .25), () => term(s, 1));
   // C: the scale against Pluto
@@ -341,11 +329,10 @@ function draw(s) {
   const pl = win(s, HOP[0] - .05, W.stack + .1, .3, .3);
   if (pl > 0) { x.globalAlpha = pl; mono("planet", bx + 4, by - 40, "#d23f87", 26, "center", 600); x.globalAlpha = 1; }
   // ---------- the words ----------
-  HEADS.forEach((t0, k) => lines(`h${k}`, s, k ? [t0, t0 + .12, t0 + .28] : [0, 0, 0], k < HEADS.length - 1 ? HEADS[k + 1] : W.end + .05));
-  const sb = SUBS.find(([a, b]) => s >= a - .001 && s < b), se = document.getElementById("sub");
-  if (sb) { if (se.dataset.t != sb[0]) { se.innerHTML = sb[2]; se.dataset.t = sb[0]; } const o = ease((s - sb[0] + .06) / .2) * (1 - clamp((s - sb[1] + .1) / .1)); se.style.opacity = sb[0] <= 0 ? 1 - clamp((s - sb[1] + .1) / .1) : o; se.style.transform = `translateY(${(1 - ease((s - sb[0] + .06) / .2)) * 10}px)`; }
-  else se.style.opacity = 0;
+  document.getElementById("kick").style.opacity = 1 - clamp((s - W.prompt + .3) / .25);
+  CAPS.forEach(([id, ts], k) => lines(id, s, ts, k < CAPS.length - 1 ? CAPS[k + 1][1][0] : W.end + .05));
   show("honest", win(s, SHOT[0] + .2, W.stack, .4, .3));
+  show("cand", win(s, W.didnt + .3, W.end + .1, .4, .3));
   lines("e1", s, [W.end + .35, W.end + .75], DUR + 1); show("e2", clamp((s - W.end - 1.6) / .4)); show("e3", clamp((s - W.end - 1.9) / .4)); show("e4", .8 * clamp((s - W.end - 2.1) / .5));
 }
 const hov = (s) => Math.sin(s * 3) * 4;

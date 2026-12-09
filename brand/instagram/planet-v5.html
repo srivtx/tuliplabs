@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The world in the noise · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* A news explainer, v4 (2026-12-10): the voiced cut. The owner's final audio is Gemini's v5 mix material: the owner's own
+   cloned voice (gemini/voice/tulip-host-reel1.wav, 46.25 s) over ElevenLabs "Curious Orbit". It is not regenerated; the
+   picture is rebuilt to the voice, word by word (Whisper word timings), in our look: the caption IS the spoken line (one
+   text layer, serif, the key words pink as they're said); every claim drawn in-world; the trick taught on a clean toy
+   first (drawn big, and labelled so), then run on the computed real sky; and a story-reel ending on the night sky.
+   v3 (silent, 42 s) is planet-v3.html. Sources: Anthropic on X (2026-12-08); Scientific American (2026-12-08): TESS TNO-2,
+   est. 700-900 km, about a third as wide as Pluto, about 5 hours, a candidate. Pluto: 2,377 km.
+   setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+:root{--ink:#1d1b17;--muted:#6b665b;--pink:#ff6fb5;--deep:#d23f87;--cream:#f2ede2;
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#f2ede2;color:var(--ink)}
+canvas{position:absolute;inset:0}
+.L{position:absolute;left:0;right:0;text-align:center;transform-origin:50% 0;opacity:0}
+.ln{display:block}
+.head{font:400 80px/1.14 var(--f-serif);letter-spacing:0}
+.head i{color:var(--deep)}
+.kick{font:400 28px/1.3 var(--f-mono);color:var(--muted);margin-bottom:14px}
+.sub{font:400 52px/1.2 var(--f-serif);letter-spacing:0;text-wrap:balance;color:var(--ink);width:920px;left:80px;right:auto}
+.sub i{color:var(--deep)}
+.mono{font:400 30px/1.45 var(--f-mono);color:var(--muted)}
+.mono b{color:var(--deep);font-weight:600}
+.night{color:var(--cream)}
+.night i{color:var(--pink)}
+.end{font:400 86px/1.12 var(--f-serif);letter-spacing:0}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display);color:var(--cream)}
+.sig svg{width:42px;height:42px}
+</style>
+</head>
+<body>
+<section class="post" data-post="planet-v5">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <!-- top: the scene in a few words; bottom: what's being said -->
+  <div class="L head" id="h0" style="top:112px"><span class="ln kick">real news · december 2026</span><span class="ln">An AI found a new world</span><span class="ln"><i>in old NASA photos.</i></span></div>
+  <div class="L head" id="h1" style="top:112px"><span class="ln kick">the prompt</span><span class="ln">One prompt.</span><span class="ln"><i>Five hours.</i></span></div>
+  <div class="L head" id="h2" style="top:112px"><span class="ln kick">the find</span><span class="ln">About 800 km wide:</span><span class="ln"><i>a third of Pluto.</i></span></div>
+  <div class="L head" id="h3" style="top:112px"><span class="ln kick">why nobody saw it</span><span class="ln">In one photo,</span><span class="ln"><i>it's just noise.</i></span></div>
+  <div class="L head" id="h4" style="top:112px"><span class="ln kick">24 photos, one sky</span><span class="ln">Stars stay still.</span><span class="ln"><i>The planet moves.</i></span></div>
+  <div class="L head" id="h5" style="top:112px"><span class="ln kick">the obvious way</span><span class="ln">Stack them all?</span><span class="ln"><i>It vanishes.</i></span></div>
+  <div class="L head" id="h6" style="top:112px"><span class="ln kick">claude's idea</span><span class="ln">So it wrote</span><span class="ln"><i>its own algorithm.</i></span></div>
+  <div class="L head" id="h7" style="top:112px"><span class="ln kick">shift and stack</span><span class="ln">Slide each photo</span><span class="ln"><i>along the path.</i></span></div>
+  <div class="L head" id="h8" style="top:112px"><span class="ln kick">shift and stack</span><span class="ln">Stars smear.</span><span class="ln"><i>The planet adds up.</i></span></div>
+  <div class="L head" id="h9" style="top:112px"><span class="ln kick">path after path</span><span class="ln">Wrong paths blur.</span><span class="ln"><i>One locks on.</i></span></div>
+  <div class="L head" id="h10" style="top:112px"><span class="ln kick">tess tno-2 · a candidate, under review</span><span class="ln">No bigger telescope.</span><span class="ln"><i>A better algorithm.</i></span></div>
+  <div class="L sub" id="sub" style="top:1494px"></div>
+  <div class="L mono" id="honest" style="top:1236px">a toy sky, drawn big so you can see it</div>
+  <!-- the ending, on the night sky -->
+  <div class="L end night" id="e1" style="top:760px"><span class="ln">The photos were public.</span><span class="ln"><i>Anyone could have looked.</i></span></div>
+  <div class="L mono" id="e2" style="top:1010px;color:#b9b2a4">send this to the friend who says AI just guesses</div>
+  <div class="L" id="e3" style="top:1080px"><span class="sig" id="sig"></span></div>
+  <div class="L mono" id="e4" style="top:1790px;font-size:22px;color:#6e695f">sources: Anthropic on X · Scientific American, Dec 8, 2026</div>
+</section>
+<script>
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO.map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
+const TESS = [
+  "..........kkkkkkkkkkkkk..........", "..........koooooooooook..........", "..........kohhhhhhhhhok..........",
+  "..........kohkkkkkkkhok..........", "..........kohkLlkLlkhok..........", "..........kohkllkllkhok..........",
+  "..........kohkkkkkkkhok..........", "..........kohkLlkLlkhok..........", "..........kohkllkllkhok..........",
+  "..........kohkkkkkkkhok..........", "..........kohhhhhhhhhok..........", "..........koooooooooook..........",
+  "...........kwwwwwwwwwk...........", "...........kwwwwwwwwsk...........", "kkkkkkkkk..kwpwwwwwwsk..kkkkkkkkk",
+  "knnngnnnk..kwwwwwwwwsk..knnngnnnk", "knnngnnnkoskwwwwwwwwsksoknnngnnnk", "kgggggggkoskwwwwwwwwsksokgggggggk",
+  "knnngnnnk..kwwwwwwwwsk..knnngnnnk", "knnngnnnk..kwwwwwwwwsk..knnngnnnk", "kkkkkkkkk..ksssssssssk..kkkkkkkkk",
+  "...........ksssssssssk...........", "............kkkkkkkkk............"];
+const TC = { k: "#1b1a12", o: "#e0a93a", h: "#34323f", l: "#3c587a", L: "#a9c8e6", w: "#efe8d6", s: "#c4baa4", n: "#1f2a55", g: "#6a78b4", p: "#ff6fb5" };
+const TCF = { ...TC, l: "#ffffff", L: "#ffffff" };
+const TIMG = Object.fromEntries(["idle0", "idle1", "flash"].map((n) => { const im = new Image(); im.src = `art/tess-${n}.png`; return [n, im]; }));   // TESS: the sprite from the ChatGPT sheet, pixelized
+const PIMG = Object.fromEntries(["pluto", "tno"].map((n) => { const im = new Image(); im.src = `art/planet-${n}.png`; return [n, im]; }));   // ChatGPT's pixel Pluto and the small world, cut out
+const MAS = ["..oooooooo..", ".oooooooooo.", ".oo.oooo.oo.", ".oooooooooo.", "..o.o..o.o.."];   // Claude Code's little mark
+
+// ---------- the clock: the voice's words (Whisper), in seconds ----------
+const DUR = 49.0;
+const W = { hook: 0, prompt: 5.1, one: 6.5, find: 7.78, nine: 8.48, five: 8.68, found: 9.84, frozen: 10.32, third: 11.0, pluto: 12.18,
+  astro: 12.76, single: 14.46, dimmer: 15.66, across: 17.32, stars: 19.12, stay: 19.28, whileP: 20.04, planet: 20.46, moves: 21.24,
+  stack: 22.1, andit: 22.56, vanish: 23.2, so: 24.3, shift: 25.46, slide: 26.92, photo: 27.46, along: 28.14, theFrozen: 29.28,
+  smear: 30.38, whileF: 31.46, dot: 32.74, linesUp: 33.16, bright: 34.4, tested: 35.26, w1: 37.7, blur1: 38.34, w2: 38.8,
+  blur2: 39.56, right: 40.06, oneW: 41.02, didnt: 42.2, bigger: 42.64, wrote: 43.76, end: 44.75 };
+const HEADS = [0, 5.05, 10.9, 12.76, 17.32, 22.1, 24.3, 26.92, 29.28, 35.26, 42.2];                       // a scene's headline, until the next
+const SUBS = [
+  [0, 2.9, "This week, an <i>AI</i> found a new dwarf planet"],
+  [2.9, 4.85, "hiding in <i>old NASA photos.</i>"],
+  [5.1, 7.6, "A PhD student gave Claude <i>one prompt:</i>"],
+  [7.78, 8.6, "<i>“find Planet Nine.”</i>"],
+  [8.68, 10.95, "Five hours later, it found <i>a frozen world,</i>"],
+  [11.0, 12.5, "a third the size of <i>Pluto.</i>"],
+  [12.76, 15.5, "Astronomers missed it, because in <i>any single photo,</i>"],
+  [15.66, 17.15, "it's dimmer than <i>the camera noise.</i>"],
+  [17.32, 20.0, "Across <i>24 photos,</i> stars stay still,"],
+  [20.04, 21.85, "while the planet <i>slowly moves.</i>"],
+  [22.1, 24.0, "Stack them normally, and it <i>vanishes.</i>"],
+  [24.3, 26.8, "So Claude wrote its own <i>shift-and-stack</i> algorithm."],
+  [26.92, 29.25, "Slide each photo <i>backward</i> along a guessed path."],
+  [29.28, 31.44, "The frozen stars smear into <i>streaks,</i>"],
+  [31.46, 35.1, "while the faint moving dot <i>lines up and stacks bright.</i>"],
+  [35.26, 37.5, "Claude tested <i>25,000 paths.</i>"],
+  [37.7, 38.75, "Wrong angle: <i>blur.</i>"],
+  [38.8, 39.95, "Wrong angle: <i>blur.</i>"],
+  [40.06, 42.05, "Right angle… <i>one sharp world.</i>"],
+  [42.2, 43.7, "It didn't need a <i>bigger telescope.</i>"],
+  [43.76, 44.8, "It wrote <i>an algorithm.</i>"]];
+const FL0 = 17.85, FLD = 1.25, NF = 24;                                                   // TESS: 24 flashes
+const SHOT = [FL0, FL0 + 11 * FLD / 23, FL0 + FLD];                                    // the toy shows photos 1, 12, 24
+const HOP = [W.planet, 20.9, 21.34];
+const STK = [22.1, 22.6], ADD = [22.56, 22.95], SPLIT = [24.3, 24.32];
+const SLIDE = [[27.46, 28.1], [28.14, 28.86]], ADD2 = [29.35, 29.9];
+const T1 = [5.0, 10.75], T2 = [24.55, 26.75];                                          // the terminal: the prompt, then the code
+const RL = W.tested, GT = [W.w1, W.w2, W.right], GB = [.6, .6, .9];                    // the real sky's search
+
+let x; const MAIN = document.getElementById("cv").getContext("2d"); x = MAIN;
+const OFF = document.createElement("canvas"); OFF.width = 1080; OFF.height = 1920; const OX = OFF.getContext("2d");
+function layer(a, fn) { if (a <= 0) return; if (a >= 1) { fn(); return; }             // a scene fades as one picture
+  OX.setTransform(1, 0, 0, 1, 0, 0); OX.clearRect(0, 0, 1080, 1920); const keep = x; x = OX; fn(); x = keep;
+  x.globalAlpha = a; x.drawImage(OFF, 0, 0); x.globalAlpha = 1; }
+const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v)) ** 3, lerp = (a, b, t) => a + (b - a) * t;
+const ein = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; };
+const smooth = (v) => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
+const back = (v) => { v = clamp(v); const c = 1.4; return 1 + (c + 1) * (v - 1) ** 3 + c * (v - 1) ** 2; };
+const win = (s, a, b, fi = .4, fo = .4) => clamp((s - a) / fi) * (1 - clamp((s - b + fo) / fo));   // in at a, out by b
+const bump = (s, a, d) => s < a || s > a + d ? 0 : Math.sin(Math.PI * (s - a) / d);
+function rows(R, pal, px, py, Pp) { R.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c]; x.fillRect(Math.round(px + i * Pp), Math.round(py + j * Pp), Pp, Pp); })); }
+const bee = (bx, by, Pp, s) => rows(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bx - 4.5 * Pp, by - 3.5 * Pp, Pp);
+function mono(text, px, py, ink = "#6b665b", size = 28, align = "center", weight = 400) { x.font = `${weight} ${size}px "IBM Plex Mono"`; x.fillStyle = ink; x.textAlign = align; x.textBaseline = "alphabetic"; x.fillText(text, px, py); x.textAlign = "left"; }
+const glowAt = (gx, gy, a, r = 56) => { if (a <= 0) return; const g = x.createRadialGradient(gx, gy, 3, gx, gy, r); g.addColorStop(0, `rgba(255,111,181,${Math.min(1, a)})`); g.addColorStop(1, "rgba(255,111,181,0)"); x.fillStyle = g; x.fillRect(gx - r, gy - r, 2 * r, 2 * r); };
+function disc(cx, cy, r, fill, edge) { if (r <= 0) return; const P = r < 40 ? 4 : 6;
+  for (let j = -Math.ceil(r / P); j <= Math.ceil(r / P); j++) for (let i = -Math.ceil(r / P); i <= Math.ceil(r / P); i++) {
+    const d = Math.hypot(i + .5, j + .5) * P; if (d > r) continue; x.fillStyle = (i + j + 1) * P > r * .75 ? edge : fill; x.fillRect(cx + i * P, cy + j * P, P, P); } }
+
+// ---------- the sky: computed (as v3) ----------
+const GN = 64, CELL = 13, IW = GN * CELL, PX = 540, PY = 1010, IX = PX - IW / 2, IY = PY - IW / 2;
+const K = 24, P0 = [14, 47], V = [.9, -.6], OBJ = .22, SIG = .075;
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const gauss = () => { let u = 0; for (let k = 0; k < 6; k++) u += rnd(); return (u - 3) / Math.sqrt(.5); };
+const band = (i, j) => i * .55 + j * .83 - 50;
+const HAZE = new Float32Array(GN * GN);
+for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const d = band(i, j); HAZE[j * GN + i] = .04 + .1 * Math.exp(-(d * d) / (2 * 13 * 13)); }
+const SKY = new Float32Array(HAZE), STARS = [];
+for (let k = 0; k < 180; k++) {
+  let i, j, tries = 0; do { i = Math.floor(rnd() * GN); j = Math.floor(rnd() * GN); tries++; }
+  while (tries < 4 && rnd() > Math.exp(-(band(i, j) ** 2) / (2 * 18 * 18)) + .25);
+  STARS.push([i, j, .2 + .8 * rnd() ** 2.6]); }
+for (const [i, j, b] of STARS) { SKY[j * GN + i] += b; if (b > .6) for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, c = j + dj; if (a >= 0 && a < GN && c >= 0 && c < GN) SKY[c * GN + a] += b * .2; } }
+const objAt = (k) => [P0[0] + k * V[0], P0[1] + k * V[1]].map(Math.round);
+const PH = [];
+for (let k = 0; k < K; k++) { const p = new Float32Array(SKY); for (let c = 0; c < p.length; c++) p[c] += SIG * gauss();
+  const [oi, oj] = objAt(k); p[oj * GN + oi] += OBJ; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p[(oj + dj) * GN + oi + di] += OBJ * .3; PH.push(p); }
+function stack(G) { const out = new Float32Array(GN * GN);
+  for (let k = 0; k < K; k++) { const di = Math.round(k * G[0]), dj = Math.round(k * G[1]);
+    for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const si = i + di, sj = j + dj;
+      out[j * GN + i] += (si >= 0 && si < GN && sj >= 0 && sj < GN ? PH[k][sj * GN + si] : HAZE[j * GN + i]) / K; } }
+  return out; }
+const GUESS = [[-.7, -1.0], [1.0, .35], V];
+const FOUND = stack(V);
+const PART = GUESS.map((G) => { const acc = new Float32Array(GN * GN), out = [];
+  for (let k = 0; k < K; k++) { const di = Math.round(k * G[0]), dj = Math.round(k * G[1]);
+    for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const si = i + di, sj = j + dj; acc[j * GN + i] += si >= 0 && si < GN && sj >= 0 && sj < GN ? PH[k][sj * GN + si] : HAZE[j * GN + i]; }
+    out.push(acc.map((v) => v / (k + 1))); }
+  return out; });
+const RAND = []; { let sd = 5; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;     // the search racing: path after path
+  while (RAND.length < 20) { const a = r() * Math.PI * 2, m = .45 + r() * .8, G = [Math.cos(a) * m, Math.sin(a) * m];
+    if (Math.hypot(G[0] - V[0], G[1] - V[1]) > .45) RAND.push(stack(G)); } }
+const GAIN = { photo: 1, shift: 4.6 };
+const RAMP = [[0, [13, 19, 48]], [.18, [30, 40, 86]], [.45, [88, 102, 168]], [.75, [190, 198, 236]], [1, [250, 248, 255]]];
+const LUT = []; for (let k = 0; k < 256; k++) { const v = k / 255; let a = RAMP[0], b = RAMP[RAMP.length - 1];
+  for (let r = 0; r < RAMP.length - 1; r++) if (v >= RAMP[r][0] && v <= RAMP[r + 1][0]) { a = RAMP[r]; b = RAMP[r + 1]; }
+  const t = (v - a[0]) / (b[0] - a[0] || 1); LUT.push(a[1].map((c, n) => Math.round(lerp(c, b[1][n], t)))); }
+const SKYC = document.createElement("canvas"); SKYC.width = SKYC.height = GN; const sx = SKYC.getContext("2d"), SKYD = sx.createImageData(GN, GN);
+function paint(a, g) { for (let c = 0; c < GN * GN; c++) { const v = HAZE[c] + (a[c] - HAZE[c]) * g;
+    const L = LUT[Math.round(clamp(v) * 255)]; SKYD.data[c * 4] = L[0]; SKYD.data[c * 4 + 1] = L[1]; SKYD.data[c * 4 + 2] = L[2]; SKYD.data[c * 4 + 3] = 255; }
+  sx.putImageData(SKYD, 0, 0); return SKYC; }
+function print(img, gain) {                                                            // a photo print: shadow, white border, the sky
+  const h = IW / 2 + 18;
+  x.fillStyle = "rgba(29,27,23,.10)"; x.fillRect(PX - h + 6, PY - h + 12, 2 * h, 2 * h); x.fillStyle = "rgba(29,27,23,.07)"; x.fillRect(PX - h + 3, PY - h + 6, 2 * h, 2 * h);
+  x.fillStyle = "#fbf8f1"; x.fillRect(PX - h, PY - h, 2 * h, 2 * h);
+  x.imageSmoothingEnabled = false; x.drawImage(paint(img, gain), IX, IY, IW, IW); }
+const [DX, DY] = [IX + (P0[0] + .5) * CELL, IY + (P0[1] + .5) * CELL];                // where the world is on the print
+const GRAIN = document.createElement("canvas"); GRAIN.width = 1080; GRAIN.height = 1920;
+{ const g = GRAIN.getContext("2d"); let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 90000; k++) { g.fillStyle = r() < .5 ? "rgba(29,27,23,.05)" : "rgba(255,255,255,.08)"; g.fillRect(Math.floor(r() * 540) * 2, Math.floor(r() * 960) * 2, 2, 2); } }
+
+// ---------- the toy: three clean photos you can see ----------
+const TN = 10, TV = [2, -1];
+const TSTARS = [[1, 1, .85], [7, 1, .6], [4, 3, .75], [8, 6, .9], [1, 8, .6], [5, 8, .7], [9, 3, .5]];
+const tplanet = (k) => [2 + TV[0] * k, 6 + TV[1] * k];
+const SMALL = 280, BIG = 560, TY = 1010, SX = [210, 540, 870];
+function toyLayout(s) {
+  const L = [0, 1, 2].map((k) => ({ x: SX[k], y: TY, S: SMALL, base: clamp((s - SHOT[k]) / .1) }));
+  const st = smooth((s - STK[0]) / (STK[1] - STK[0])), sp = smooth((s - SPLIT[0]) / (SPLIT[1] - SPLIT[0]));
+  L.forEach((c) => { c.x = lerp(c.x, 540, st); c.S = lerp(SMALL, BIG, st); });
+  const cell = BIG / TN;
+  [1, 2].forEach((k) => { const f = ein((s - SLIDE[k - 1][0]) / (SLIDE[k - 1][1] - SLIDE[k - 1][0]));
+    L[k].x -= k * TV[0] * cell * f; L[k].y -= k * TV[1] * cell * f; });
+  const shift = smooth((s - SLIDE[0][0]) / (SLIDE[1][1] - SLIDE[0][0]));
+  L.forEach((c) => { c.x += TV[0] * cell * shift; c.y += TV[1] * cell * shift * .5; });
+  const add = smooth((s - ADD[0]) / (ADD[1] - ADD[0])) * (1 - sp) + smooth((s - ADD2[0]) / (ADD2[1] - ADD2[0]));
+  const van = smooth((s - W.vanish) / .5) * (1 - sp);                                    // 24 photos: the moved planet averages away
+  return { L, add, st, van };
+}
+function toy(s) {
+  const { L, add, st, van } = toyLayout(s);
+  const card = (fn) => L.forEach((c) => { if (c.base <= 0) return; x.globalAlpha = c.base; fn(c, c.S / 2, c.S * .035); });
+  card((c, h, bd) => { x.fillStyle = "rgba(29,27,23,.10)"; x.fillRect(c.x - h - bd + 5, c.y - h - bd + 10, c.S + 2 * bd, c.S + 2 * bd); });
+  card((c, h, bd) => { x.fillStyle = "#fbf8f1"; x.fillRect(c.x - h - bd, c.y - h - bd, c.S + 2 * bd, c.S + 2 * bd); });
+  card((c, h) => { x.fillStyle = "rgb(16,23,54)"; x.fillRect(c.x - h, c.y - h, c.S, c.S); });
+  x.globalCompositeOperation = "lighter";
+  const pulse = 1 + .7 * bump(s, W.stay, .8);                                             // "stars stay still": all three answer together
+  const smear = smooth((s - W.smear) / .7);
+  if (smear > 0) { const c0 = L[0], c2 = L[2], cell = c0.S / TN;                          // the streaks: every photo in between
+    for (const [i, j] of TSTARS) { const a = [c0.x - c0.S / 2 + (i + .5) * cell, c0.y - c0.S / 2 + (j + .5) * cell], b = [c2.x - c2.S / 2 + (i + .5) * cell, c2.y - c2.S / 2 + (j + .5) * cell];
+      x.globalAlpha = .26 * smear; x.strokeStyle = "#e4e9ff"; x.lineWidth = cell * .5; x.lineCap = "butt";
+      x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(lerp(a[0], b[0], smear), lerp(a[1], b[1], smear)); x.stroke(); } }
+  L.forEach((c, k) => { if (c.base <= 0) return; const cell = c.S / TN, h = c.S / 2;
+    for (const [i, j, b] of TSTARS) { const a = b * lerp(1, .42, add) * c.base * pulse, px = c.x - h + i * cell, py = c.y - h + j * cell, pad = cell * .18;
+      x.globalAlpha = clamp(a); x.fillStyle = "#e4e9ff"; x.fillRect(px + pad, py + pad, cell - 2 * pad, cell - 2 * pad); }
+    const [i, j] = tplanet(k), a = .62 * lerp(1, .42, add) * lerp(1, .22, van) * c.base, px = c.x - h + i * cell, py = c.y - h + j * cell, pad = cell * .18;
+    x.globalAlpha = clamp(a); x.fillStyle = "#ff9ccb"; x.fillRect(px + pad, py + pad, cell - 2 * pad, cell - 2 * pad); });
+  x.globalCompositeOperation = "source-over"; x.globalAlpha = 1;
+  const lab = clamp((s - SHOT[0]) / .3) * (1 - clamp((s - STK[0]) / .3));
+  if (lab > 0) L.forEach((c, k) => { if (c.base > 0) { x.globalAlpha = lab * c.base; mono(`photo ${[1, 12, 24][k]}`, c.x, c.y + c.S / 2 + 52, "#6b665b", 28); } });
+  x.globalAlpha = 1;
+}
+const toyPlanetAt = (s, k) => { const { L } = toyLayout(s), c = L[k], cell = c.S / TN, [i, j] = tplanet(k); return [c.x - c.S / 2 + (i + .5) * cell, c.y - c.S / 2 + (j + .5) * cell]; };
+const toyStarAt = (s, n) => { const { L } = toyLayout(s), c = L[0], cell = c.S / TN, [i, j] = TSTARS[n]; return [c.x - c.S / 2 + (i + .5) * cell, c.y - c.S / 2 + (j + .5) * cell]; };
+
+// ---------- the terminal: the prompt, and later the code ----------
+const TL = 90, TT = 650, TW = 900, TH = 700;
+function term(s, mode) {
+  x.fillStyle = "rgba(29,27,23,.12)"; x.fillRect(TL + 6, TT + 12, TW, TH);
+  x.fillStyle = "#141311"; x.fillRect(TL, TT, TW, TH);
+  const L = TL + 56; x.textBaseline = "alphabetic";
+  x.strokeStyle = "#d97757"; x.lineWidth = 2; x.strokeRect(L - 22, TT + 40, TW - 68, 104);
+  rows(MAS, { o: "#d97757" }, L, TT + 74, 8);
+  x.font = '600 36px "IBM Plex Mono"'; x.fillStyle = "#f4f1ea"; x.fillText("Claude Code", L + 124, TT + 106);
+  const cur = (cx, cy, on) => { if (on) { x.fillStyle = "#d97757"; x.fillRect(cx, cy - 38, 22, 46); } };
+  if (mode === 1) {
+    const P = "find Planet Nine", n = Math.floor(clamp((s - W.find) / (W.nine - W.find)) * P.length), py = TT + 250;
+    x.font = '600 50px "IBM Plex Mono"'; x.fillStyle = "#d97757"; x.fillText("❯", L, py);
+    x.fillStyle = "#f4f1ea"; x.fillText(P.slice(0, n), L + 56, py);
+    cur(L + 60 + x.measureText(P.slice(0, n)).width, py, s < W.find ? Math.floor(s * 2.4) % 2 === 0 : s < W.five);
+    const more = clamp((s - W.nine - .02) / .2);
+    if (more > 0) { x.globalAlpha = more; x.font = '400 32px "IBM Plex Mono"'; x.fillStyle = "#a39d92"; x.fillText("in NASA's TESS photos,", L + 56, py + 58); x.fillText("or a new dwarf planet.", L + 56, py + 102); x.globalAlpha = 1; }
+    if (s >= W.five) { const q = clamp((s - W.five) / (W.found - W.five - .15)), mins = Math.round(q * 300), done = s >= W.found - .1;
+      const spin = ["✢", "✳", "✶", "✻"][Math.floor(s * 10) % 4];
+      x.font = '400 34px "IBM Plex Mono"'; x.fillStyle = done ? "#7d776e" : "#d97757";
+      x.fillText(done ? "✻ Worked for about 5 hours" : `${spin} Working… ${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, "0")}m`, L, py + 210); }
+    const f = clamp((s - W.found) / .2);
+    if (f > 0) { x.globalAlpha = f; x.font = '600 38px "IBM Plex Mono"'; x.fillStyle = "#4ec970"; x.fillText("●", L, py + 300);
+      x.fillStyle = "#f4f1ea"; x.fillText("Found one faint moving dot.", L + 44, py + 300);
+      const g = clamp((s - W.frozen) / .2); x.globalAlpha = f * g; x.font = '400 32px "IBM Plex Mono"'; x.fillStyle = "#a39d92"; x.fillText("⎿  a dwarf planet candidate", L + 44, py + 352); x.globalAlpha = 1; }
+  } else {
+    x.font = '400 34px "IBM Plex Mono"'; x.fillStyle = "#7d776e"; x.fillText("❯ find Planet Nine", L, TT + 230);
+    const w = clamp((s - T2[0] - .2) / .2);
+    x.globalAlpha = w; x.font = '600 38px "IBM Plex Mono"'; x.fillStyle = "#4ec970"; x.fillText("●", L, TT + 320);
+    x.fillStyle = "#f4f1ea"; x.fillText("Write", L + 44, TT + 320); x.fillStyle = "#a39d92"; x.fillText("(shift_and_stack.py)", L + 44 + x.measureText("Write").width, TT + 320); x.globalAlpha = 1;
+    const CODE = ["for path in paths:", "  for k, photo in enumerate(photos):", "    total += shift(photo, -k * path)"];
+    const all = CODE.join("").length, n = Math.floor(clamp((s - 24.95) / 1.35) * all); let used = 0;
+    x.font = '400 32px "IBM Plex Mono"';
+    CODE.forEach((ln, r) => { const k = Math.max(0, Math.min(ln.length, n - used)); used += ln.length; if (k <= 0 && r > 0 && n < used - ln.length) return;
+      const yy = TT + 410 + r * 58; x.fillStyle = "rgba(78,201,112,.10)"; x.fillRect(L - 10, yy - 38, TW - 92, 52);
+      x.fillStyle = "#4ec970"; x.fillText("+", L, yy); x.fillStyle = "#e9e4da"; x.fillText(ln.slice(0, k), L + 40, yy); });
+  }
+}
+
+// ---------- the real sky's image at s ----------
+function nOf(g, s) { return Math.min(K, 1 + Math.floor((K - 1) * smooth((s - GT[g] - .05) / GB[g]))); }
+function realImg(s) {
+  if (s < GT[0]) { const k = Math.max(0, Math.floor((s - RL - .45) / .11)); return [RAND[k % RAND.length], GAIN.shift]; }
+  for (let g = 2; g >= 0; g--) if (s >= GT[g]) { const n = nOf(g, s); return [PART[g][n - 1], 1 + (GAIN.shift - 1) * (n - 1) / (K - 1)]; }
+}
+
+// ---------- draw ----------
+let LOGOP;
+function draw(s) {
+  x = MAIN; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 1920); x.globalAlpha = 1;
+  // A: the hook, the found world
+  layer(win(s, -1, W.prompt - .05, .1, .3), () => { x.save(); const p = 1 + .03 * smooth(s / 5); x.translate(DX, DY); x.scale(p, p); x.translate(-DX, -DY);
+    print(FOUND, GAIN.shift); glowAt(DX, DY, .5, 72); x.restore();
+    x.imageSmoothingEnabled = false; x.drawImage(TIMG[Math.floor(s * 2.5) % 2 ? "idle1" : "idle0"], 776, 408 + Math.sin(s * 2.2) * 6, 240, 180); });   // TESS, who took them
+  // B: the prompt
+  layer(win(s, T1[0], T1[1], .3, .25), () => term(s, 1));
+  // C: the scale against Pluto
+  layer(win(s, T1[1] - .1, W.astro + .05, .3, .35), () => {
+    const by = 1180, pr = 190, tr = pr * 800 / 2377, px0 = 340, tx0 = 790, a = clamp((s - W.third + .3) / .45), b = clamp((s - W.third - .25) / .45);
+    x.fillStyle = "rgba(29,27,23,.16)"; x.fillRect(120, by + 4, 840, 3);
+    const sprite = (im, cx, r) => { if (r <= 0) return; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(im, cx - r, by - 2 * r, 2 * r, 2 * r * im.naturalHeight / im.naturalWidth); };
+    sprite(PIMG.pluto, px0, pr * back(a)); sprite(PIMG.tno, tx0, tr * back(b));
+    x.globalAlpha = clamp((s - W.third) / .3); mono("Pluto · 2,377 km", px0, by + 68, "#6b665b", 32);
+    x.globalAlpha = clamp((s - W.third - .5) / .3); mono("TESS TNO-2 · ~800 km", tx0, by + 68, "#d23f87", 32, "center", 600); x.globalAlpha = 1; });
+  // D: one real photo, and the camera goes looking
+  const zq = ein((s - W.dimmer) / 1.0) * (1 - ein((s - 16.95) / .4)), zoom = 1 + 1.6 * zq;
+  layer(win(s, W.astro + .05, W.across + .05, .3, .25), () => {
+    print(PH[0], GAIN.photo);
+    if (zoom > 1.001) { x.save(); x.beginPath(); x.rect(IX, IY, IW, IW); x.clip(); x.translate(DX, DY); x.scale(zoom, zoom); x.translate(-DX, -DY);
+      x.imageSmoothingEnabled = false; x.drawImage(paint(PH[0], GAIN.photo), IX, IY, IW, IW); x.restore(); }
+    const rt = clamp((s - W.dimmer - .8) / .3) * (1 - clamp((s - 16.95) / .3));      // it's right here, and you can't see it
+    if (rt > 0) { x.globalAlpha = rt; x.fillStyle = "#ff6fb5"; const R = 58, Lg = 26, T = 5;
+      for (const [sx_, sy_] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { x.fillRect(DX + sx_ * R - (sx_ > 0 ? T : 0), DY + sy_ * R - (sy_ > 0 ? T : 0), T, -sy_ * Lg); x.fillRect(DX + sx_ * R - (sx_ > 0 ? T : 0), DY + sy_ * R - (sy_ > 0 ? T : 0), -sx_ * Lg, T); }
+      x.globalAlpha = 1; } });
+  // E: the toy, then the code, then the toy again
+  layer(win(s, W.across + .1, T2[0] + .05, .25, .2) + win(s, T2[1] - .1, RL + .05, .25, .25), () => toy(s));
+  layer(win(s, T2[0], T2[1], .25, .25), () => term(s, 2));
+  const tq = clamp((s - 17.4) / .45) * (1 - clamp((s - W.stars - .3) / .5));   // TESS takes the 24 photos
+  if (tq > 0) { const fk = Math.floor((s - FL0) / (FLD / 23)), on = s >= FL0 && fk < NF && (s - FL0 - fk * FLD / 23) < FLD / 23 * .45;
+    const sx0 = lerp(-270, 46, ein(tq)), sy0 = 430 + Math.sin(s * 2.2) * 5;
+    x.imageSmoothingEnabled = false; x.drawImage(TIMG[on ? "flash" : Math.floor(s * 3) % 2 ? "idle1" : "idle0"], sx0, sy0, 240, 180);
+    if (on) { const g = x.createRadialGradient(sx0 + 128, sy0 + 52, 2, sx0 + 128, sy0 + 52, 80); g.addColorStop(0, "rgba(255,255,255,.6)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(sx0 + 48, sy0 - 28, 160, 160); }
+    x.globalAlpha = tq; mono(`photo ${String(Math.max(1, Math.min(NF, fk + 1))).padStart(2, "0")} / 24`, sx0 + 120, sy0 + 226, "#1d1b17", 30, "center", 600); x.globalAlpha = 1; }
+  if (s > W.across && s < RL) {                                                          // the toy's moments
+    HOP.forEach((t0, k) => glowAt(...toyPlanetAt(s, k), .4 * clamp((s - t0) / .25) * (1 - clamp((s - W.stack) / .3)), 36));
+    const lu = clamp((s - W.linesUp) / .3) * (1 - clamp((s - RL + .35) / .3)), br = bump(s, W.bright, .7);
+    glowAt(...toyPlanetAt(s, 0), .5 * lu + .35 * br, 84 + 30 * br); }
+  // F: the real sky: the search
+  const pushF = 1 + .05 * smooth((s - W.didnt) / 2.6);
+  layer(win(s, RL + .05, W.end + .5, .25, .55), () => { x.save(); x.translate(DX, DY); x.scale(pushF, pushF); x.translate(-DX, -DY);
+    const [img, g] = realImg(s); print(img, g);
+    const lk = clamp((s - W.oneW) / .3); glowAt(DX, DY, .55 * lk + .3 * bump(s, W.oneW, .6), 76);
+    const lab = clamp((s - W.oneW - .45) / .3);
+    if (lab > 0) { x.globalAlpha = lab; x.font = '600 30px "IBM Plex Mono"'; x.textBaseline = "alphabetic"; x.fillStyle = "rgba(13,19,48,.78)"; x.fillRect(DX + 40, DY - 20, 206, 42); x.fillStyle = "#fbf8f1"; x.fillText("TESS TNO-2", DX + 52, DY + 11); x.globalAlpha = 1; }
+    x.restore(); });
+  // G: the night
+  const nt = smooth((s - W.end) / .7);
+  x.globalAlpha = 1; x.drawImage(GRAIN, 0, 0);
+  if (nt > 0) { x.globalAlpha = nt; x.fillStyle = "#12110f"; x.fillRect(0, 0, 1080, 1920); x.globalAlpha = 1;
+    const q = ein((s - W.end - .2) / 1.1), wx = lerp(DX, 540, q), wy = lerp(DY, 1420, q);   // the world stays, and settles under the words
+    glowAt(wx, wy, .6 + .12 * Math.sin(s * 3), 84); x.fillStyle = "#ffd3e8"; x.fillRect(wx - 7, wy - 7, 14, 14); }
+  const [bx, by] = beeAt(s); bee(bx, by, 7, s);
+  const pl = win(s, HOP[0] - .05, W.stack + .1, .3, .3);
+  if (pl > 0) { x.globalAlpha = pl; mono("planet", bx + 4, by - 40, "#d23f87", 26, "center", 600); x.globalAlpha = 1; }
+  // ---------- the words ----------
+  HEADS.forEach((t0, k) => lines(`h${k}`, s, k ? [t0, t0 + .12, t0 + .28] : [0, 0, 0], k < HEADS.length - 1 ? HEADS[k + 1] : W.end + .05));
+  const sb = SUBS.find(([a, b]) => s >= a - .001 && s < b), se = document.getElementById("sub");
+  if (sb) { if (se.dataset.t != sb[0]) { se.innerHTML = sb[2]; se.dataset.t = sb[0]; } const o = ease((s - sb[0] + .06) / .2) * (1 - clamp((s - sb[1] + .1) / .1)); se.style.opacity = sb[0] <= 0 ? 1 - clamp((s - sb[1] + .1) / .1) : o; se.style.transform = `translateY(${(1 - ease((s - sb[0] + .06) / .2)) * 10}px)`; }
+  else se.style.opacity = 0;
+  show("honest", win(s, SHOT[0] + .2, W.stack, .4, .3));
+  lines("e1", s, [W.end + .35, W.end + .75], DUR + 1); show("e2", clamp((s - W.end - 1.6) / .4)); show("e3", clamp((s - W.end - 1.9) / .4)); show("e4", .8 * clamp((s - W.end - 2.1) / .5));
+}
+const hov = (s) => Math.sin(s * 3) * 4;
+function beeAt(s) {
+  const side = [990, 600], near = (p) => [p[0] - 40, p[1] - 44], rest = [DX - 64, DY - 60], logo = logoAt();
+  const K_ = [[0, rest], [W.prompt, side], [16.3, near([DX, DY])], [17.2, side], [HOP[0], near(toyPlanetAt(s, 0))], [HOP[1], near(toyPlanetAt(s, 1))],
+    [HOP[2], near(toyPlanetAt(s, 2))], [W.stack - .1, side], [W.theFrozen + .4, near(toyStarAt(s, 3))], [W.dot, near(toyPlanetAt(s, 0))],
+    [RL, side], [W.oneW + .6, rest], [W.end + .6, near([lerp(DX, 540, ein((s - W.end - .2) / 1.1)), lerp(DY, 1420, ein((s - W.end - .2) / 1.1))])], [W.end + 2.6, logo]];
+  let k = 0; while (k < K_.length - 1 && s >= K_[k + 1][0]) k++;
+  if (k === K_.length - 1) return [K_[k][1][0], K_[k][1][1] + hov(s) * .5];
+  const [t1, b] = K_[k + 1], a = K_[k][1], d = Math.min(.75, t1 - K_[k][0]), q = ein((s - (t1 - d)) / d);
+  return [lerp(a[0], b[0], q), lerp(a[1], b[1], q) - Math.sin(q * Math.PI) * 60 + hov(s)];
+}
+function logoAt() { if (LOGOP) return LOGOP; const r = document.getElementById("sig").getBoundingClientRect(), pr = document.querySelector(".post").getBoundingClientRect();
+  if (!r.width) return [720, 1110]; return (LOGOP = [r.right - pr.left + 56, r.top - pr.top + r.height / 2 - 4]); }
+function show(id, o) { document.getElementById(id).style.opacity = o; }
+function lines(id, s, ts, b) {                                                          // each line arrives as it's said; together out
+  const e = document.getElementById(id), out = clamp((s - b + .18) / .18), on = s >= ts[0] - .001 && s < b;
+  e.style.opacity = on ? 1 - out : 0; e.style.transform = `translateY(${-14 * ease(out)}px)`;
+  [...e.children].forEach((ln, k) => { const t0 = ts[Math.min(k, ts.length - 1)], p = t0 <= 0 ? 1 : ease((s - t0 + .08) / .35); ln.style.opacity = p; ln.style.transform = `translateY(${(1 - p) * 22}px)`; });
+}
+window.setT = (t) => draw(t * DUR);
+window.TIMES = W;
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+Promise.all(["400 30px \"IBM Plex Mono\"", "600 30px \"IBM Plex Mono\"", "400 74px \"Instrument Serif\"", "italic 400 74px \"Instrument Serif\"", "700 34px \"Pixelify Sans\""].map((f) => document.fonts.load(f)).concat([...Object.values(TIMG), ...Object.values(PIMG)].map((im) => im.decode()))).then(() => document.fonts.ready).then(() => { const e = document.getElementById("e3"); e.style.opacity = 1; LOGOP = null; logoAt(); e.style.opacity = 0; draw(+(q.get("s") ?? 0)); });
+</script>
+</body>
+</html>
