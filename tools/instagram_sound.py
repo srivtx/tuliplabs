@@ -705,3 +705,52 @@ at(bee_sting(.7), 30.0, d4); at(wings(1.6, .6), 30.0, d4); at(bee_sting(), 31.6,
 for n in ("G5", "C6"): at(glock(NOTE[n], 2.4, .5), 32.2, d4)
 write(os.path.join(out, "day2-v4.wav"), d4[: int(34 * SR)])
 print("wrote day2-v4.wav")
+
+# "#KillTheSheet day 3: Prefix sums" (brand/instagram/day3.html, 36 s): its own sound, coins and a marimba.
+# The ten days of sales land as coins, each with a clink. Brute force recounts with the same dull clink for every coin
+# it adds (38 of them, faster and faster), and a flat low note when each answer comes. The bee walks the coins once on a
+# marimba that climbs a pentatonic step for every running total it writes; each question after that is one subtraction:
+# two e-piano notes falling (big total, then small) and a bright clink for the answer. The 317 years: a counter whirring
+# and woodblocks for the years, a soft landing; the bee's 2.3 days, one glockenspiel ping. The message climbs on the
+# marimba; the film's own chord at the end; the bee's sting and wings as it flies to the logo.
+def coin3(f=2093, v=1.0):
+    n = int(.3 * SR); t = np.arange(n) / SR
+    return sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t / d) for r, a, d in ((1, .5, .08), (1.587, .35, .05), (2.52, .2, .03))) * v * .5
+A3 = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3]; Q3 = [[2, 7], [0, 9], [4, 5], [1, 8], [3, 9], [0, 4]]
+BF3, QT3, t = [], [], 3.9
+for q, (l, r) in enumerate(Q3):                                                                      # the page's own clock
+    if q == 1: t = 7.0
+    if q == 2: t = 9.4
+    pace = [.42, .2, .075, .075, .075, .075][q]; t0 = t
+    for i in range(l, r + 1): BF3.append(t); t += pace
+    QT3.append((t0, t)); t += .12 if q >= 2 else 0
+PSB, PST, PQ3, BIGD, GRIDD, MSGD, ENDD, FLYD = 12.4, .38, (16.5, 18.0, 18.55, 19.1, 19.65, 20.2), 22.9, (23.7, 26.5), 27.9, 31.6, 32.3
+d3d = np.zeros(int(36.5 * SR))
+for k, n in enumerate(("G4", "C5", "D5", "G5")): at(marimba(NOTE[n], 1.2, .7), .15 + k * .14, d3d)    # the hook
+for i in range(10):                                                                                   # the coins land
+    for j in range(A3[i]): at(coin3(1900 + 60 * i + 25 * j, .22), .5 + i * .07 + j * .035 + .16, d3d)
+for k in range(3): at(marimba(NOTE["C4"], .9, .45), 1.9 + k * .5, d3d)                              # a patient pulse
+for k, t0 in enumerate(BF3): at(coin3(1568, .55), t0, d3d); at(click(1.0, True) * .1, t0, d3d)       # brute force: clink, clink, clink
+for q, (t0, t1) in enumerate(QT3): at(epiano(NOTE["E3"], .5, .8), t1 - .03, d3d)                      # and each answer, flatly
+SC3 = ["C5", "D5", "E5", "G5", "A5", "C6", "D6", "E6", "G6", "A6"]
+at(glide(400, 800, .4, .8), 11.8, d3d)                                                                # the bee's turn
+for k in range(10): at(marimba(NOTE[SC3[k]], 1.0, .9), PSB + k * PST + .02, d3d); at(click(1.4, True) * .1, PSB + k * PST + .17, d3d)
+at(wings(4.0, .2), PSB, d3d)
+for t0 in PQ3:                                                                                        # big minus small: one step
+    at(epiano(NOTE["A5"], .5, .8), t0, d3d); at(epiano(NOTE["E5"], .7, .8), t0 + .1, d3d); at(coin3(2637, .5), t0 + .22, d3d)
+for n in ("C5", "E5", "G5", "C6"): at(marimba(NOTE[n], 2.0, .6), 21.0, d3d)                         # 16, not 38
+at(glide(300, 600, .6, .9), BIGD + .3, d3d)
+at(glock(NOTE["E6"], 1.4, .9), GRIDD[0] - .3, d3d)                                                    # prefix sums: 2.3 days
+n = int(2.8 * SR); t = np.arange(n) / SR; f = 70 + 260 * (t / 2.8) ** 1.5
+whirr = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .5 + np.sin(2 * np.pi * np.cumsum(f * 2) / SR) * .3
+at(sosfilt(butter(2, 1400, fs=SR, output="sos"), whirr) * np.clip(t / .2, 0, 1) * np.clip((2.8 - t) / .15, 0, 1) * .08, GRIDD[0], d3d)
+for k in range(48):                                                                                   # the years pile up (eased like the grid)
+    v = (k + 1) / 48; u = (v / 2) ** .5 if v < .5 else 1 - ((1 - v) * 2) ** .5 / 2        # when the grid has filled v of the years
+    at(woodblock(.4, 760 + rng.uniform(-30, 30)), GRIDD[0] + (GRIDD[1] - GRIDD[0]) * u - .01, d3d)
+at(drum(.35), GRIDD[1], d3d); at(epiano(NOTE["C3"], 1.6, .8), GRIDD[1] + .02, d3d)                    # 317 years
+for k, n in enumerate(("C5", "E5", "G5", "C6", "E6")): at(marimba(NOTE[n], 1.8, .75), MSGD + .1 + k * .34, d3d)  # pay once
+at(film_phrase(27.21, 2.69, 1.4) * 1.0, ENDD - .3, d3d)
+at(bee_sting(.7), FLYD, d3d); at(wings(1.6, .6), FLYD, d3d); at(bee_sting(), FLYD + 1.6, d3d)
+for n in ("G5", "C6"): at(glock(NOTE[n], 2.4, .5), FLYD + 2.2, d3d)
+write(os.path.join(out, "day3.wav"), d3d[: int(36 * SR)])
+print("wrote day3.wav", [round(x, 2) for x in BF3[-1:]], QT3[-1])
