@@ -7,15 +7,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
-/* #KillTheSheet, day 3 of 455, v2: prefix sums (DSA chapter 4, the numbers of learn/viz/ds-prefix.js). v1 is day3-v1.html.
-   v1 was too fast to follow; the pace test (day3-test.html) was clear but too slow for a whole reel. v2 combines them:
-   fast where speed IS the point (brute force grinding, the years piling up), slow where the viewer must understand.
-   Layout: one big number at the top, the coins in the middle, ONE caption line under them, the scoreboard below.
-   Ten days of sales; six questions. Brute force adds the first slowly (4+1+5+9+2+6 = 27), then blurs through the other
-   five (38 additions in all). The bee writes P = 0 3 4 8 9 14 23 25 31 36 39 once, then the same question is drawn:
-   everything up to day 7 (31), everything before day 2 (4), the pink coins lift away, 27 is left. The other five are
-   one subtraction each: 16 steps. At n = q = 100 000, a step a second: brute force up to 10¹⁰ s = 316.9 years,
-   prefix sums 2 × 10⁵ s = 2.3 days. setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+/* #KillTheSheet, day 3 of 455, v3: prefix sums (DSA chapter 4, the numbers of learn/viz/ds-prefix.js). v1, v2 kept.
+   Built from the first insights (2026-12-09): half the viewers leave by 2 s and the average watch is 5–10 s, so the
+   payoff comes FIRST and the idea lands inside the first 17 s.
+   0–2 s cold open: 100 000 questions on 100 000 days, a step a second: the brute-force years fill (316.9) beside the
+   bee's 2.3 days. 2–4 s: the day 1 title card, quick. 4–8 s: brute force adds one question, then blurs through five
+   (38 additions). 8–10.5 s: the bee writes P = 0 3 4 8 9 14 23 25 31 36 39. 10.5–17 s: the aha, drawn: up to day 7
+   (31), before day 2 (4), the pink coins lift away, 27. 17–20 s: five more, one subtraction each; 16 steps, not 38.
+   20–21.8 s: your turn, day 4 to day 9 (39 − 9 = 30, for the comments). Then the message, the end card, the bee.
+   setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
 :root{--ink:#1d1b17;--muted:#6b665b;--pink:#ff6fb5;--deep:#d23f87;--leaf:#3faa52;--sun:#ffd21f;
   --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box;margin:0}
@@ -41,6 +41,10 @@ canvas{position:absolute;inset:0}
 <section class="post" data-post="day3">
   <canvas id="cv" width="1080" height="1920"></canvas>
   <div class="L" id="top" style="top:70px"><span class="tag">DAY 3 / 455</span><span class="mono" style="margin-left:16px">#killthesheet · prefix sums</span></div>
+  <!-- the cold open: the payoff first -->
+  <div class="L" id="h-cold" style="top:150px"><p class="serif" style="font-size:124px;line-height:.95"><i>317 years,</i><br>or 2 days.</p>
+    <p class="mono" style="margin-top:22px">100 000 questions about 100 000 days · 1 step a second</p></div>
+  <!-- the day 1 title card, quick -->
   <div class="L" id="top1" style="top:230px"><span class="tag">DAY 3 / 455</span><p class="mono" style="margin-top:14px">#killthesheet</p></div>
   <div class="L" id="h-a" style="top:390px"><p class="serif" style="font-size:124px;line-height:.95">Prefix<br><i>sums.</i></p>
     <p class="mono" style="margin-top:26px">the total of any stretch of days, in one step</p></div>
@@ -54,12 +58,11 @@ canvas{position:absolute;inset:0}
   <div class="L cap" id="c-a4" style="top:1040px">Take it away.<br>31 − 4 = <i>27.</i></div>
   <div class="L cap" id="c-r" style="top:1040px">Every question:<br><i>one subtraction.</i></div>
   <div class="L cap" id="c-c" style="top:1040px">Same 6 answers.<br>16 steps, <i>not 38.</i></div>
-  <div class="L" id="h-e" style="top:170px"><p class="serif">Now 100 000 days,<br>100 000 <i>questions.</i></p>
-    <p class="mono" style="margin-top:22px">say each step takes you 1 second</p></div>
+  <div class="L cap" id="c-y" style="top:1040px">Your turn: day 4 to day 9?<br><i>Answer in the comments.</i></div>
   <div class="L" id="h-f" style="top:560px"><p class="serif" style="font-size:118px">Pay <i>once.</i><br>Answer every<br>question in <i>one step.</i></p>
     <p class="mono" style="margin-top:40px">brute force: <b>O(n·q)</b> · prefix sums: <b>O(n + q)</b></p></div>
   <div class="L" id="t-end" style="top:520px"><p class="serif" style="font-size:118px">Watch it move.<br>Then <i>write it.</i></p>
-    <p class="mono" style="margin-top:34px">DSA · chapter 4, free in your browser · day 4 tomorrow</p></div>
+    <p class="mono" style="margin-top:34px">DSA · chapter 4, free in your browser<br>tomorrow: <b>recursion</b></p></div>
   <div class="L" id="t-share" style="top:1080px"><p><span class="key">#KillTheSheet</span></p>
     <p class="mono" style="margin-top:44px;color:var(--ink)">send this to the friend still on the sheet</p>
     <p style="margin-top:22px"><span class="sig" id="sig"></span></p></div>
@@ -78,16 +81,18 @@ const CC = { k: "#4a4740", w: "#b9b3a6" };
 const NF = (px) => `600 ${px}px "IBM Plex Mono"`;
 
 // ---------- the clock ----------
-const DUR = 38;
-const SH = { t0: 3.4 }, SLIDE = [3.15, .7], OFF = -300;                            // the title leaves, the coins move up
+const DUR = 27;
+const COLD = { grid: [.12, 1.75], out: 2.0 }, T0 = 2.2;                           // the payoff, then the title card
+const SH = { t0: 4.0 }, SLIDE = [3.75, .6], OFF = -300;
 const BF = [], QT = [];
-{ let t = 3.9; Q.forEach(([l, r], q) => { if (q === 1) t = 6.6; const pace = q === 0 ? .36 : .07, t0 = t;
-    for (let i = l; i <= r; i++) { BF.push({ q, i, t }); t += pace; } QT.push([t0, t]); if (q >= 1) t += .06; }); }
-const BF_END = 9.3;
-const PS = { t0: 9.3, build: 9.6, st: .34 };
-const AHA = { q: 13.2, up: 14.8, before: 16.8, take: 18.6, rest: 21.0 }, UPD = 1.0, BED = .6, LIFT = 1.0;
-const PQ = [21.3, 21.75, 22.2, 22.65, 23.1];                                        // questions 2…6, one subtraction each
-const CMP = 23.5, BIG = 25.0, GRID = [25.8, 28.6], MSG = 30.0, END = 33.7, FLY = 34.4;
+{ let t = 4.3; Q.forEach(([l, r], q) => { if (q === 1) t = 6.0; const pace = q === 0 ? .22 : .05, t0 = t;
+    for (let i = l; i <= r; i++) { BF.push({ q, i, t }); t += pace; } QT.push([t0, t]); if (q >= 1) t += .04; }); }
+const BF_END = 8.0;
+const PS = { t0: 8.0, build: 8.2, st: .22 };
+const AHA = { q: 10.5, up: 11.7, before: 13.4, take: 14.9, rest: 17.0 }, UPD = .8, BACK = .35, BED = .5, LIFT = .9;
+const PQ = [17.2, 17.5, 17.8, 18.1, 18.4];                                          // questions 2…6, one subtraction each
+const CMP = 18.8, YOUR = 20.2, MSG = 21.8, END = 23.6, FLY = 24.3;
+const LAND = AHA.take + LIFT * .8;                                                  // 27 lands
 
 const cv = document.getElementById("cv"), x = cv.getContext("2d");
 const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v)) ** 3, lerp = (a, b, t) => a + (b - a) * t;
@@ -104,7 +109,7 @@ function big(text, py, size, ink = "#1d1b17", sc = 1) { x.save(); x.translate(54
 const fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 const built = (s) => s < PS.build ? 0 : Math.min(N, Math.floor((s - PS.build) / PS.st) + 1);
 const asked = (s) => PQ.filter((t) => t <= s).length;
-const steps = (s) => built(s) + (s >= AHA.take + LIFT * .8 ? 1 : 0) + asked(s);
+const steps = (s) => built(s) + (s >= LAND ? 1 : 0) + asked(s);
 
 // ---------- the stage (drawn in its own coordinates, moved up by OFF once the title leaves) ----------
 const CW = 84, G = 12, X0 = (1080 - (N * CW + (N - 1) * G)) / 2, colX = (i) => X0 + i * (CW + G);
@@ -119,28 +124,53 @@ function coin(px, py, st) {
 const GOLD = { face: "#f0c24a", side: "#b8862b", hi: "#fbe7a0" }, LIT = { face: "#ffd21f", side: "#d6a800", hi: "#fff3b0" },
   PINK = { face: "#ff8cc4", side: "#d23f87", hi: "#ffd6ea" }, DIM = { face: "#e6d7ad", side: "#c9b789", hi: "#f2ead2" };
 const upX = (s) => lerp(lineX(0), lineX(8), ease((s - AHA.up) / UPD));             // where the yellow bracket has got to
-const beX = (s) => lerp(lineX(0), lineX(2), ease((s - AHA.before - .45) / BED));    // and the pink one
+const beX = (s) => lerp(lineX(0), lineX(2), ease((s - AHA.before - BACK) / BED));   // and the pink one
 function bracket(x0, x1, y, col, xe) { if (xe <= x0) return; x.fillStyle = col; x.fillRect(x0, y, xe - x0, 6); x.fillRect(x0, y - 16, 6, 22); if (xe >= x1 - 1) x.fillRect(x1 - 6, y - 16, 6, 22); }
+function dashBox(d0, d1, a, breathe) { if (a <= 0) return; x.globalAlpha *= Math.min(1, a); x.strokeStyle = "#1d1b17"; x.lineWidth = 4; x.setLineDash([14, 10]);
+  const top = BASE - 9 * COIN - 60, pad = 8 + breathe; x.strokeRect(colX(d0) - pad, top - pad, colX(d1) + CW - colX(d0) + 2 * pad, BASE + 50 - top + 2 * pad); x.setLineDash([]); }
+
+// ---------- the years: one square each ----------
+const YEARS = 10000000000 / (365.25 * 86400), COLS = 16, CELL = 38, GAP = 6, GX = (1080 - (COLS * (CELL + GAP) - GAP)) / 2, GY = 560;
+function years(s, a) {
+  const g = ein((s - COLD.grid[0]) / (COLD.grid[1] - COLD.grid[0])), filled = g * YEARS;
+  x.globalAlpha = a;
+  for (let k = 0; k < Math.ceil(YEARS); k++) { const cx0 = GX + (k % COLS) * (CELL + GAP), cy0 = GY + Math.floor(k / COLS) * (CELL + GAP);
+    const part = clamp(filled - k), w = k === Math.ceil(YEARS) - 1 ? CELL * (YEARS - k) : CELL;
+    x.fillStyle = "rgba(29,27,23,.08)"; x.fillRect(cx0, cy0, w, CELL);
+    if (part > 0) { x.fillStyle = "#8a8476"; x.fillRect(cx0, cy0, w * part, CELL); } }
+  x.fillStyle = "#ffd21f"; x.fillRect(GX, GY, Math.max(4, CELL * (200000 / (365.25 * 86400))), CELL);
+  x.strokeStyle = "#1d1b17"; x.lineWidth = 3; x.strokeRect(GX, GY, CELL, CELL);
+  mono("↑ prefix sums: 2.3 days", GX, GY - 22, "#24803c", 28, "left", 600);
+  const by = GY - 34 + Math.sin(s * 6) * 4; bee(GX + 470, by, 6, s);
+  const yb = GY + 20 * (CELL + GAP);
+  x.font = NF(74); x.textAlign = "center"; x.fillStyle = g >= 1 ? "#1d1b17" : "#4a4740";
+  x.fillText(`${filled < 10 ? filled.toFixed(1) : Math.round(filled)} years`, 540, yb + 86);
+  mono(`brute force: up to ${fmt(Math.round(g * 1e10))} additions`, 540, yb + 132, "#1d1b17", 26, "center", 600);
+  x.globalAlpha = 1;
+}
 
 let BEEAT = [60, 780];
 function draw(s) {
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 1920);
   const endA = clamp((s - END) / .5), msgIn = clamp((s - MSG) / .4), msg = msgIn * (1 - clamp((s - END + .45) / .4)), dim = (1 - endA) * (1 - msgIn);
-  const sceneA = (1 - clamp((s - BIG + .2) / .5)) * dim, o = OFF * ein((s - SLIDE[0]) / SLIDE[1]);
-  const aha = s >= AHA.q && s < AHA.rest, rest = s >= AHA.rest && s < BIG, lift = (s - AHA.take) / LIFT;
+  const sceneA = clamp((s - T0) / .3) * dim, o = OFF * ein((s - SLIDE[0]) / SLIDE[1]);
+  const aha = s >= AHA.q && s < AHA.rest, rest = s >= AHA.rest && s < YOUR, your = s >= YOUR, lift = (s - AHA.take) / LIFT;
+
+  const coldA = 1 - clamp((s - COLD.out) / .3);
+  if (coldA > 0) years(s, coldA);
 
   // ---- who is where ----
-  let lit = [-1, -1], hop = -1, hopF = 0, plus = null, tagHi = [], tagSub = -1, beeAt = null, topQ = null;
+  let lit = [-1, -1], hop = -1, hopF = 0, tagHi = [], tagSub = -1, beeAt = null, topQ = null;
   if (s >= SH.t0 && s < BF_END) {
     const done = BF.filter((e) => e.t <= s), cur = done[done.length - 1];
-    if (cur) { lit = [Q[cur.q][0], cur.i]; hop = cur.i; hopF = clamp((s - cur.t) / .16); if (cur.q === 0) plus = { i: cur.i, f: clamp((s - cur.t) / .5), noFloat: true }; }
+    if (cur) { lit = [Q[cur.q][0], cur.i]; hop = cur.i; hopF = clamp((s - cur.t) / .12); }
     topQ = cur ? cur.q : 0;
   }
   if (s >= PS.build && s < AHA.q) {
     const k = Math.min(N - 1, Math.floor((s - PS.build) / PS.st)), f = clamp((s - PS.build - k * PS.st) / PS.st);
     lit = [k, k]; tagHi = [k + 1];
     const fromX = k === 0 ? lineX(0) : colX(k - 1) + CW / 2;
-    beeAt = [lerp(fromX, colX(k) + CW / 2, ease(f / .4)), stackTop(k) - 70 - Math.sin(clamp(f / .4) * Math.PI) * 30];
+    beeAt = [lerp(fromX, colX(k) + CW / 2, ease(f / .5)), stackTop(k) - 70 - Math.sin(clamp(f / .5) * Math.PI) * 26];
     if (s >= PS.build + N * PS.st) beeAt = [colX(N - 1) + CW / 2, stackTop(N - 1) - 70];
   }
   if (rest) { const q = asked(s); if (q > 0) { const [l, r] = Q[q]; lit = [l, r]; tagHi = [r + 1]; tagSub = l; } }
@@ -155,86 +185,87 @@ function draw(s) {
         else if (s < AHA.before) st = colX(i) + CW / 2 < upX(s) ? LIT : (s > AHA.up + UPD ? DIM : GOLD);
         else st = i < 2 ? (colX(i) + CW / 2 < beX(s) ? PINK : LIT) : i <= 7 ? LIT : DIM;
       } else if (rest) st = asked(s) === 0 ? (i >= 2 && i <= 7 ? LIT : DIM) : inLit ? LIT : DIM;
+      else if (your) st = i >= 4 ? LIT : DIM;
       else st = inLit ? LIT : GOLD;
       const isHop = i === hop, lft = isHop ? Math.sin(hopF * Math.PI) * 10 : 0;
-      const gone = aha && i < 2 && s >= AHA.take, back = rest && i < 2 ? clamp((s - AHA.rest) / .35) : 1;
+      const gone = aha && i < 2 && s >= AHA.take, back = rest && i < 2 ? clamp((s - AHA.rest) / .3) : 1;
       for (let j = 0; j < A[i]; j++) {
-        const t0 = .5 + i * .07 + j * .035; if (s < t0) continue;
+        const t0 = T0 + .1 + i * .07 + j * .035; if (s < t0) continue;
         let y = lerp(BASE - 250, BASE - (j + 1) * COIN, bounce((s - t0) / .45)) - lft * (j / A[i]), a = clamp((s - t0) / .12) * back;
         if (gone) { const f = lift - j * .08 - i * .12; y -= ease(f) * 340; a *= 1 - clamp((f - .35) / .5); }
         if (a <= 0) continue;
         x.globalAlpha = sceneA * a; coin(colX(i) + (CW - 76) / 2, y, st);
       }
-      const la = clamp((s - 1.2 - i * .05) / .3) * (gone ? 1 - clamp(lift / .5) : 1) * back;
+      const la = clamp((s - T0 - .7 - i * .04) / .25) * (gone ? 1 - clamp(lift / .5) : 1) * back;
       x.globalAlpha = sceneA * la; x.font = NF(30); x.textAlign = "center"; x.fillStyle = st === DIM ? "#b5ad98" : "#1d1b17";
       x.fillText(String(A[i]), colX(i) + CW / 2, stackTop(i) - 14 - lft);
       x.globalAlpha = sceneA; mono(`day ${i}`, colX(i) + CW / 2, BASE + 34, "#9c9584", 20);
     }
     x.fillStyle = "#cfc6b1"; x.fillRect(X0 - 20, BASE + 2, N * (CW + G) + 28, 6);
-    // brute force's pointer
-    if (hop >= 0) { rows(CURSOR, CC, colX(hop) + CW / 2 - 6, stackTop(hop) - 96 - Math.sin(hopF * Math.PI) * 18, 6);
-      if (plus && !plus.noFloat && plus.f < 1) { x.globalAlpha = sceneA * (1 - plus.f); x.font = NF(34); x.textAlign = "center"; x.fillStyle = "#4a4740";
-        x.fillText(`+${A[plus.i]}`, colX(plus.i) + CW / 2 + 64, stackTop(plus.i) - 110 - plus.f * 50); x.globalAlpha = sceneA; } }
+    // brute force's pointer; in the blur it puffs, tired
+    if (hop >= 0) { const cx = colX(hop) + CW / 2 - 6, cy = stackTop(hop) - 96 - Math.sin(hopF * Math.PI) * 18; rows(CURSOR, CC, cx, cy, 6);
+      if (topQ > 0) { x.globalAlpha = sceneA * (.5 + .5 * Math.sin(s * 9)); mono("…", cx + 70, cy + 20, "#4a4740", 40, "left", 600); x.globalAlpha = sceneA; } }
     // the running totals, on the lines between days
-    const tagA = clamp((s - PS.t0) / .4);
+    const tagA = clamp((s - PS.t0) / .3);
     if (tagA > 0) { x.globalAlpha = sceneA * tagA;
       for (let k = 0; k <= N; k++) { const lx = lineX(k), w = 72;
         x.fillStyle = "rgba(29,27,23,.18)"; x.fillRect(lx - 1.5, BASE + 44, 3, TY - BASE - 44);
-        const written = k === 0 ? s >= PS.build - .3 : k <= built(s);
+        const written = k === 0 ? s >= PS.build - .2 : k <= built(s);
         if (!written) { x.strokeStyle = "rgba(29,27,23,.25)"; x.setLineDash([6, 6]); x.lineWidth = 3; x.strokeRect(lx - w / 2, TY, w, 54); x.setLineDash([]); continue; }
-        const born = k === 0 ? ease((s - PS.build + .3) / .25) : ease((s - PS.build - (k - 1) * PS.st - .15) / .25);
+        const born = k === 0 ? ease((s - PS.build + .2) / .2) : ease((s - PS.build - (k - 1) * PS.st - .1) / .2);
         let hi = tagHi.includes(k), sub = k === tagSub, sc = .7 + .3 * born + (hi || sub ? .08 : 0);
-        if (aha && k === 8 && s >= AHA.up + UPD) { hi = true; sc = pop((s - AHA.up - UPD) / .35) + .08; }
-        if (aha && k === 2 && s >= AHA.before + .45 + BED) { sub = true; sc = pop((s - AHA.before - .45 - BED) / .35) + .08; }
+        if (aha && k === 8 && s >= AHA.up + UPD) { hi = true; sc = pop((s - AHA.up - UPD) / .3) + .08; }
+        if (aha && k === 2 && s >= AHA.before + BACK + BED) { sub = true; sc = pop((s - AHA.before - BACK - BED) / .3) + .08; }
         x.save(); x.translate(lx, TY + 27); x.scale(sc, sc);
         x.fillStyle = hi ? "#ffd21f" : sub ? "#ff6fb5" : "#1d1b17"; x.fillRect(-w / 2, -27, w, 54);
         x.font = NF(28); x.textAlign = "center"; x.fillStyle = hi || sub ? "#1d1b17" : "#f2ede2"; x.fillText(String(P[k]), 0, 10); x.restore(); }
-      x.globalAlpha = sceneA * clamp((s - PS.t0 - .3) / .3) * (1 - clamp((s - AHA.q) / .3)); mono("running total so far", 540, TY + 96, "#6b665b", 24);
+      x.globalAlpha = sceneA * clamp((s - PS.t0 - .2) / .3) * (1 - clamp((s - AHA.q) / .3)); mono("running total so far", 540, TY + 96, "#6b665b", 24);
       x.globalAlpha = sceneA; }
-    // the aha: two brackets, then the box round days 2 to 7
+    // the aha: two brackets, then the box round days 2 to 7; later the viewer's box, days 4 to 9
     const brA = 1 - clamp((s - AHA.rest) / .3);
     if (s >= AHA.up && brA > 0) { x.globalAlpha = sceneA * brA;
       bracket(lineX(0), lineX(8), BR1, "#e0b400", upX(s)); if (s >= AHA.before) bracket(lineX(0), lineX(2), BR2, "#ff6fb5", beX(s)); x.globalAlpha = sceneA; }
-    const boxA = (clamp((s - AHA.q) / .3) * (1 - clamp((s - AHA.up) / .3)) + clamp((s - AHA.take - LIFT * .9) / .3)) * (1 - clamp((s - AHA.rest) / .3));
-    if (boxA > 0) { x.globalAlpha = sceneA * Math.min(1, boxA); x.strokeStyle = "#1d1b17"; x.lineWidth = 4; x.setLineDash([14, 10]);
-      const top = BASE - 9 * COIN - 60, pad = 8 + (s < AHA.up ? Math.sin(s * 4) * 4 : 0);
-      x.strokeRect(colX(2) - pad, top - pad, colX(7) + CW - colX(2) + 2 * pad, BASE + 50 - top + 2 * pad); x.setLineDash([]); x.globalAlpha = sceneA; }
+    x.save(); dashBox(2, 7, (clamp((s - AHA.q) / .25) * (1 - clamp((s - AHA.up) / .25)) + clamp((s - AHA.take - LIFT * .9) / .3)) * (1 - clamp((s - AHA.rest) / .3)), s < AHA.up ? Math.sin(s * 4) * 4 : 0); x.restore();
+    x.save(); x.globalAlpha = sceneA; dashBox(4, 9, clamp((s - YOUR) / .25), Math.sin(s * 4) * 4); x.restore();
     // the bee (stage coordinates)
     let bx, by, ba = 1;
-    if (s < PS.build) { bx = lineX(0) + 4; by = BASE - 300 + Math.sin(s * 6) * 6; ba = (s < SH.t0 ? 1 : .35) * clamp((s - .6) / .4); }
+    if (s < PS.build) { bx = lineX(0) + 4; by = BASE - 300 + Math.sin(s * 6) * 6; ba = (s < SH.t0 ? 1 : .35) * clamp((s - T0 - .3) / .3); }
     else if (s < AHA.q) [bx, by] = beeAt;
-    else if (s < AHA.up) { const p = ease((s - AHA.q) / .7), f = [colX(N - 1) + CW / 2, stackTop(N - 1) - 70];
+    else if (s < AHA.up) { const p = ease((s - AHA.q) / .6), f = [colX(N - 1) + CW / 2, stackTop(N - 1) - 70];
       bx = lerp(f[0], lineX(0) - 26, p); by = lerp(f[1], BR1 + 4, p) - Math.sin(p * Math.PI) * 120; }
     else if (s < AHA.before) { bx = Math.max(lineX(0) - 26, upX(s)); by = BR1 + 4; }
-    else if (s < AHA.take) { const back = ease((s - AHA.before) / .45);
-      if (s - AHA.before < .45) { bx = lerp(lineX(8), lineX(0), back); by = lerp(BR1 + 4, BR2 + 4, back) - Math.sin(back * Math.PI) * 70; }
+    else if (s < AHA.take) { const b = ease((s - AHA.before) / BACK);
+      if (s - AHA.before < BACK) { bx = lerp(lineX(8), lineX(0), b); by = lerp(BR1 + 4, BR2 + 4, b) - Math.sin(b * Math.PI) * 70; }
       else { bx = beX(s); by = BR2 + 4; } }
-    else if (s < AHA.rest) { const p = ein((s - AHA.take - .5) / 1.1); bx = lerp(lineX(2), 800, p); by = lerp(BR2 + 4, 610, p) - Math.sin(p * Math.PI) * 80; }
+    else if (s < AHA.rest) { const p = ein((s - AHA.take - .3) / .9); bx = lerp(lineX(2), 800, p); by = lerp(BR2 + 4, 610, p) - Math.sin(p * Math.PI) * 80;
+      if (s > LAND) by -= Math.abs(Math.sin((s - LAND) * 14)) * 22 * (1 - clamp((s - LAND) / .9)); }      // a happy hop as 27 lands
     else { const q = asked(s), toX = q > 0 ? lineX(Q[q][1] + 1) : lineX(8), fromX = q > 1 ? lineX(Q[q - 1][1] + 1) : q === 1 ? lineX(8) : 800,
-        p = q > 0 ? ease((s - PQ[q - 1]) / .3) : ease((s - AHA.rest) / .4);
-      bx = lerp(q > 0 ? fromX : 800, toX, p); by = q > 0 ? TY - 54 : lerp(610, TY - 54, p); }
-    if (s < BIG) { x.globalAlpha = sceneA * ba; bee(bx, by + (s >= PS.build ? Math.sin(s * 7) * 4 : 0), 9, s); BEEAT = [bx, by + o]; }
+        p = q > 0 ? ease((s - PQ[q - 1]) / .22) : ease((s - AHA.rest) / .3);
+      bx = lerp(q > 0 ? fromX : 800, toX, p); by = q > 0 ? TY - 54 : lerp(610, TY - 54, p);
+      if (your) { const y2 = ein((s - YOUR) / .6); bx = lerp(bx, 790, y2); by = lerp(by, 640, y2) - Math.sin(y2 * Math.PI) * 60; } }
+    x.globalAlpha = sceneA * ba; bee(bx, by + (s >= PS.build ? Math.sin(s * 7) * 4 : 0), 9, s); BEEAT = [bx, by + o];
     x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1;
 
     // ---- the one big number at the top ----
     x.globalAlpha = sceneA;
     if (topQ === 0) { const terms = BF.filter((e) => e.q === 0 && e.t <= s).map((e) => A[e.i]), sum = terms.reduce((a, b) => a + b, 0);
       mono("total sales, day 2 to day 7?", 540, 196, "#1d1b17", 32, "center", 600);
-      if (terms.length) { big(String(sum), 375, 170, s >= QT[0][1] - .02 ? "#1d1b17" : "#8a8476", plus ? pop(plus.f * 1.4) * .95 : 1);
-        mono(terms.join(" + "), 540, 440, "#6b665b", 34); } }
+      if (terms.length) { big(String(sum), 375, 170, s >= QT[0][1] - .02 ? "#1d1b17" : "#8a8476"); mono(terms.join(" + "), 540, 440, "#6b665b", 34); } }
     else if (topQ > 0) { const [l, r] = Q[topQ]; big(`question ${topQ + 1}`, 370, 104, "#8a8476"); mono(`day ${l} to day ${r}`, 540, 436, "#6b665b", 32);
       mono(`brute force adds every day in it, again`, 540, 196, "#1d1b17", 28, "center", 600); }
-    if (s >= PS.build && s < AHA.q) { const k = Math.min(N - 1, Math.floor((s - PS.build) / PS.st)), f = clamp((s - PS.build - k * PS.st) / .2);
+    if (s >= PS.build && s < AHA.q) { const k = Math.min(N - 1, Math.floor((s - PS.build) / PS.st)), f = clamp((s - PS.build - k * PS.st) / .15);
       big(`${P[k]} + ${A[k]} = ${P[k + 1]}`, 370, 96, "#1d1b17", .92 + .08 * ease(f)); mono(`total so far + day ${k}`, 540, 436, "#6b665b", 30); }
-    const ra = clamp((s - AHA.take - LIFT * .8) / .35) * (1 - clamp((s - AHA.rest) / .3));
+    const ra = clamp((s - LAND) / .25) * (1 - clamp((s - AHA.rest) / .3));
     if (ra > 0) { x.globalAlpha = sceneA * ra; big("27", 380, 210, "#1d1b17", .85 + .15 * ease(ra)); mono("days 2 to 7", 540, 446, "#6b665b", 32); x.globalAlpha = sceneA; }
-    if (rest && asked(s) > 0 && s < CMP + .3) { const q = asked(s), [l, r] = Q[q], f = clamp((s - PQ[q - 1]) / .2);
+    if (rest && asked(s) > 0 && s < CMP + .3) { const q = asked(s), [l, r] = Q[q], f = clamp((s - PQ[q - 1]) / .15);
       x.globalAlpha = sceneA * (1 - clamp((s - CMP) / .3));
       big(`${P[r + 1]} − ${P[l]} = ${P[r + 1] - P[l]}`, 370, 96, "#24803c", .92 + .08 * ease(f)); mono(`question ${q + 1}: day ${l} to day ${r}`, 540, 436, "#6b665b", 30); }
+    if (your) { const ya = clamp((s - YOUR) / .25); x.globalAlpha = sceneA * ya; big("?", 380, 210, "#d23f87", .9 + .1 * pop((s - YOUR) / .4)); mono("use the running totals", 540, 446, "#6b665b", 30); }
     x.globalAlpha = 1;
 
-    // ---- the scoreboard: quiet while the idea is being drawn ----
-    const sbA = clamp((s - SH.t0 - .2) / .4) * (1 - .75 * clamp((s - AHA.q) / .4) * (1 - clamp((s - AHA.rest) / .4)));
+    // ---- the scoreboard: quiet while the idea is being drawn, and on your turn ----
+    const quiet = clamp((s - AHA.q) / .3) * (1 - clamp((s - AHA.rest) / .3)) + clamp((s - YOUR) / .3);
+    const sbA = clamp((s - SH.t0 - .1) / .3) * (1 - .75 * Math.min(1, quiet));
     if (sbA > 0) { [["BRUTE FORCE", "#f2ede2", BF.filter((e) => e.t <= s).length, "additions", 120, s < BF_END || s >= CMP],
         ["PREFIX SUMS", "#ffd21f", steps(s), steps(s) === 1 ? "step" : "steps", 580, s >= PS.t0]].forEach(([name, ink, n, unit, bx2, on]) => {
         x.globalAlpha = sceneA * sbA * (on ? 1 : .35);
@@ -242,45 +273,22 @@ function draw(s) {
         x.font = NF(84); x.textAlign = "left"; x.fillStyle = "#1d1b17"; x.fillText(String(n), bx2 + 24, SB + 118);
         mono(unit, bx2 + 30 + x.measureText(String(n)).width + 10, SB + 116, "#6b665b", 28, "left");
         if (name === "BRUTE FORCE") rows(CURSOR, CC, bx2 + 330, SB + 40, 5); else bee(bx2 + 336, SB + 70, 6, s); });
-      x.globalAlpha = sceneA * clamp((s - CMP) / .3); mono(`${N} additions + ${Q.length} subtractions`, 770, SB + 160, "#6b665b", 22); }
-    x.globalAlpha = 1;
-  }
-
-  // ---------- 100 000 days and questions, a step = 1 second: years, one square each ----------
-  const bigA = clamp((s - BIG - .3) / .5) * dim;
-  if (bigA > 0) {
-    const YEARS = 10000000000 / (365.25 * 86400), COLS = 16, CELL = 38, GAP = 6, GX = (1080 - (COLS * (CELL + GAP) - GAP)) / 2, GY = 660;
-    const g = ein((s - GRID[0]) / (GRID[1] - GRID[0])), filled = g * YEARS;
-    x.globalAlpha = bigA;
-    for (let k = 0; k < Math.ceil(YEARS); k++) { const cx0 = GX + (k % COLS) * (CELL + GAP), cy0 = GY + Math.floor(k / COLS) * (CELL + GAP);
-      const part = clamp(filled - k), w = k === Math.ceil(YEARS) - 1 ? CELL * (YEARS - k) : CELL;
-      x.fillStyle = "rgba(29,27,23,.08)"; x.fillRect(cx0, cy0, w, CELL);
-      if (part > 0) { x.fillStyle = "#8a8476"; x.fillRect(cx0, cy0, w * part, CELL); } }
-    x.fillStyle = "#ffd21f"; x.fillRect(GX, GY, Math.max(4, CELL * (200000 / (365.25 * 86400))), CELL);
-    x.strokeStyle = "#1d1b17"; x.lineWidth = 3; x.strokeRect(GX, GY, CELL, CELL);
-    const la = clamp((s - GRID[0] + .3) / .4); x.globalAlpha = bigA * la;
-    mono("↑ prefix sums: 2.3 days", GX, GY - 22, "#24803c", 28, "left", 600);
-    if (s < FLY) { const bx = GX + 470, by = GY - 34 + Math.sin(s * 6) * 4; bee(bx, by, 6, s); BEEAT = [bx, by]; }
-    x.globalAlpha = bigA;
-    x.font = NF(74); x.textAlign = "center"; x.fillStyle = g >= 1 ? "#1d1b17" : "#4a4740";
-    x.fillText(`${filled < 10 ? filled.toFixed(1) : Math.round(filled)} years`, 540, GY + 20 * (CELL + GAP) + 92);
-    mono(`brute force: up to ${fmt(Math.round(g * 1e10))} additions`, 540, GY + 20 * (CELL + GAP) + 138, "#1d1b17", 26, "center", 600);
-    x.globalAlpha = bigA * clamp((s - GRID[1] + .2) / .4); mono("each square is one year", 540, GY + 20 * (CELL + GAP) + 180, "#6b665b", 24);
+      x.globalAlpha = sceneA * sbA * clamp((s - CMP) / .3); mono(`${N} additions + ${Q.length} subtractions`, 770, SB + 160, "#6b665b", 22); }
     x.globalAlpha = 1;
   }
   if (s >= FLY) { const L = logoAt(), q = ein((s - FLY) / 1.6); bee(lerp(BEEAT[0], L[0], q), lerp(BEEAT[1], L[1], q) - Math.sin(q * Math.PI) * 160, lerp(9, 7, q), s); }
 
   // ---------- the words ----------
-  show("top1", win(s, -1, SH.t0 - .3)); show("top", clamp((s - SH.t0 + .05) / .3));
-  show("h-a", win(s, -1, SH.t0 - .3), .96 + .04 * ease(s / 3));
-  const cap = (id, a, b) => show(id, win(s, a, b - .2, .25, .2) * dim);
-  cap("c-bf1", SH.t0 + .2, 6.6); cap("c-bf2", 6.6, BF_END); cap("c-ps", PS.t0, AHA.q);
+  show("h-cold", coldA, 1 + .02 * ease(s / 2));
+  show("top", Math.max(coldA, clamp((s - SH.t0 + .05) / .25)));
+  show("top1", win(s, T0, SH.t0 - .25, .2, .2)); show("h-a", win(s, T0, SH.t0 - .25, .2, .2), .97 + .03 * ease((s - T0) / 1.5));
+  const cap = (id, a, b) => show(id, win(s, a, b - .15, .2, .15) * dim);
+  cap("c-bf1", SH.t0 + .1, 6.0); cap("c-bf2", 6.0, BF_END); cap("c-ps", PS.t0, AHA.q);
   cap("c-a1", AHA.q, AHA.up); cap("c-a2", AHA.up, AHA.before); cap("c-a3", AHA.before, AHA.take); cap("c-a4", AHA.take, AHA.rest);
-  cap("c-r", AHA.rest, CMP); cap("c-c", CMP, BIG);
-  show("h-e", win(s, BIG, MSG - .1));
-  show("h-f", msg, .94 + .06 * ease((s - MSG) / 2.5));
+  cap("c-r", AHA.rest, CMP); cap("c-c", CMP, YOUR); cap("c-y", YOUR, MSG + .1);
+  show("h-f", msg, .94 + .06 * ease((s - MSG) / 2));
   show("t-end", endA, .94 + .06 * ease((s - END) / 2));
-  show("t-share", clamp((s - END - .6) / .4));
+  show("t-share", clamp((s - END - .5) / .35));
 }
 let LOGOP;
 function logoAt() { if (LOGOP) return LOGOP; const r = document.getElementById("sig").getBoundingClientRect(), pr = document.querySelector(".post").getBoundingClientRect();
@@ -289,10 +297,10 @@ function show(id, o, sc = 1) { const e = document.getElementById(id); e.style.op
 const win = (s, a, b, fi = .3, fo = .25) => clamp((s - a) / fi) * (1 - clamp((s - b) / fo));
 const at = (s) => { if (s >= FLY) draw(FLY - .05); draw(s); };
 window.setT = (t) => at(t * DUR);
-window.TIMES = { SH, BF: BF.map((e) => e.t), QT, BF_END, PS, AHA, PQ, CMP, BIG, GRID, MSG, END, FLY };
+window.TIMES = { COLD, T0, SH, BF: BF.map((e) => e.t), QT, BF_END, PS, AHA, PQ, CMP, YOUR, MSG, END, FLY, LAND };
 const q = new URLSearchParams(location.search);
 if (q.get("post")) document.body.classList.add("render");
-document.fonts.ready.then(() => at(+(q.get("s") ?? 17.5)));
+document.fonts.ready.then(() => at(+(q.get("s") ?? 1.0)));
 </script>
 </body>
 </html>

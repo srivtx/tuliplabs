@@ -831,3 +831,68 @@ at(bee_sting(.7), V["fly"], d3v); at(wings(1.6, .6), V["fly"], d3v); at(bee_stin
 for n in ("G5", "C6"): at(glock(NOTE[n], 2.4, .5), V["fly"] + 2.2, d3v)
 write(os.path.join(out, "day3-v2.wav"), d3v[: int(38 * SR)])
 print("wrote day3-v2.wav", round(BFv[-1], 2))
+
+# day 3, v3 (brand/instagram/day3.html, 27 s): the payoff first. A hit on frame 0 and the years whirring full; the title
+# card's coins; brute force's clinks, and under its blur a Shepard tone (a rise that never arrives: "again, and again");
+# the bee's climbing marimba; the aha with a beat of silence before 27, which lands on the series' aha chime.
+# SERIES AHA CHIME (every Day N from now on, at the moment the trick clicks): glock E5-G5-C6 in quick steps over a
+# warm C chord. Then the subtractions, your turn (a thinking tick), the message, the film's chord, the bee.
+def aha_chime(v=1.0):
+    out = np.zeros(int(2.8 * SR))
+    for k, n in enumerate(("E5", "G5", "C6")): at(glock(NOTE[n], 1.8, .9 * v), k * .075, out)
+    for n in ("C3", "G3", "C4", "E4", "G4"): at(marimba(NOTE[n], 2.6, .55 * v), .15, out)
+    return out
+def shepard(dur, rate=.55, v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR; y = np.zeros(n)
+    for k in range(7):
+        oc = (k + rate * t) % 7; f = 40 * 2 ** oc; amp = np.exp(-((oc - 3.5) ** 2) / 2.2)
+        y += amp * np.sin(2 * np.pi * np.cumsum(f) / SR)
+    return y * np.clip(t / .25, 0, 1) * np.clip((dur - t) / .2, 0, 1) * .035 * v
+BF3v, QT3v, t = [], [], 4.3
+for q, (l, r) in enumerate(Q3):
+    if q == 1: t = 6.0
+    pace = .22 if q == 0 else .05; t0 = t
+    for i in range(l, r + 1): BF3v.append(t); t += pace
+    QT3v.append((t0, t)); t += .04 if q >= 1 else 0
+W = dict(grid=(.12, 1.75), t0=2.2, slide=3.75, psb=8.2, pst=.22, q=10.5, up=11.7, before=13.4, take=14.9, rest=17.0, cmp=18.8, your=20.2, msg=21.8, end=23.6, fly=24.3)
+LAND3 = W["take"] + .9 * .8
+d3w = np.zeros(int(27.5 * SR))
+at(drum(.5), 0, d3w); at(epiano(NOTE["C3"], 1.0, .8), 0, d3w)                                         # frame 0 lands with a hit
+n = int(1.7 * SR); tt = np.arange(n) / SR; f = 70 + 300 * (tt / 1.7) ** 1.5
+whirr = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .5 + np.sin(2 * np.pi * np.cumsum(f * 2) / SR) * .3
+at(sosfilt(butter(2, 1400, fs=SR, output="sos"), whirr) * np.clip(tt / .1, 0, 1) * np.clip((1.7 - tt) / .1, 0, 1) * .08, W["grid"][0], d3w)
+for k in range(36):
+    v = (k + 1) / 36; u = (v / 2) ** .5 if v < .5 else 1 - ((1 - v) * 2) ** .5 / 2
+    at(woodblock(.4, 760 + rng.uniform(-30, 30)), W["grid"][0] + (W["grid"][1] - W["grid"][0]) * u - .01, d3w)
+at(drum(.35), W["grid"][1], d3w); at(glock(NOTE["E6"], 1.0, .8), W["grid"][1] + .05, d3w)          # 317 years · the bee's 2 days
+for k, nn in enumerate(("G4", "C5", "D5", "G5")): at(marimba(NOTE[nn], 1.0, .6), W["t0"] + .05 + k * .1, d3w)
+for i in range(10):
+    for j in range(A3[i]): at(coin3(1900 + 60 * i + 25 * j, .2), W["t0"] + .1 + i * .07 + j * .035 + .16, d3w)
+at(glide(300, 520, .5, .5), W["slide"], d3w)
+for k, t0 in enumerate(BF3v): at(coin3(1568, .55 if k < 6 else .35), t0, d3w); at(click(1.0, True) * .08, t0, d3w)
+at(epiano(NOTE["E3"], .5, .8), QT3v[0][1] - .03, d3w)
+at(shepard(2.1, .9, 1.0), 5.95, d3w)                                                                  # again, and again
+at(epiano(NOTE["E3"], .5, .6), QT3v[-1][1] - .03, d3w)
+at(glide(400, 800, .35, .8), 8.0, d3w)
+for k in range(10): at(marimba(NOTE[SC3[k]], .9, .85), W["psb"] + k * W["pst"] + .02, d3w)
+at(wings(2.3, .2), W["psb"], d3w)
+for k, nn in enumerate(("G4", "C5")): at(marimba(NOTE[nn], 1.0, .7), W["q"] + .08 + k * .2, d3w)
+for k, nn in enumerate(("C5", "D5", "E5", "G5", "A5", "C6", "D6", "E6")):
+    at(marimba(NOTE[nn], .9, .8), W["up"] + .8 * (1 - (1 - (k + .5) / 8) ** (1 / 3)), d3w)
+at(glock(NOTE["E6"], 1.2, .8), W["up"] + .8, d3w)                                                      # 31
+at(glide(700, 500, .35, .5), W["before"], d3w)
+for k, nn in enumerate(("A4", "E4")): at(epiano(NOTE[nn], .7, .8), W["before"] + .35 + k * .22, d3w)
+at(glock(NOTE["B5"], .9, .7), W["before"] + .85, d3w)                                                  # 4
+at(glide(600, 260, .4, .7), W["take"], d3w)                                                           # take it away
+for k in range(4): at(coin3(2093 - 120 * k, .4), W["take"] + .05 + k * .06, d3w)
+at(aha_chime(), LAND3, d3w); at(coin3(2637, .7), LAND3, d3w)                                           # … silence … 27
+for t0 in (17.2, 17.5, 17.8, 18.1, 18.4):
+    at(epiano(NOTE["A5"], .35, .65), t0, d3w); at(epiano(NOTE["E5"], .45, .65), t0 + .07, d3w); at(coin3(2637, .35), t0 + .15, d3w)
+for nn in ("C5", "E5", "G5", "C6"): at(marimba(NOTE[nn], 1.4, .6), W["cmp"], d3w)                    # 16, not 38
+for k, nn in enumerate(("G4", "D5")): at(marimba(NOTE[nn], 1.0, .7), W["your"] + k * .25, d3w)       # your turn
+for k in range(4): at(woodblock(.35, 700 if k % 2 else 620), W["your"] + .55 + k * .3, d3w)            # thinking time
+for k, nn in enumerate(("C5", "E5", "G5", "C6", "E6")): at(marimba(NOTE[nn], 1.5, .7), W["msg"] + .1 + k * .3, d3w)
+at(film_phrase(27.21, 2.69, 1.4) * 1.0, W["end"] - .3, d3w)
+at(bee_sting(.7), W["fly"], d3w); at(wings(1.6, .6), W["fly"], d3w); at(bee_sting(), W["fly"] + 1.6, d3w)
+write(os.path.join(out, "day3-v3.wav"), d3w[: int(27 * SR)])
+print("wrote day3-v3.wav", round(BF3v[-1], 2), round(LAND3, 2))
