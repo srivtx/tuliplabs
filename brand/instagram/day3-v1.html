@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#KillTheSheet Day 3 · Prefix sums · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* #KillTheSheet, day 3 of 455: prefix sums (DSA chapter 4, the same numbers as learn/viz/ds-prefix.js).
+   Ten days of sales as stacks of coins, and six questions like "total from day 2 to day 7?".
+   Brute force (the grey cursor) recounts the coins for every question: 6 + 10 + 2 + 8 + 7 + 5 = 38 additions.
+   Prefix sums (the bee, the series' host) walks the coins once and writes the running total at every line between
+   days, P = 0 3 4 8 9 14 23 25 31 36 39 (10 additions); then each question is one subtraction, P[r+1] − P[l]:
+   16 steps in all. Then n = q = 100 000 at one second a step: brute force up to 10¹⁰ s = 316.9 years, prefix sums
+   2 × 10⁵ s = 2.3 days. The message is new for the series: pay once, answer every question in one step.
+   The opening card is laid out exactly like day 1's. setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+:root{--ink:#1d1b17;--muted:#6b665b;--pink:#ff6fb5;--deep:#d23f87;--leaf:#3faa52;--sun:#ffd21f;
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#f2ede2;color:var(--ink)}
+canvas{position:absolute;inset:0}
+.L{position:absolute;left:0;right:0;text-align:center;transform-origin:50% 0;opacity:0}
+.serif{font:400 100px/.98 var(--f-serif);letter-spacing:-.015em}
+.serif i{color:var(--deep)}
+.mono{font:400 30px/1.4 var(--f-mono);color:var(--muted)}
+.mono b{color:var(--deep);font-weight:600}
+.key{display:inline-block;font:700 44px/1 var(--f-display);color:#1a0d14;background:var(--pink);padding:18px 28px 26px;border-radius:12px;
+  box-shadow:inset 0 -9px 0 #c2357a,0 10px 0 rgba(0,0,0,.18);transform:rotate(-4deg)}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display)}
+.sig svg{width:42px;height:42px}
+.tag{display:inline-block;font:600 30px var(--f-mono);letter-spacing:.02em;background:var(--ink);color:#f2ede2;padding:9px 18px 10px;border-radius:9px}
+</style>
+</head>
+<body>
+<section class="post" data-post="day3-v1">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="L" id="top" style="top:70px"><span class="tag">DAY 3 / 455</span><span class="mono" style="margin-left:16px">#killthesheet · prefix sums</span></div>
+  <div class="L" id="top1" style="top:230px"><span class="tag">DAY 3 / 455</span><p class="mono" style="margin-top:14px">#killthesheet</p></div>
+  <div class="L" id="h-a" style="top:390px"><p class="serif" style="font-size:124px;line-height:.95">Prefix<br><i>sums.</i></p>
+    <p class="mono" style="margin-top:26px">the total of any stretch of days, in one step</p></div>
+  <div class="L" id="h-s" style="top:170px"><p class="serif">Brute force: add it up,<br><i>every time.</i></p></div>
+  <div class="L" id="h-p" style="top:170px"><p class="serif">Prefix sums: add <i>once.</i><br>Write it down.</p></div>
+  <div class="L" id="h-q" style="top:170px"><p class="serif">Then every question<br>is <i>one subtraction.</i></p></div>
+  <div class="L" id="h-c" style="top:170px"><p class="serif">Same 6 answers.<br>16 steps, <i>not 38.</i></p></div>
+  <div class="L" id="h-e" style="top:170px"><p class="serif">Now 100 000 days,<br>100 000 <i>questions.</i></p>
+    <p class="mono" style="margin-top:22px">say each step takes you 1 second</p></div>
+  <div class="L" id="h-f" style="top:560px"><p class="serif" style="font-size:118px">Pay <i>once.</i><br>Answer every<br>question in <i>one step.</i></p>
+    <p class="mono" style="margin-top:40px">brute force: <b>O(n·q)</b> · prefix sums: <b>O(n + q)</b></p></div>
+  <div class="L" id="t-end" style="top:520px"><p class="serif" style="font-size:118px">Watch it move.<br>Then <i>write it.</i></p>
+    <p class="mono" style="margin-top:34px">DSA · chapter 4, free in your browser · day 4 tomorrow</p></div>
+  <div class="L" id="t-share" style="top:1080px"><p><span class="key">#KillTheSheet</span></p>
+    <p class="mono" style="margin-top:44px;color:var(--ink)">send this to the friend still on the sheet</p>
+    <p style="margin-top:22px"><span class="sig" id="sig"></span></p></div>
+</section>
+<script>
+const A = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3], N = A.length, Q = [[2, 7], [0, 9], [4, 5], [1, 8], [3, 9], [0, 4]];
+const P = [0]; A.forEach((v) => P.push(P[P.length - 1] + v));
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO.map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
+const CURSOR = ["k.......", "kk......", "kwk.....", "kwwk....", "kwwwk...", "kwwwwk..", "kwwwwwk.", "kwwwkkkk", "kwkwk...", "kk.kwk..", "k...kwk.", "....kk.."];
+const CC = { k: "#4a4740", w: "#b9b3a6" };                                         // brute force: a grey pointer, a method, not a person
+const NF = (px) => `600 ${px}px "IBM Plex Mono"`;                                 // every number on the canvas
+
+// ---------- the clock ----------
+const DUR = 36;
+const SH = { t0: 3.4 };                                                            // brute force starts (the tag moves up)
+// brute force: every addition of every question, with its time. Q1 slow, Q2 quicker, the other four fast.
+const BF = []; const QT = [];                                                       // QT[q] = [first add, answered]
+{ let t = 3.9; const pace = [.42, .2, .075, .075, .075, .075];
+  Q.forEach(([l, r], q) => { if (q === 1) t = 7.0; if (q === 2) t = 9.4; const t0 = t;
+    for (let i = l; i <= r; i++) { BF.push({ q, i, t }); t += pace[q]; }
+    QT.push([t0, t]); t += q >= 2 ? .12 : 0; }); }
+const BF_END = 11.6;
+const PS = { t0: 11.8, build: 12.4, st: .38 };                                     // the bee writes P[1..10]
+const PQ = [16.5, 18.0, 18.55, 19.1, 19.65, 20.2], PQ_END = 20.85;                 // then one subtraction per question
+const CMP = 20.95, BIG = 22.9, GRID = [23.7, 26.5], MSG = 27.9, END = 31.6, FLY = 32.3;
+const bfCount = (s) => BF.filter((e) => e.t <= s).length;
+const psBuilt = (s) => s < PS.build ? 0 : Math.min(N, Math.floor((s - PS.build) / PS.st) + 1);
+const psAsked = (s) => PQ.filter((t) => t <= s).length;
+
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v)) ** 3, lerp = (a, b, t) => a + (b - a) * t;
+const ein = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; };
+const bounce = (v) => { v = clamp(v); const n = 7.5625, d = 2.75;
+  if (v < 1 / d) return n * v * v; if (v < 2 / d) return n * (v -= 1.5 / d) * v + .75; if (v < 2.5 / d) return n * (v -= 2.25 / d) * v + .9375; return n * (v -= 2.625 / d) * v + .984375; };
+function rows(R, pal, px, py, P) { R.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c]; x.fillRect(Math.round(px + i * P), Math.round(py + j * P), P, P); })); }
+const bee = (bx, by, P, s) => rows(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bx - 4.5 * P, by - 3.5 * P, P);
+function chip(text, px, py, bg, ink, size = 40, align = "left") {
+  x.font = NF(size); const w = x.measureText(text).width + 40, h = size + 30, l = align === "center" ? px - w / 2 : px;
+  x.fillStyle = bg; x.fillRect(l, py, w, h); x.fillStyle = ink; x.textAlign = "left"; x.fillText(text, l + 20, py + size + 8); return w;
+}
+function mono(text, px, py, ink = "#6b665b", size = 30, align = "center", weight = 400) { x.font = `${weight} ${size}px "IBM Plex Mono"`; x.fillStyle = ink; x.textAlign = align; x.fillText(text, px, py); x.textAlign = "left"; }
+const fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+// ---------- the scene ----------
+const CW = 84, G = 12, X0 = (1080 - (N * CW + (N - 1) * G)) / 2, colX = (i) => X0 + i * (CW + G);
+const lineX = (k) => k === 0 ? X0 - G / 2 : k === N ? colX(N - 1) + CW + G / 2 : colX(k) - G / 2;   // the line before day k
+const BASE = 1080, COIN = 18, TY = 1168, QY = 470, EXPY = 580, SB = 1330;
+const stackTop = (i) => BASE - A[i] * COIN;
+function coin(px, py, st) {                                                         // one pixel coin, seen from the side
+  x.fillStyle = st.side; x.fillRect(px + 4, py + 2, 68, 16); x.fillRect(px, py + 6, 76, 8);
+  x.fillStyle = st.face; x.fillRect(px + 4, py, 68, 12); x.fillRect(px, py + 4, 76, 4);
+  x.fillStyle = st.hi; x.fillRect(px + 12, py + 3, 22, 3);
+}
+const GOLD = { face: "#f0c24a", side: "#b8862b", hi: "#fbe7a0" }, LIT = { face: "#ffd21f", side: "#d6a800", hi: "#fff3b0" },
+  DIM = { face: "#e6d7ad", side: "#c9b789", hi: "#f2ead2" };
+
+function draw(s) {
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 1920);
+  const endA = clamp((s - END) / .5), msgIn = clamp((s - MSG) / .4), msg = msgIn * (1 - clamp((s - END + .45) / .4)), dim = (1 - endA) * (1 - msgIn);
+  const sceneA = (1 - clamp((s - BIG + .2) / .5)) * dim;                            // coins, tags, scoreboard leave for the big beat
+
+  // which coins light up, and who is where
+  let lit = [-1, -1], hop = -1, hopF = 0, plus = null, qShow = -1, expr = null, exprDone = false, tagHi = [], tagSub = -1, res = null, beeAt = null;
+  if (s >= SH.t0 && s < BF_END) {
+    const done = BF.filter((e) => e.t <= s), cur = done[done.length - 1];
+    qShow = cur ? cur.q : 0;
+    if (cur) { const [l, r] = Q[cur.q]; lit = [l, cur.i]; hop = cur.i; hopF = clamp((s - cur.t) / .16);
+      plus = { i: cur.i, f: clamp((s - cur.t) / .5) };
+      const terms = BF.filter((e) => e.q === cur.q && e.t <= s).map((e) => A[e.i]), all = s >= QT[cur.q][1] - .02;
+      exprDone = all; expr = cur.q < 2 ? terms.join(" + ") + (all ? ` = ${terms.reduce((a, b) => a + b, 0)}` : "")
+        : `days ${l}–${r}: ${terms.reduce((a, b) => a + b, 0)}`; }
+  }
+  const built = psBuilt(s);
+  if (s >= PS.build && s < PQ[0]) {                                                  // the bee adds each day once
+    const k = Math.min(N - 1, Math.floor((s - PS.build) / PS.st)), f = clamp((s - PS.build - k * PS.st) / PS.st);
+    lit = [k, k]; tagHi = [k + 1]; expr = `${P[k]} + ${A[k]} = ${P[k + 1]}`; exprDone = true;
+    const fromX = k === 0 ? lineX(0) : colX(k - 1) + CW / 2;
+    beeAt = [lerp(fromX, colX(k) + CW / 2, ease(f / .4)), stackTop(k) - 70 - Math.sin(clamp(f / .4) * Math.PI) * 30];
+    if (s > PQ[0] - .3) beeAt = null;
+  }
+  const asked = psAsked(s);
+  if (s >= PQ[0] && s < PQ_END) {                                                    // one subtraction per question
+    const q = asked - 1, [l, r] = Q[q], f = clamp((s - PQ[q]) / .3);
+    qShow = q; lit = [l, r]; tagHi = [r + 1]; tagSub = l;
+    res = { q, text: `${P[r + 1]} − ${P[l]} = ${P[r + 1] - P[l]}`, f };
+    beeAt = [lerp(q === 0 ? lineX(N) : lineX(Q[q - 1][1] + 1), lineX(r + 1), ease(f)), TY - 54];
+  }
+
+  if (sceneA > 0) {
+    x.globalAlpha = sceneA;
+    // the stacks: coins drop in at the start, each with a little bounce
+    for (let i = 0; i < N; i++) {
+      const on = i >= lit[0] && i <= lit[1] && lit[0] >= 0, isHop = i === hop;
+      const st = on ? LIT : (s >= PQ[0] && s < PQ_END) ? DIM : GOLD;
+      const lift = isHop ? Math.sin(hopF * Math.PI) * 10 : 0;
+      for (let j = 0; j < A[i]; j++) {
+        const t0 = .5 + i * .07 + j * .035, f = bounce((s - t0) / .45); if (s < t0) continue;
+        x.globalAlpha = sceneA * clamp((s - t0) / .12);
+        coin(colX(i) + (CW - 76) / 2, lerp(BASE - 250, BASE - (j + 1) * COIN, f) - lift * (j / A[i]), st);
+      }
+      x.globalAlpha = sceneA;
+      const la = clamp((s - 1.2 - i * .05) / .3);
+      x.globalAlpha = sceneA * la; x.font = NF(30); x.textAlign = "center"; x.fillStyle = on ? "#1d1b17" : "#6b665b";
+      x.fillText(String(A[i]), colX(i) + CW / 2, stackTop(i) - 14 - lift);
+      mono(`day ${i}`, colX(i) + CW / 2, BASE + 34, "#9c9584", 20);
+      x.globalAlpha = sceneA;
+    }
+    x.fillStyle = "#cfc6b1"; x.fillRect(X0 - 20, BASE + 2, N * (CW + G) + 28, 6);    // the shelf
+    // brute force: the pointer hops stack to stack, and each stack's coins float up as +n
+    if (hop >= 0) { rows(CURSOR, CC, colX(hop) + CW / 2 - 6, stackTop(hop) - 96 - Math.sin(hopF * Math.PI) * 18, 6);
+      if (plus && plus.f < 1) { x.globalAlpha = sceneA * (1 - plus.f); x.font = NF(34); x.textAlign = "center"; x.fillStyle = "#4a4740";
+        x.fillText(`+${A[plus.i]}`, colX(plus.i) + CW / 2 + 64, stackTop(plus.i) - 110 - plus.f * 50); x.globalAlpha = sceneA; } }
+    // the running totals, on the lines between days
+    const tagA = clamp((s - PS.t0 - .3) / .4);
+    if (tagA > 0) { x.globalAlpha = sceneA * tagA;
+      for (let k = 0; k <= N; k++) { const lx = lineX(k), w = 72, ty = TY;
+        x.fillStyle = "rgba(29,27,23,.18)"; x.fillRect(lx - 1.5, BASE + 44, 3, ty - BASE - 44);
+        const written = k === 0 ? s >= PS.build - .3 : k <= built;
+        const pop = k === 0 ? ease((s - PS.build + .3) / .25) : ease((s - PS.build - (k - 1) * PS.st - .15) / .25);
+        const hi = tagHi.includes(k) && written, sub = k === tagSub;
+        if (!written) { x.strokeStyle = "rgba(29,27,23,.25)"; x.setLineDash([6, 6]); x.lineWidth = 3; x.strokeRect(lx - w / 2, ty, w, 54); x.setLineDash([]); continue; }
+        const sc = .7 + .3 * pop + (hi || sub ? .08 : 0);
+        x.save(); x.translate(lx, ty + 27); x.scale(sc, sc);
+        x.fillStyle = hi ? "#ffd21f" : sub ? "#ff6fb5" : "#1d1b17"; x.fillRect(-w / 2, -27, w, 54);
+        x.font = NF(28); x.textAlign = "center"; x.fillStyle = hi || sub ? "#1d1b17" : "#f2ede2"; x.fillText(String(P[k]), 0, 10); x.restore(); }
+      mono("running total so far", 540, TY + 96, "#6b665b", 24);
+      x.globalAlpha = sceneA; }
+    // the question, the sum being built, the answer
+    if (qShow >= 0) { const [l, r] = Q[qShow], qa = clamp((s - (s < BF_END ? QT[qShow][0] - .35 : PQ[qShow])) / .25);
+      x.save(); x.translate((1 - ease(qa)) * 120, 0); x.globalAlpha = sceneA * qa;
+      chip(`question ${qShow + 1}: total, day ${l} to day ${r}?`, 540, QY, "#1d1b17", "#f2ede2", 32, "center"); x.restore(); x.globalAlpha = sceneA; }
+    if (expr) chip(expr, 540, EXPY, exprDone ? (s < BF_END ? "#8a8476" : "#3faa52") : "#8a8476", "#f2ede2", 40, "center");
+    if (res) { x.globalAlpha = sceneA * ease(res.f); chip(res.text + " ✓", 540, EXPY, "#3faa52", "#f2ede2", 48, "center");
+      if (res.q === 0) mono(`everything up to day ${Q[0][1]}, minus everything before day ${Q[0][0]}`, 540, EXPY + 128, "#1d1b17", 26, "center", 600);
+      x.globalAlpha = sceneA; }
+    // the scoreboard: brute force's additions, prefix sums' steps
+    const sbA = clamp((s - SH.t0 - .2) / .4);
+    if (sbA > 0) { const boxes = [["BRUTE FORCE", "#1d1b17", "#f2ede2", bfCount(s), "additions", 120, s < BF_END || s >= CMP],
+        ["PREFIX SUMS", "#1d1b17", "#ffd21f", built + asked, built + asked === 1 ? "step" : "steps", 580, s >= PS.t0]];
+      boxes.forEach(([name, bg, ink, n, unit, bx, on]) => { x.globalAlpha = sceneA * sbA * (on ? 1 : .35);
+        x.fillStyle = "rgba(29,27,23,.06)"; x.fillRect(bx, SB, 380, 170);
+        chip(name, bx, SB - 30, bg, ink, 26);
+        x.font = NF(84); x.textAlign = "left"; x.fillStyle = "#1d1b17"; x.fillText(String(n), bx + 24, SB + 118);
+        mono(unit, bx + 30 + x.measureText(String(n)).width + 10, SB + 116, "#6b665b", 28, "left");
+        if (name === "BRUTE FORCE") rows(CURSOR, CC, bx + 330, SB + 40, 5); else bee(bx + 336, SB + 70, 6, s); });
+      if (s >= PS.t0) { x.globalAlpha = sceneA * sbA * clamp((s - PQ_END + .2) / .3);
+        mono(`${N} additions + ${Q.length} subtractions`, 770, SB + 160, "#6b665b", 22); }
+      x.globalAlpha = sceneA; }
+    // the bee: waits faint by the shelf while brute force works, then does the walk
+    const by = (s < PS.build ? BASE - 300 : 0);
+    if (s < PS.build) { x.globalAlpha = sceneA * (s < SH.t0 ? 1 : .35) * clamp((s - .6) / .4);
+      const bx = lerp(lineX(0) - 10, lineX(0) - 10, 0), yy = by + Math.sin(s * 6) * 6;
+      bee(bx + 14, yy, 9, s); BEEAT = [bx + 14, yy]; }
+    else if (beeAt) { x.globalAlpha = sceneA; bee(beeAt[0], beeAt[1] + Math.sin(s * 7) * 4, 9, s); BEEAT = beeAt.slice(); }
+    else if (s < BIG) { const bx = lineX(N) + 4, yy = TY - 60 + Math.sin(s * 6) * 6; x.globalAlpha = sceneA; bee(bx, yy, 9, s); BEEAT = [bx, yy]; }
+    x.globalAlpha = 1;
+  }
+
+  // ---------- 100 000 days and questions, a step = 1 second: years, one square each ----------
+  const bigA = clamp((s - BIG - .3) / .5) * dim;
+  if (bigA > 0) {
+    const YEARS = 10000000000 / (365.25 * 86400), COLS = 16, CELL = 38, GAP = 6, GX = (1080 - (COLS * (CELL + GAP) - GAP)) / 2, GY = 660;
+    const g = ein((s - GRID[0]) / (GRID[1] - GRID[0])), filled = g * YEARS;
+    x.globalAlpha = bigA;
+    for (let k = 0; k < Math.ceil(YEARS); k++) { const cx0 = GX + (k % COLS) * (CELL + GAP), cy0 = GY + Math.floor(k / COLS) * (CELL + GAP);
+      const part = clamp(filled - k), w = k === Math.ceil(YEARS) - 1 ? CELL * (YEARS - k) : CELL;
+      x.fillStyle = "rgba(29,27,23,.08)"; x.fillRect(cx0, cy0, w, CELL);
+      if (part > 0) { x.fillStyle = "#8a8476"; x.fillRect(cx0, cy0, w * part, CELL); } }
+    // prefix sums' 200 000 s = 2.3 days: a yellow sliver of the first square
+    x.fillStyle = "#ffd21f"; x.fillRect(GX, GY, Math.max(4, CELL * (200000 / (365.25 * 86400))), CELL);
+    x.strokeStyle = "#1d1b17"; x.lineWidth = 3; x.strokeRect(GX, GY, CELL, CELL);
+    const la = clamp((s - GRID[0] + .3) / .4); x.globalAlpha = bigA * la;
+    mono("↑ prefix sums: 2.3 days", GX, GY - 22, "#24803c", 28, "left", 600);
+    if (s < FLY) bee(GX + 470, GY - 34 + Math.sin(s * 6) * 4, 6, s);
+    x.globalAlpha = bigA;
+    x.font = NF(74); x.textAlign = "center"; x.fillStyle = g >= 1 ? "#1d1b17" : "#4a4740";
+    x.fillText(`${filled < 10 ? filled.toFixed(1) : Math.round(filled)} years`, 540, GY + 20 * (CELL + GAP) + 92);
+    mono(`brute force: up to ${fmt(Math.round(g * 1e10))} additions`, 540, GY + 20 * (CELL + GAP) + 138, "#1d1b17", 26, "center", 600);
+    x.globalAlpha = bigA * clamp((s - GRID[1] + .2) / .4); mono("each square is one year", 540, GY + 20 * (CELL + GAP) + 180, "#6b665b", 24);
+    x.globalAlpha = 1;
+  }
+  if (s >= FLY) { const L = logoAt(), q = ein((s - FLY) / 1.6); bee(lerp(BEEAT[0], L[0], q), lerp(BEEAT[1], L[1], q) - Math.sin(q * Math.PI) * 160, lerp(9, 7, q), s); }
+
+  // ---------- the words ----------
+  show("top1", win(s, -1, SH.t0 - .3)); show("top", clamp((s - SH.t0 + .05) / .3));
+  show("h-a", win(s, -1, SH.t0 - .3), .96 + .04 * ease(s / 3));
+  show("h-s", win(s, SH.t0 - .1, BF_END - .1, .25));
+  show("h-p", win(s, PS.t0, PQ[0] - .2, .25));
+  show("h-q", win(s, PQ[0] - .1, PQ_END, .25));
+  show("h-c", win(s, CMP, BIG - .2, .25));
+  show("h-e", win(s, BIG, MSG - .1));
+  show("h-f", msg, .94 + .06 * ease((s - MSG) / 2.5));
+  show("t-end", endA, .94 + .06 * ease((s - END) / 2));
+  show("t-share", clamp((s - END - .6) / .4));
+}
+let LOGOP, BEEAT = [60, 780];
+function logoAt() { if (LOGOP) return LOGOP; const r = document.getElementById("sig").getBoundingClientRect(), pr = document.querySelector(".post").getBoundingClientRect();
+  return (LOGOP = [r.right - pr.left + 40, r.top - pr.top + r.height / 2]); }
+function show(id, o, sc = 1) { const e = document.getElementById(id); e.style.opacity = o; e.style.transform = `scale(${sc})`; }
+const win = (s, a, b, fi = .3, fo = .25) => clamp((s - a) / fi) * (1 - clamp((s - b) / fo));
+const at = (s) => { if (s >= FLY) draw(FLY - .05); draw(s); };     // the bee takes off from wherever it was
+window.setT = (t) => at(t * DUR);
+window.TIMES = { SH, BF: BF.map((e) => e.t), QT, BF_END, PS, PQ, PQ_END, CMP, BIG, GRID, MSG, END, FLY };
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+document.fonts.ready.then(() => at(+(q.get("s") ?? 10)));
+</script>
+</body>
+</html>

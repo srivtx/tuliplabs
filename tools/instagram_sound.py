@@ -776,3 +776,58 @@ for k, n in enumerate(("E5", "G5", "C6")): at(marimba(NOTE[n], 1.6, .55), TB["ho
 at(bee_sting(.8), TB["hold"] + 1.6, dt)
 write(os.path.join(out, "day3-test.wav"), dt[: int(14.5 * SR)])
 print("wrote day3-test.wav")
+
+# day 3, v2 (brand/instagram/day3.html, 38 s; v1's sound stays day3.wav): v1's instruments re-timed to the combined cut.
+# Brute force: the first question clink by clink, the other five a rattle of clinks. The bee writes the totals on a
+# climbing marimba. The aha, one sound per beat as in the pace test: the yellow bracket runs up the scale to a glock ping
+# at 31, the pink one falls to 4, the pink coins lift away with a falling glide, 27 lands on a clink and a warm chord.
+# The other five questions: a falling two-note e-piano each. Then the 317 years, the message, the film chord, the bee.
+BFv, QTv, t = [], [], 3.9
+for q, (l, r) in enumerate(Q3):
+    if q == 1: t = 6.6
+    pace = .36 if q == 0 else .07; t0 = t
+    for i in range(l, r + 1): BFv.append(t); t += pace
+    QTv.append((t0, t)); t += .06 if q >= 1 else 0
+V = dict(psb=9.6, pst=.34, q=13.2, up=14.8, before=16.8, take=18.6, rest=21.0, cmp=23.5, big=25.0, grid=(25.8, 28.6), msg=30.0, end=33.7, fly=34.4)
+d3v = np.zeros(int(38.5 * SR))
+for k, n in enumerate(("G4", "C5", "D5", "G5")): at(marimba(NOTE[n], 1.2, .7), .15 + k * .14, d3v)     # the hook, as v1
+for i in range(10):
+    for j in range(A3[i]): at(coin3(1900 + 60 * i + 25 * j, .22), .5 + i * .07 + j * .035 + .16, d3v)
+for k in range(3): at(marimba(NOTE["C4"], .9, .45), 1.9 + k * .5, d3v)
+at(glide(300, 520, .6, .5), 3.15, d3v)                                                               # the coins move up
+for k, t0 in enumerate(BFv): at(coin3(1568, .55 if k < 6 else .4), t0, d3v); at(click(1.0, True) * .1, t0, d3v)
+for t0, t1 in QTv: at(epiano(NOTE["E3"], .5, .8 if t1 < 7 else .45), t1 - .03, d3v)
+at(glide(400, 800, .4, .8), 9.3, d3v)
+for k in range(10): at(marimba(NOTE[SC3[k]], 1.0, .9), V["psb"] + k * V["pst"] + .02, d3v); at(click(1.4, True) * .1, V["psb"] + k * V["pst"] + .17, d3v)
+at(wings(3.6, .2), V["psb"], d3v)
+for k, n in enumerate(("G4", "C5")): at(marimba(NOTE[n], 1.2, .7), V["q"] + .1 + k * .22, d3v)        # same question
+at(wings(.8, .3), V["q"], d3v)
+for k, n in enumerate(("C5", "D5", "E5", "G5", "A5", "C6", "D6", "E6")):                              # up to day 7
+    at(marimba(NOTE[n], 1.0, .8), V["up"] + 1.0 * (1 - (1 - (k + .5) / 8) ** (1 / 3)), d3v)
+at(glock(NOTE["E6"], 1.6, .9), V["up"] + 1.0, d3v)                                                     # 31
+at(glide(700, 500, .45, .5), V["before"], d3v)                                                        # back for the pink
+for k, n in enumerate(("A4", "E4")): at(epiano(NOTE[n], .8, .8), V["before"] + .5 + k * .3, d3v)
+at(glock(NOTE["B5"], 1.4, .7), V["before"] + 1.05, d3v)                                                # 4
+at(glide(600, 260, 1.0, .7), V["take"], d3v)                                                          # take it away
+for k in range(4): at(coin3(2093 - 120 * k, .45), V["take"] + .1 + k * .12, d3v)
+at(coin3(2637, .7), V["take"] + .8, d3v)                                                               # 27
+for n in ("C4", "G4", "C5", "E5", "G5"): at(marimba(NOTE[n], 2.4, .55), V["take"] + .82, d3v)
+at(click(1.2, True) * .2, V["rest"], d3v)
+for t0 in (21.3, 21.75, 22.2, 22.65, 23.1):
+    at(epiano(NOTE["A5"], .45, .7), t0, d3v); at(epiano(NOTE["E5"], .6, .7), t0 + .09, d3v); at(coin3(2637, .4), t0 + .2, d3v)
+for n in ("C5", "E5", "G5", "C6"): at(marimba(NOTE[n], 2.0, .6), V["cmp"], d3v)                       # 16, not 38
+at(glide(300, 600, .6, .9), V["big"] + .3, d3v)
+at(glock(NOTE["E6"], 1.4, .9), V["grid"][0] - .3, d3v)
+n = int(2.8 * SR); t = np.arange(n) / SR; f = 70 + 260 * (t / 2.8) ** 1.5
+whirr = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * .5 + np.sin(2 * np.pi * np.cumsum(f * 2) / SR) * .3
+at(sosfilt(butter(2, 1400, fs=SR, output="sos"), whirr) * np.clip(t / .2, 0, 1) * np.clip((2.8 - t) / .15, 0, 1) * .08, V["grid"][0], d3v)
+for k in range(48):
+    v = (k + 1) / 48; u = (v / 2) ** .5 if v < .5 else 1 - ((1 - v) * 2) ** .5 / 2
+    at(woodblock(.4, 760 + rng.uniform(-30, 30)), V["grid"][0] + (V["grid"][1] - V["grid"][0]) * u - .01, d3v)
+at(drum(.35), V["grid"][1], d3v); at(epiano(NOTE["C3"], 1.6, .8), V["grid"][1] + .02, d3v)
+for k, n in enumerate(("C5", "E5", "G5", "C6", "E6")): at(marimba(NOTE[n], 1.8, .75), V["msg"] + .1 + k * .34, d3v)
+at(film_phrase(27.21, 2.69, 1.4) * 1.0, V["end"] - .3, d3v)
+at(bee_sting(.7), V["fly"], d3v); at(wings(1.6, .6), V["fly"], d3v); at(bee_sting(), V["fly"] + 1.6, d3v)
+for n in ("G5", "C6"): at(glock(NOTE[n], 2.4, .5), V["fly"] + 2.2, d3v)
+write(os.path.join(out, "day3-v2.wav"), d3v[: int(38 * SR)])
+print("wrote day3-v2.wav", round(BFv[-1], 2))
