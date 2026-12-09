@@ -1104,3 +1104,67 @@ dry = sosfilt(butter(2, 9500, fs=SR, output="sos"), d6); g = np.abs(dry).max()
 L6 = dry + room(dry, 11) * g * .9 * .16; R6 = dry + room(dry, 12) * g * .9 * .16
 write_st(os.path.join(out, "day3-v6.wav"), L6[: int(47.25 * SR)], R6[: int(47.25 * SR)])
 print("wrote day3-v6.wav", round(V6["stop"], 2), V6["your"], V6["end"])
+
+# "The world in the noise" (brand/instagram/planet.html, a news explainer, 16 s loop; v1's 23 s cut kept as planet-v1.wav
+# in git history): its own sound, a night sky. A quiet open-fifth pad (D, A, E) breathes under everything. The found dot
+# gets one high glass ping (D6) on frame 1 and again on the loop's return, so the loop closes on the same note. TESS takes
+# the photos: a soft shutter per photo as the 24 flip by. Each guessed path builds its stack photo by photo: a tick per
+# photo that climbs; the wrong ones end on a dull low pair; the right one climbs higher, a beat of silence, then this
+# reel's own discovery motif (glock D5 A5 E6 F#6, the pad opening to D major). The scale against Pluto: two marimba notes,
+# big then small. The message gets the film's final chord; the bee its wings and sting. Timings are read from
+# planet.html's clock, so the sound follows any re-cut.
+import re as _re
+_src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "brand", "instagram", "planet.html")).read()
+PL_DUR = float(_re.search(r"const DUR = ([\d.]+);", _src).group(1))
+_b = _re.search(r"const B = \{(.*?)\};", _src).group(1)
+PB = {k: float(v) for k, v in _re.findall(r"(\w+): ([\d.]+)", _b)}
+PB["g"] = [float(v) for v in _re.search(r"g: \[([^\]]*)\]", _b).group(1).split(",")]
+GW = [float(v) for v in _re.search(r"const GW = \[([^\]]*)\]", _src).group(1).split(",")]
+PFLIPT = float(_re.search(r"const FLIPT = ([\d.]+)", _src).group(1))
+PB["lock"] = PB["g"][2] + GW[2] - .05; PB["loop"] = PL_DUR - .9
+PK = 24
+def pad(dur, notes=("D3", "A3", "E4"), v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR; y = np.zeros(n)
+    for k, nn in enumerate(notes):
+        f = NOTE[nn]; y += np.sin(2 * np.pi * f * t + .3 * np.sin(2 * np.pi * (.13 + .05 * k) * t)) * (.8 + .2 * np.sin(2 * np.pi * (.07 + .03 * k) * t + k))
+    y = sosfilt(butter(2, 1800, fs=SR, output="sos"), y)
+    return y * np.clip(t / 1.2, 0, 1) * np.clip((dur - t) / 1.2, 0, 1) * .018 * v
+def shutter(v=1.0):
+    out = np.zeros(int(.12 * SR))
+    for k, (lo, hi, d) in enumerate(((1800, 6000, .006), (900, 3500, .012))):
+        n = int(.05 * SR); t = np.arange(n) / SR
+        at(sosfilt(butter(2, [lo, hi], "bandpass", fs=SR, output="sos"), rng.uniform(-1, 1, n)) * np.exp(-t / d) * .35 * v, k * .03, out)
+    return out
+def ping(f, v=1.0):
+    y = glock(f, 2.4, v); at(glock(f * 2, 1.2, .25 * v), 0, y); return y
+smooth5 = lambda v: (lambda c: c * c * c * (c * (c * 6 - 15) + 10))(min(1, max(0, v)))
+pl = np.zeros(int((PL_DUR + 1) * SR))
+at(pad(PL_DUR + .4, v=1.0), 0, pl)
+at(ping(NOTE["D6"], .55), .02, pl)                                                               # frame 1: the dot
+at(whoosh(.6, 2600, 600) * .12, PB["c1"], pl)                                                    # snap to one photo
+at(epiano(NOTE["A3"], 1.0, .45), PB["c1"] + .15, pl)
+at(blip(.45), PB["c2"] + .1, pl)                                                                 # TESS arrives
+for k in range(PK): at(shutter(.5 + .25 * (k % 2)), PB["flip"] + k * PFLIPT / PK, pl)            # 24 photos
+at(wings(PFLIPT + .3, .2), PB["flip"], pl)
+at(glide(300, 520, .5, .3), PB["c3"] + .1, pl)
+for g, t0 in enumerate(PB["g"]):                                                                 # three guessed paths
+    last = 1
+    for tt in np.arange(t0, t0 + GW[g], .002):
+        nph = min(PK, 1 + int((PK - 1) * smooth5((tt - t0 - .04) / (GW[g] - .22))))
+        if nph > last:
+            last = nph; f = 760 * 2 ** ((nph / PK) * (1.0 if g == 2 else .5))
+            at(woodblock(.14 + .1 * nph / PK, f), tt, pl)
+    if g < 2: at(thud(.45), t0 + GW[g] - .2, pl)                                                 # wrong: streaks
+for k, nn in enumerate(("D5", "A5", "E6", "F#6")): at(glock(NOTE[nn], 2.0, .8), PB["lock"] + .15 + k * .09, pl)   # … silence … found
+at(pad(3.0, ("D3", "F#3", "A3", "E4"), 2.0), PB["lock"] + .05, pl)
+at(wings(.8, .3), PB["lock"], pl)
+at(marimba(NOTE["D4"], 1.2, .6), PB["c5"] + .55, pl); at(marimba(NOTE["A5"], .9, .55), PB["c5"] + .75, pl)   # Pluto, then the small world
+at(film_phrase(27.21, 2.69, 1.4) * .85, PB["c6"] + .05, pl)                                      # the message: the film's chord
+at(wings(1.3, .45), PB["c6"] + .5, pl); at(bee_sting(.8), PB["c6"] + 1.8, pl)                    # the bee goes home
+at(wings(.85, .3), PB["loop"], pl); at(whoosh(.7, 2600, 600) * .1, PB["loop"], pl)               # and back: the loop
+at(ping(NOTE["D6"], .35), PL_DUR - .25, pl)                                                      # the loop's ping, just before frame 1
+pl = sosfilt(butter(2, 35, "highpass", fs=SR, output="sos"), pl)
+dry = sosfilt(butter(2, 9500, fs=SR, output="sos"), pl); g = np.abs(dry).max()
+Lp = dry + room(dry, 21, 1.6, .5) * g * .9 * .2; Rp = dry + room(dry, 22, 1.6, .5) * g * .9 * .2
+write_st(os.path.join(out, "planet.wav"), Lp[: int(PL_DUR * SR)], Rp[: int(PL_DUR * SR)])
+print("wrote planet.wav", PB)

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The world in the noise · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* A news explainer, v1 (2026-12-09): how Claude found the dwarf planet candidate TESS TNO-2 by writing its own
+   shift-and-stack search. The first reel of the new format (brand/instagram/PLAN-growth.md): about 20 s, built to loop,
+   the idea on screen in frame 1, one short caption per beat.
+   Frame 1 is the answer: a telescope print where every star is a streak and one dot is sharp ("why?"). Then the how:
+   one photo (the world is lost in the stars; a loupe finds it), the photos in order (stars stay, it moves), stacked
+   as they are (it fades away), and shifted along a guessed path, then stacked: two wrong guesses smear everything; the
+   right one piles the faint dots into one bright one. The last frame is the first, so it loops.
+   The sky is computed, not drawn: 300 stars, a Milky Way haze, fresh noise in each photo, and a faint world moving in a
+   straight line; "stack" really averages the photos and "shift" really moves them, so every image on screen is the
+   true result of the operation the caption names.
+   Sources: Anthropic on X (2026-12-08): "Claude wrote its own software to add many astronomical images together so that a
+   faint object will show up"; Scientific American (2026-12-08): TESS TNO-2, est. 700-900 km, about 5 hours, a candidate.
+   setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+:root{--ink:#1d1b17;--muted:#6b665b;--pink:#ff6fb5;--deep:#d23f87;
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#f2ede2;color:var(--ink)}
+canvas{position:absolute;inset:0}
+.L{position:absolute;left:0;right:0;text-align:center;transform-origin:50% 0;opacity:0}
+.ln{display:block}
+.serif{font:400 100px/1.06 var(--f-serif);letter-spacing:0}
+.serif i,.cap i{color:var(--deep)}
+.cap{font:400 76px/1.16 var(--f-serif);letter-spacing:0}
+.mono{font:400 30px/1.45 var(--f-mono);color:var(--muted)}
+.mono b{color:var(--deep);font-weight:600}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display)}
+.sig svg{width:42px;height:42px}
+</style>
+</head>
+<body>
+<section class="post" data-post="planet-v1">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <!-- frame 1: the answer, and the question it raises -->
+  <div class="L" id="h-top" style="top:118px"><p class="mono">December 2026 · NASA's TESS telescope</p>
+    <p class="serif" style="font-size:96px;margin-top:22px">Claude found a new world</p>
+    <p class="serif" style="font-size:96px"><i>in old telescope photos.</i></p></div>
+  <div class="L mono" id="h-why" style="top:1500px;color:var(--ink)">every star is a streak. one dot is sharp. <b>why?</b></div>
+  <!-- the one caption, line by line -->
+  <div class="L cap" id="c1" style="top:196px"><span class="ln">In one photo,</span><span class="ln"><i>it's too faint to see.</i></span></div>
+  <div class="L cap" id="c2" style="top:196px"><span class="ln">The stars stay still.</span><span class="ln"><i>It moves.</i></span></div>
+  <div class="L cap" id="c3" style="top:196px"><span class="ln">Stack the photos:</span><span class="ln"><i>it fades away.</i></span></div>
+  <div class="L cap" id="c4" style="top:196px"><span class="ln">Shift each photo along</span><span class="ln"><i>a guessed path. Stack.</i></span></div>
+  <div class="L cap" id="c5" style="top:196px"><span class="ln">Right path: it piles up.</span><span class="ln"><i>A world, ~800 km wide.</i></span></div>
+  <div class="L cap" id="c6" style="top:196px"><span class="ln">It didn't need sharper eyes.</span><span class="ln"><i>It wrote an algorithm.</i></span></div>
+  <div class="L mono" id="m4" style="top:1478px;color:var(--ink)">guess <b id="gk">1</b></div>
+  <div class="L mono" id="m5" style="top:1488px">TESS TNO-2 · a candidate, under review<br>Claude wrote the search code itself, in ~5 hours</div>
+  <div class="L" id="t-end" style="top:1488px"><p class="mono">shift and stack · watch algorithms move</p>
+    <p style="margin-top:26px"><span class="sig" id="sig"></span></p></div>
+</section>
+<script>
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO.map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
+const TESS = [
+  "..........kkkkkkkkkkkkk..........", "..........koooooooooook..........", "..........kohhhhhhhhhok..........",
+  "..........kohkkkkkkkhok..........", "..........kohkLlkLlkhok..........", "..........kohkllkllkhok..........",
+  "..........kohkkkkkkkhok..........", "..........kohkLlkLlkhok..........", "..........kohkllkllkhok..........",
+  "..........kohkkkkkkkhok..........", "..........kohhhhhhhhhok..........", "..........koooooooooook..........",
+  "...........kwwwwwwwwwk...........", "...........kwwwwwwwwsk...........", "kkkkkkkkk..kwpwwwwwwsk..kkkkkkkkk",
+  "knnngnnnk..kwwwwwwwwsk..knnngnnnk", "knnngnnnkoskwwwwwwwwsksoknnngnnnk", "kgggggggkoskwwwwwwwwsksokgggggggk",
+  "knnngnnnk..kwwwwwwwwsk..knnngnnnk", "knnngnnnk..kwwwwwwwwsk..knnngnnnk", "kkkkkkkkk..ksssssssssk..kkkkkkkkk",
+  "...........ksssssssssk...........", "............kkkkkkkkk............"];
+const TC = { k: "#1b1a12", o: "#e0a93a", h: "#34323f", l: "#3c587a", L: "#a9c8e6", w: "#efe8d6", s: "#c4baa4", n: "#1f2a55", g: "#6a78b4", p: "#ff6fb5" };
+const TCF = { ...TC, l: "#ffffff", L: "#ffffff" };                                     // the shutter: the lenses flash
+
+// ---------- the clock ----------
+const DUR = 23.0;
+const B = { c1: 3.0, loupe: 4.0, c2: 5.8, flip: 6.6, c3: 9.6, stack: 10.5, c4: 12.0, g: [13.2, 14.4, 15.6], c5: 17.0, c6: 19.6 };
+B.lock = B.g[2] + .95;                                                                 // the right path collapses: the dot
+B.end = B.c6; B.loop = DUR - .9;                                                       // the last .9 s turn back into frame 1
+// (the message beat is long enough to read only because it is the loop's run-in: c6 holds until DUR)
+
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v)) ** 3, lerp = (a, b, t) => a + (b - a) * t;
+const ein = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; };
+const smooth = (v) => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
+const back = (v) => { v = clamp(v); const c = 1.4; return 1 + (c + 1) * (v - 1) ** 3 + c * (v - 1) ** 2; };
+function rows(R, pal, px, py, Pp) { R.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c]; x.fillRect(Math.round(px + i * Pp), Math.round(py + j * Pp), Pp, Pp); })); }
+const bee = (bx, by, Pp, s) => rows(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bx - 4.5 * Pp, by - 3.5 * Pp, Pp);
+
+// ---------- the sky: computed ----------
+const GN = 64, CELL = 13, IW = GN * CELL, PX = 540, PY = 1010, IX = PX - IW / 2, IY = PY - IW / 2;   // one print: 832 px of sky
+const K = 24, P0 = [14, 47], V = [.9, -.6], OBJ = .22, SIG = .075;                   // 24 photos; the world's path; faint
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const gauss = () => { let u = 0; for (let k = 0; k < 6; k++) u += rnd(); return (u - 3) / Math.sqrt(.5); };
+const band = (i, j) => i * .55 + j * .83 - 50;
+const HAZE = new Float32Array(GN * GN);
+for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const d = band(i, j); HAZE[j * GN + i] = .04 + .1 * Math.exp(-(d * d) / (2 * 13 * 13)); }
+const SKY = new Float32Array(HAZE), STARS = [];
+for (let k = 0; k < 180; k++) {                                                        // crowded: denser inside the band
+  let i, j, tries = 0; do { i = Math.floor(rnd() * GN); j = Math.floor(rnd() * GN); tries++; }
+  while (tries < 4 && rnd() > Math.exp(-(band(i, j) ** 2) / (2 * 18 * 18)) + .25);
+  STARS.push([i, j, .2 + .8 * rnd() ** 2.6]); }
+for (const [i, j, b] of STARS) { SKY[j * GN + i] += b; if (b > .6) for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, c = j + dj; if (a >= 0 && a < GN && c >= 0 && c < GN) SKY[c * GN + a] += b * .2; } }
+const objF = (k) => [P0[0] + k * V[0], P0[1] + k * V[1]];                              // where the world is, photo k (smooth)
+const objAt = (k) => objF(k).map(Math.round);
+const PH = [];                                                                          // each photo: the sky, its own noise, the world
+for (let k = 0; k < K; k++) { const p = new Float32Array(SKY); for (let c = 0; c < p.length; c++) p[c] += SIG * gauss();
+  const [oi, oj] = objAt(k); p[oj * GN + oi] += OBJ; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p[(oj + dj) * GN + oi + di] += OBJ * .3; PH.push(p); }
+function stack(G) {                                                                     // shift each photo back along G, then average
+  const out = new Float32Array(GN * GN);
+  for (let k = 0; k < K; k++) { const di = Math.round(k * G[0]), dj = Math.round(k * G[1]);
+    for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const si = i + di, sj = j + dj;
+      out[j * GN + i] += (si >= 0 && si < GN && sj >= 0 && sj < GN ? PH[k][sj * GN + si] : HAZE[j * GN + i]) / K; } }
+  return out; }
+const GUESS = [[-.7, -1.0], [1.0, .35], V];                                            // two wrong paths, then the right one
+const NAIVE = stack([0, 0]), SH = GUESS.map(stack), FOUND = SH[2];
+const PART = GUESS.map((G) => { const acc = new Float32Array(GN * GN), out = [];          // the stack as it builds: photo 1, 1+2, …
+  for (let k = 0; k < K; k++) { const di = Math.round(k * G[0]), dj = Math.round(k * G[1]);
+    for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const si = i + di, sj = j + dj; acc[j * GN + i] += si >= 0 && si < GN && sj >= 0 && sj < GN ? PH[k][sj * GN + si] : HAZE[j * GN + i]; }
+    out.push(acc.map((v) => v / (k + 1))); }
+  return out; });
+// display: every image is shown against the same sky glow, with what stands above it stretched. A stack of 24 is 24 times
+// quieter, so it can be stretched 6×: a star smeared over 24 places reads as a faint streak, the world piled in one as a dot
+const GAIN = { photo: 1, naive: 1.6, shift: 4.6 };
+const RAMP = [[0, [13, 19, 48]], [.18, [30, 40, 86]], [.45, [88, 102, 168]], [.75, [190, 198, 236]], [1, [250, 248, 255]]];
+const LUT = []; for (let k = 0; k < 256; k++) { const v = k / 255; let a = RAMP[0], b = RAMP[RAMP.length - 1];
+  for (let r = 0; r < RAMP.length - 1; r++) if (v >= RAMP[r][0] && v <= RAMP[r + 1][0]) { a = RAMP[r]; b = RAMP[r + 1]; }
+  const t = (v - a[0]) / (b[0] - a[0] || 1); LUT.push(a[1].map((c, n) => Math.round(lerp(c, b[1][n], t)))); }
+const SKYC = document.createElement("canvas"); SKYC.width = SKYC.height = GN; const sx = SKYC.getContext("2d"), SKYD = sx.createImageData(GN, GN);
+function paint(imgs) {                                                                  // image = [[array, gain, weight], …], blended
+  for (let c = 0; c < GN * GN; c++) { let v = 0; for (const [a, g, w] of imgs) v += (HAZE[c] + (a[c] - HAZE[c]) * g) * w;
+    const L = LUT[Math.round(clamp(v) * 255)]; SKYD.data[c * 4] = L[0]; SKYD.data[c * 4 + 1] = L[1]; SKYD.data[c * 4 + 2] = L[2]; SKYD.data[c * 4 + 3] = 255; }
+  sx.putImageData(SKYD, 0, 0); return SKYC; }
+function sky(imgs, ox, oy, cell = CELL) { const c = paint(imgs); x.imageSmoothingEnabled = false; x.drawImage(c, ox, oy, GN * cell, GN * cell); }
+function print(cx, cy, rot, imgs, a = 1, sc = 1) {                                     // a photo print: shadow, white border, the sky
+  x.save(); x.globalAlpha = a; x.translate(cx, cy); x.rotate(rot); x.scale(sc, sc);
+  const h = IW / 2 + 18;
+  x.fillStyle = "rgba(29,27,23,.10)"; x.fillRect(-h + 6, -h + 12, 2 * h, 2 * h); x.fillStyle = "rgba(29,27,23,.07)"; x.fillRect(-h + 3, -h + 6, 2 * h, 2 * h);
+  x.fillStyle = "#fbf8f1"; x.fillRect(-h, -h, 2 * h, 2 * h);
+  if (imgs) sky(imgs, -IW / 2, -IW / 2); else { x.fillStyle = "rgb(18,26,60)"; x.fillRect(-IW / 2, -IW / 2, IW, IW); }
+  x.restore(); }
+const cellXY = (i, j) => [IX + (i + .5) * CELL, IY + (j + .5) * CELL];
+
+// a fine paper grain, drawn once
+const GRAIN = document.createElement("canvas"); GRAIN.width = 1080; GRAIN.height = 1920;
+{ const g = GRAIN.getContext("2d"); let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 90000; k++) { g.fillStyle = r() < .5 ? "rgba(29,27,23,.05)" : "rgba(255,255,255,.08)"; g.fillRect(Math.floor(r() * 540) * 2, Math.floor(r() * 960) * 2, 2, 2); } }
+
+// ---------- what the print shows, moment by moment ----------
+const FOUNDIMG = [[FOUND, GAIN.shift, 1]];
+const FLIPT = 2.6, FLIP = (k) => B.flip + k * FLIPT / K;                              // the flip book: 24 photos in 2.6 s
+const flipK = (s) => Math.min(K - 1, Math.max(0, Math.floor((s - B.flip) / (FLIPT / K))));
+const fanOf = (s) => { const g = B.g.findIndex((t0) => s >= t0 && s < t0 + .95); return g; };
+function mainImage(s) {
+  if (s >= B.loop) return FOUNDIMG;
+  if (s < B.c1 + .3) return FOUNDIMG;                                                  // frame 1
+  if (s < B.c1 + 1.0) { const f = smooth((s - B.c1 - .3) / .7); return [[FOUND, GAIN.shift, 1 - f], [PH[0], 1, f]]; }
+  if (s < B.stack) return [[PH[s < B.flip ? 0 : flipK(s)], 1, 1]];
+  if (s < B.stack + .9) { const f = smooth((s - B.stack - .3) / .6); return [[PH[K - 1], 1, 1 - f], [NAIVE, GAIN.naive, f]]; }
+  for (let g = 0; g < 3; g++) { const t0 = B.g[g];
+    if (s < t0) return g === 0 ? [[NAIVE, GAIN.naive, 1]] : [[SH[g - 1], GAIN.shift, 1]];
+    if (s < t0 + .95) { const n = Math.min(K, 1 + Math.floor((K - 1) * smooth((s - t0 - .05) / .75)));   // shifted photos land one by one
+      return [[PART[g][n - 1], 1 + (GAIN.shift - 1) * (n - 1) / (K - 1), 1]]; } }
+  return FOUNDIMG;
+}
+
+// ---------- draw ----------
+let LOGOP;
+function draw(s) {
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 1920); x.globalAlpha = 1;
+  const img = mainImage(s);
+  const [dx, dy] = cellXY(...P0);                                                       // where the found dot sits
+  // ---- the print(s) ----
+  if (s >= B.flip && s < B.stack + .5) {                                               // the flip book: the pile thickens under it
+    const n = s < B.stack ? flipK(s) : K - 1, sq = s >= B.stack ? smooth((s - B.stack) / .5) : 0;
+    for (let k = 0; k < Math.floor(n / 4); k++) print(PX - 2 - k * 2 * (1 - sq), PY + 3 + k * 2.5 * (1 - sq), (k % 2 ? -1 : 1) * .006 * (1 - sq), null);
+    const tk = (s - FLIP(n)) / (FLIPT / K), lift = n > 0 && s < B.stack ? (1 - clamp(tk * 2.2)) : 0;   // each new photo drops in
+    print(PX + lift * 16, PY - lift * 22, lift * -.01, img);
+  } else print(PX, PY, 0, img);
+  const gi = B.g.findIndex((t0) => s >= t0 && s < t0 + 1.25);
+  if (gi >= 0) {                                                                         // each shifted photo's frame: how far it moved
+    const t0 = B.g[gi], G = GUESS[gi], n = Math.min(K, 1 + Math.floor((K - 1) * smooth((s - t0 - .05) / .75))), fade = 1 - clamp((s - t0 - .95) / .3);
+    x.save(); x.lineWidth = 3;
+    for (let k = n - 1; k < n && k > 0; k++) { const ox = -k * G[0] * CELL, oy = -k * G[1] * CELL, a = .42 * fade;
+      x.strokeStyle = `rgba(29,27,23,${a})`; x.strokeRect(PX + ox - IW / 2 - 18, PY + oy - IW / 2 - 18, IW + 36, IW + 36); }
+    x.restore(); }
+  if (s >= B.flip && s < B.stack) {                                                    // the bee's hint: where the world is now
+    const [wx, wy] = cellXY(...objAt(flipK(s))), a = .34 * clamp((s - B.flip) / .3);
+    const g = x.createRadialGradient(wx, wy, 2, wx, wy, 40); g.addColorStop(0, `rgba(255,111,181,${a})`); g.addColorStop(1, "rgba(255,111,181,0)"); x.fillStyle = g; x.fillRect(wx - 44, wy - 44, 88, 88); }
+  const sat = clamp((s - B.c2 - .3) / .7) * (1 - clamp((s - B.stack - .1) / .6));
+  if (sat > 0) {                                                                         // TESS: in from the right, a flash per photo, away
+    const n = flipK(s), tk = s >= B.flip ? (s - FLIP(n)) / (FLIPT / K) : 9, flash = s >= B.flip && s < B.stack && tk < .45;
+    const sx0 = lerp(1180, 852, ein(sat)), sy0 = 416 + Math.sin(s * 2.2) * 5;
+    rows(TESS, flash ? TCF : TC, sx0, sy0, 6);
+    if (flash) { const g = x.createRadialGradient(sx0 + 99, sy0 + 42, 2, sx0 + 99, sy0 + 42, 70); g.addColorStop(0, `rgba(255,255,255,${.7 * (1 - tk / .45)})`); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(sx0 + 20, sy0 - 25, 124, 120); } }
+  // ---- the loupe: one photo, looked at closely ----
+  const lp = clamp((s - B.loupe) / .9) * (1 - clamp((s - B.c2 - .1) / .5));
+  if (lp > 0) {
+    const [ox, oy] = cellXY(...objAt(0)), R = 160, mag = 2.6, lx = lerp(PX + 560, ox + 70, ein(lp)), ly = lerp(PY + 360, oy - 40, ein(lp));
+    x.save(); x.globalAlpha = clamp(lp * 2);
+    x.fillStyle = "rgba(29,27,23,.18)"; x.beginPath(); x.arc(lx + 10, ly + 16, R + 18, 0, 7); x.fill();
+    x.beginPath(); x.arc(lx, ly, R, 0, 7); x.clip();
+    sky([[PH[0], 1, 1]], lx - (ox - IX) * mag, ly - (oy - IY) * mag, CELL * mag);
+    x.restore(); x.save(); x.globalAlpha = clamp(lp * 2);
+    x.strokeStyle = "#3a372f"; x.lineWidth = 18; x.beginPath(); x.arc(lx, ly, R + 8, 0, 7); x.stroke();
+    x.strokeStyle = "#8a8474"; x.lineWidth = 4; x.beginPath(); x.arc(lx, ly, R + 3, -2.4, -1.2); x.stroke();
+    x.restore();
+  }
+  // ---- the found dot glows (frame 1, the lock, and the loop) ----
+  const glow = s < B.c1 + .3 ? 1 - clamp((s - B.c1) / .3) : s >= B.loop ? smooth((s - B.loop) / .7) : s >= B.lock ? clamp((s - B.lock - .05) / .35) * (1 - clamp((s - B.c6 + .2) / .4)) : 0;
+  if (glow > 0) { const g = x.createRadialGradient(dx, dy, 4, dx, dy, 72); g.addColorStop(0, `rgba(255,111,181,${.5 * glow})`); g.addColorStop(1, "rgba(255,111,181,0)");
+    x.fillStyle = g; x.fillRect(dx - 80, dy - 80, 160, 160);
+    const lab = s >= B.lock && s < B.c6 ? clamp((s - B.lock - .5) / .4) : 0;
+    if (lab > 0) { x.globalAlpha = lab; x.font = '600 30px "IBM Plex Mono"'; x.fillStyle = "rgba(13,19,48,.75)"; x.fillRect(dx + 40, dy - 20, 206, 42); x.fillStyle = "#fbf8f1"; x.fillText("TESS TNO-2", dx + 52, dy + 11); x.globalAlpha = 1; } }
+  x.globalAlpha = 1; x.drawImage(GRAIN, 0, 0);
+  // ---- the bee: rests by the dot, follows the world through the flip book, goes home to the logo ----
+  const [bx, by] = beeAt(s); bee(bx, by, 7, s);
+  // ---------- the words ----------
+  const hOut = clamp((s - B.c1) / .3), hIn = smooth((s - B.loop) / .7);
+  show("h-top", Math.max(1 - hOut, hIn), 1, -30 * ease(hOut) * (1 - hIn));
+  show("h-why", Math.max(1 - hOut, smooth((s - B.loop - .25) / .5)));
+  lines("c1", s, B.c1 + .15, B.c2); lines("c2", s, B.c2, B.c3); lines("c3", s, B.c3, B.c4); lines("c4", s, B.c4, B.c5); lines("c5", s, B.c5, B.c6);
+  lines("c6", s, B.c6, B.loop + .2);
+  const g = B.g.reduce((a, t0, q) => s >= t0 ? q : a, -1);
+  show("m4", s >= B.g[0] && s < B.lock + .2 ? 1 - clamp((s - B.lock) / .2) : 0); document.getElementById("gk").textContent = Math.max(0, g) + 1;
+  show("m5", clamp((s - B.c5 - .9) / .3) * (1 - clamp((s - B.c6 + .2) / .2)));
+  show("t-end", clamp((s - B.c6 - .5) / .35) * (1 - clamp((s - B.loop + .1) / .25)));
+}
+const hov = (s) => Math.sin(s * 3) * 4;
+function beeAt(s) {
+  const [dx, dy] = cellXY(...P0), rest = [dx - 64, dy - 60], L = logoAt();
+  const [lox, loy] = cellXY(...objAt(0)), loupe = [lox + 70 + 120, loy - 40 - 128];             // perched on the loupe's rim
+  const follow = (k) => { const [i, j] = objF(k); const [px, py] = cellXY(i, j); return [px - 52, py - 56]; };
+  if (s < B.c1 + .6) return [rest[0], rest[1] + hov(s)];
+  if (s < B.c2 + .3) { const q = ein((s - B.loupe - .2) / .9); return [lerp(rest[0], loupe[0], q), lerp(rest[1], loupe[1], q) - Math.sin(q * Math.PI) * 70 + hov(s)]; }
+  if (s < B.flip) { const q = ein((s - B.c2 - .3) / .6), f = follow(0); return [lerp(loupe[0], f[0], q), lerp(loupe[1], f[1], q) - Math.sin(q * Math.PI) * 50 + hov(s)]; }
+  if (s < B.stack) { const f = follow(clamp((s - B.flip) / FLIPT) * (K - 1)); return [f[0], f[1] + hov(s)]; }   // beside the world, photo by photo
+  const top = [PX + 372, IY - 70];
+  if (s < B.lock) { const q = ein((s - B.stack) / .8), f = follow(K - 1); return [lerp(f[0], top[0], q), lerp(f[1], top[1], q) - Math.sin(q * Math.PI) * 50 + hov(s)]; }   // out of the way, watching
+  if (s < B.c6 + .6) { const q = ein((s - B.lock - .1) / .8); return [lerp(top[0], rest[0], q), lerp(top[1], rest[1], q) - Math.sin(q * Math.PI) * 80 + hov(s)]; }
+  if (s < B.loop) { const q = ein((s - B.c6 - .6) / 1.4); return [lerp(rest[0], L[0], q), lerp(rest[1], L[1], q) + Math.sin(q * Math.PI) * 150]; }   // home, under the print
+  const q = ein((s - B.loop) / .85); return [lerp(L[0], rest[0], q), lerp(L[1], rest[1], q) + Math.sin(q * Math.PI) * 150];   // and back: the loop
+}
+function logoAt() { if (LOGOP) return LOGOP; const r = document.getElementById("sig").getBoundingClientRect(), pr = document.querySelector(".post").getBoundingClientRect();
+  if (!r.width) return [700, 1560]; return (LOGOP = [r.right - pr.left + 70, r.top - pr.top + r.height / 2 - 4]); }
+function show(id, o, sc = 1, dy = 0) { const e = document.getElementById(id); e.style.opacity = o; e.style.transform = `translateY(${dy}px) scale(${sc})`; }
+function lines(id, s, a, b, stag = .16) {                                             // line by line in, together out
+  const e = document.getElementById(id), out = clamp((s - b + .2) / .2), on = s >= a && s < b;
+  e.style.opacity = on ? 1 - out : 0; e.style.transform = `translateY(${-16 * ease(out)}px)`;
+  [...e.children].forEach((ln, k) => { const p = ease((s - a - k * stag) / .4); ln.style.opacity = p; ln.style.transform = `translateY(${(1 - p) * 28}px)`; });
+}
+window.setT = (t) => draw(t * DUR);
+window.TIMES = B;
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+document.fonts.ready.then(() => { document.getElementById("t-end").style.opacity = 1; LOGOP = null; logoAt(); draw(+(q.get("s") ?? 0)); });
+</script>
+</body>
+</html>
