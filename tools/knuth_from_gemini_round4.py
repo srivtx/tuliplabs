@@ -1,39 +1,10 @@
 # round 4 (owner: "yes, do all seven"): exec'd after round 3
-# 1 the hook opens tight on one letter landing on the pile, then pulls back to the drowning desk
-# 3 "then readers got AI": the flood's letters carry a small pink sparkle stamp
+# (1 a falling letter in the hook and 3 pink sparkle stamps on the AI flood were tried and removed on the owner's call:
+#  the letter didn't match Gemini's cel style, and the sparkles made the falling mail messy)
 # 4 91 and 200+ become things: one fat envelope bursting, one printout unrolling (our v4 strips)
 # 5 the climax sits bigger and higher, filling the frame under the line
 
-# ---- 1. the hook ----
 R("const SB = { env: [194, 559], stamp: [228, 528] };", "const SB = { env: [194, 559], stamp: [228, 528], fat: [212, 563], scroll: [253, 552] };")
-R("  [-1, 0, 540, 1005, 1.30],                          // Frame 0: In-medias-res crisp macro on notice + pile!\n  [0.25, 2.25, 540, 1080, 1.00, easeInOut],          // Smooth macro-to-wide dolly-out!",
-  "  [-1, 0, 596, 1030, 2.30],                          // frame 0: tight on one letter falling onto the pile\n  [0.62, 2.10, 540, 1080, 1.00, easeInOut],          // then pull back to the whole drowning desk")
-R("  [0.08, 4.5],            // Frame 0 envelope slap!", "  [0.32, 4.5],            // the first letter lands")
-R("      drawNewsNotice(540, lerp(780, 495, out), s, 1 - out, 1, out * -0.04, ulP);",
-  "      drawNewsNotice(540, lerp(780, 495, out), s, (1 - out) * easeOut(clamp((s - 2.35) / 0.45)), 1, out * -0.04, ulP);   // the note appears once we have pulled back")
-R("    // ACT 1 Hook Notice", """    { // the first letter: falls, lands with a squash, then lies on the pile until the rewind blows it away
-      const fall = clamp(s / 0.32), land = s - 0.32, gone = clamp((s - (W.fifty - 0.45)) / 0.3);
-      if (gone < 1) {
-        const yy = lerp(905, 1100, fall * fall), sq = land > 0 && land < 0.16 ? Math.sin(land / 0.16 * Math.PI) * 0.12 : 0;
-        g.save(); g.translate(598, yy); g.rotate(lerp(-0.32, 0.10, fall)); g.scale(1 + sq, 1 - sq);
-        spr("env", 0, 0, 0, 0.30, 0, 1 - gone); g.restore();
-      }
-    }
-    // ACT 1 Hook Notice""")
-
-# ---- 3. AI-sent letters carry a sparkle stamp ----
-R("""    const cel = (p.pose < 2) ? (Math.floor(s * 6.0 + p.phase) % 2) : p.pose;
-    drawCelCentered(AIR_CELS[cel], px, py, p.w, rot, a);""", """    const cel = (p.pose < 2) ? (Math.floor(s * 6.0 + p.phase) % 2) : p.pose;
-    drawCelCentered(AIR_CELS[cel], px, py, p.w, rot, a);
-    if (list === AIR_FLOOD) {                    // written with AI: a small pink pixel sparkle stamped on the corner
-      g.save(); g.globalAlpha *= a; g.translate(px, py); g.rotate(rot); g.translate(p.w * 0.26, -p.w * 0.16);
-      const tw = 1 + 0.18 * Math.sin(s * 9 + p.phase), q = Math.max(3, p.w / 17) * tw;
-      g.fillStyle = INK; [[0, -3], [0, -2], [0, 2], [0, 3], [-3, 0], [-2, 0], [2, 0], [3, 0]].forEach(([i, j]) => g.fillRect((i - 0.5) * q - q * 0.25, (j - 0.5) * q - q * 0.25, q * 1.5, q * 1.5));
-      g.fillStyle = PINK; [[0, -2], [0, -1], [0, 1], [0, 2], [-2, 0], [-1, 0], [1, 0], [2, 0], [0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([i, j]) => { if (Math.abs(i) + Math.abs(j) <= 2) g.fillRect((i - 0.5) * q, (j - 0.5) * q, q, q); });
-      g.fillStyle = "#fff"; g.fillRect(-0.5 * q, -0.5 * q, q, q);
-      g.restore();
-    }""")
-_air_first = s.count("list === AIR_FLOOD")
 
 # ---- 4. the counts become things ----
 R("""      const n91b = Math.max(1, Math.round(lerp(1, 91, easeOut(c91))));
@@ -71,6 +42,5 @@ R('    mono("the first new idea", cubeX, 1342, DEEP, 32, "center", 700);', '    
 R("775, 815", "790, 690", 3)
 
 # the bee flies in once the camera has pulled back (it sat in the caption at frame 0), and keeps clear of "200+"
-R("      [0, [832, 622]],", "      [0, [1250, 900]],\n      [2.5, [832, 622]],")
 R("      [W.ai + 0.3, [895, 596]],", "      [W.ai + 0.3, [985, 470]],")
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "knuth_from_gemini_round5.py")).read())

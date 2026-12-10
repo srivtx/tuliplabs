@@ -191,7 +191,7 @@ def aha_gmaj9(v=1.0):
 
 # ---------- Timeline Foley Cues (Real Veo 3.1 Oak-Desk Foley + Studio Instruments) ----------
 # Act 1: Real physical cotton-envelope slap on Frame 0 + subtle pile rustle + voice-synced marker underline
-place_peak(STEM_ENV1, PK_ENV1, 0.32, gain=0.46, pan=0.10)   # v6: the first letter lands on the pile at 0.32 s
+place_peak(STEM_ENV1, PK_ENV1, 0.08, gain=0.42, pan=0.10)
 place(rustle(2.2, 0.24), 0.15, -0.15)
 for k in range(7):
     place(tick(740 + rng.uniform(0, 360), 0.075), 0.65 + k * 0.62, rng.uniform(-0.4, 0.4))
@@ -215,10 +215,6 @@ for k, nm in enumerate(("G6", "B6", "D7")):
     place(glock(NOTE[nm], 0.9, 0.22), W["money"] + 0.24 + k * 0.18, -0.25 + k * 0.25)
 
 # Act 3: 3 collector cheques pinned ("a badge of honour")
-# v6: AI-written letters carry a sparkle stamp; three soft high twinkles as the first ones fly in
-for k, t in enumerate((0.25, 0.55, 0.85)):
-    place(glock(NOTE[("A6", "B6", "D7")[k]], 0.45, 0.10), W["ai"] + t, (-0.4, 0.3, -0.1)[k])
-
 # Act 4: Escalating real Veo 3.1 physical envelope slaps + warm low thumps synced dead-on to 17 / 91 / 200+ / callback!
 F0, F1 = T["FLOOD"]
 place(rustle(F1 - F0 + 0.5, 0.68), F0, -0.2)

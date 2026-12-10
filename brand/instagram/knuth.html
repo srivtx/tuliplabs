@@ -454,14 +454,6 @@ function drawAirborne(list, s, yStart, yEnd, fadeOut = 1, reverseUp = false) {
     }
     const cel = (p.pose < 2) ? (Math.floor(s * 6.0 + p.phase) % 2) : p.pose;
     drawCelCentered(AIR_CELS[cel], px, py, p.w, rot, a);
-    if (list === AIR_FLOOD) {                    // written with AI: a small pink pixel sparkle stamped on the corner
-      g.save(); g.globalAlpha *= a; g.translate(px, py); g.rotate(rot); g.translate(p.w * 0.26, -p.w * 0.16);
-      const tw = 1 + 0.18 * Math.sin(s * 9 + p.phase), q = Math.max(3, p.w / 17) * tw;
-      g.fillStyle = INK; [[0, -3], [0, -2], [0, 2], [0, 3], [-3, 0], [-2, 0], [2, 0], [3, 0]].forEach(([i, j]) => g.fillRect((i - 0.5) * q - q * 0.25, (j - 0.5) * q - q * 0.25, q * 1.5, q * 1.5));
-      g.fillStyle = PINK; [[0, -2], [0, -1], [0, 1], [0, 2], [-2, 0], [-1, 0], [1, 0], [2, 0], [0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([i, j]) => { if (Math.abs(i) + Math.abs(j) <= 2) g.fillRect((i - 0.5) * q, (j - 0.5) * q, q, q); });
-      g.fillStyle = "#fff"; g.fillRect(-0.5 * q, -0.5 * q, q, q);
-      g.restore();
-    }
   });
 }
 
@@ -1265,8 +1257,8 @@ function drawObsidianDissolveAndHeroCube(s) {
 // ---------- Elastic Cinema Camera Choreography ----------
 const AY = 1080;
 const CAM_KEYS = [
-  [-1, 0, 596, 1030, 2.30],                          // frame 0: tight on one letter falling onto the pile
-  [0.42, 1.55, 540, 1080, 1.00, easeInOut],          // then pull back to the whole drowning desk
+  [-1, 0, 540, 1005, 1.30],                          // Frame 0: In-medias-res crisp macro on notice + pile!
+  [0.25, 2.25, 540, 1080, 1.00, easeInOut],          // Smooth macro-to-wide dolly-out!
   [W.fifty - 0.12, 0.95, 540, 1080, 1.00, easeInOut],
   [W.f2 + 0.10, 1.15, 540, 1015, 1.07, easeInOut],   // Intimate push-in for wax-seal opening
   [W.money - 0.12, 0.75, 540, 1000, 1.04, easeInOut],// Cheque flip reveal
@@ -1282,7 +1274,7 @@ const CAM_KEYS = [
 ];
 
 const SHAKES = [
-  [0.32, 4.5],            // the first letter lands
+  [0.08, 4.5],            // Frame 0 envelope slap!
   [W.email + 0.84, 7.5],  // 91 impact (17.56s)
   [W.another + 0.52, 9.5],// 200+ avalanche impact (19.57s)
   [W.faster + 0.08, 5.0], // Callback notice slam (21.07s)
@@ -1352,8 +1344,7 @@ function beePosAt(s) {
       hopY = -Math.sin(hu * Math.PI) * 34;
     }
     const K = [
-      [0, [1250, 900]],
-      [2.0, [832, 622]],                  // Cleanly above "Help, I'm drowning!" notice!
+      [0, [832, 622]],                  // Cleanly above "Help, I'm drowning!" notice!
       [W.fifty + 0.5, [890, 710]],
       [W.f2 + 0.2, [768, 718]],
       [W.money + 0.2, [934, 588]],      // FIXED: 100% clear of the $2.56 cheque top-right border!
@@ -1519,19 +1510,11 @@ function draw(s) {
       }
     }
 
-    { // the first letter: falls, lands with a squash, then lies on the pile until the rewind blows it away
-      const fall = clamp(s / 0.32), land = s - 0.32, gone = clamp((s - (W.fifty - 0.45)) / 0.3);
-      if (gone < 1) {
-        const yy = lerp(905, 1100, fall * fall), sq = land > 0 && land < 0.16 ? Math.sin(land / 0.16 * Math.PI) * 0.12 : 0;
-        g.save(); g.translate(598, yy); g.rotate(lerp(-0.32, 0.10, fall)); g.scale(1 + sq, 1 - sq);
-        spr("env", 0, 0, 0, 0.30, 0, 1 - gone); g.restore();
-      }
-    }
     // ACT 1 Hook Notice (instant Frame 1 + exact voice-synced pink underline 3.68s -> 4.92s)
     if (s < W.fifty + 0.55) {
       const out = easeInOut(clamp((s - (W.fifty - 0.12)) / 0.48));
       const ulP = easeOut(clamp((s - 3.68) / 1.24));
-      drawNewsNotice(540, lerp(780, 495, out), s, (1 - out) * easeOut(clamp((s - 1.75) / 0.40)), 1, out * -0.04, ulP);   // the note appears once we have pulled back
+      drawNewsNotice(540, lerp(780, 495, out), s, 1 - out, 1, out * -0.04, ulP);
     }
 
     // ACT 2 Clean Bare Year Rewind Typography beneath desk (zero scrub-bar gimmicks!)
