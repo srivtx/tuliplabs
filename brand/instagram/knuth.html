@@ -197,7 +197,7 @@ const STAMP_NOISE = (() => {
 
 // ---------- 20 Sub-Pixel-Registered Hand-Drawn Animation Cels ----------
 // our GPT strips (art/knuth/, cut by tools/sheet_frames.py): the rubber stamp and small report envelopes
-const SB = { env: [194, 559], stamp: [228, 528] };
+const SB = { env: [194, 559], stamp: [228, 528], fat: [212, 563], scroll: [253, 552], frame: [266, 432] };
 const SPR = {}; Object.keys(SB).forEach((n) => { SPR[n] = [0, 1, 2, 3].map((k) => { const im = new Image(); im.src = `art/knuth/${n}${k}.png`; return im; }); });
 function spr(n, k, bx, by, S = 1, rot = 0, a = 1) { const g = ctx(), im = SPR[n][k]; if (!im || !im.naturalWidth || a <= 0) return;
   g.save(); g.globalAlpha *= a; g.translate(bx, by); g.rotate(rot); g.scale(S, S); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(im, -SB[n][0], -SB[n][1]); g.restore(); }
@@ -454,6 +454,14 @@ function drawAirborne(list, s, yStart, yEnd, fadeOut = 1, reverseUp = false) {
     }
     const cel = (p.pose < 2) ? (Math.floor(s * 6.0 + p.phase) % 2) : p.pose;
     drawCelCentered(AIR_CELS[cel], px, py, p.w, rot, a);
+    if (list === AIR_FLOOD) {                    // written with AI: a small pink pixel sparkle stamped on the corner
+      g.save(); g.globalAlpha *= a; g.translate(px, py); g.rotate(rot); g.translate(p.w * 0.26, -p.w * 0.16);
+      const tw = 1 + 0.18 * Math.sin(s * 9 + p.phase), q = Math.max(3, p.w / 17) * tw;
+      g.fillStyle = INK; [[0, -3], [0, -2], [0, 2], [0, 3], [-3, 0], [-2, 0], [2, 0], [3, 0]].forEach(([i, j]) => g.fillRect((i - 0.5) * q - q * 0.25, (j - 0.5) * q - q * 0.25, q * 1.5, q * 1.5));
+      g.fillStyle = PINK; [[0, -2], [0, -1], [0, 1], [0, 2], [-2, 0], [-1, 0], [1, 0], [2, 0], [0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([i, j]) => { if (Math.abs(i) + Math.abs(j) <= 2) g.fillRect((i - 0.5) * q, (j - 0.5) * q, q, q); });
+      g.fillStyle = "#fff"; g.fillRect(-0.5 * q, -0.5 * q, q, q);
+      g.restore();
+    }
   });
 }
 
@@ -1134,14 +1142,14 @@ function drawClimaxLightHalf(s) {
 
   const leftVis = climaxIn * pLeft * dimLeft * (1 - clamp(darkP * 1.45));
   if (leftVis > 0.005) {
-    const lx = lerp(540, 285, easeInOut(pRight)) - darkP * 55;
+    const lx = lerp(540, 312, easeInOut(pRight)) - darkP * 55;
     layer(leftVis, () => {
       const loopIdx = 5 + (Math.floor(s * 4.2) % 3);
       ctx().fillStyle = "rgba(29,27,23,0.08)";
-      ctx().fillRect(lx - 210, 1212, 420, 7);
-      drawCel(DESK_CELS[loopIdx], lx, 1222, 520, 1);
-      mono("the same errors,", lx, 1342, INK, 32, "center", 600);
-      mono("again and again", lx, 1384, MUTED, 27, "center", 500);
+      ctx().fillRect(lx - 262, 1180, 524, 8);
+      drawCel(DESK_CELS[loopIdx], lx, 1190, 600, 1);
+      mono("the same errors,", lx, 1300, INK, 32, "center", 600);
+      mono("again and again", lx, 1342, MUTED, 27, "center", 500);
     }, 1);
   }
 
@@ -1168,9 +1176,9 @@ function drawObsidianDissolveAndHeroCube(s) {
   const darkP = easeInOut(clamp((s - W.end) / 0.80));
   const yaw = ISO_YAW(s);
 
-  const cubeX = lerp(lerp(830, 775, pRight), 540, darkP);
-  const cubeY = lerp(1080, 960, darkP);
-  const cubeSc = lerp(0.50, 0.62, darkP);
+  const cubeX = lerp(lerp(840, 790, pRight), 540, darkP);
+  const cubeY = lerp(996, 960, darkP);
+  const cubeSc = 0.62;
 
   // 1) Silky full-frame obsidian dissolve beneath the continuous hero cube!
   if (darkP > 0.001) {
@@ -1241,7 +1249,7 @@ function drawObsidianDissolveAndHeroCube(s) {
   if (lblA > 0.01) {
     g.save();
     g.globalAlpha = lblA;
-    mono("the first new idea", cubeX, 1342, DEEP, 32, "center", 700);
+    mono("the first new idea", cubeX, 1300, DEEP, 32, "center", 700);
     g.restore();
   }
 
@@ -1257,8 +1265,8 @@ function drawObsidianDissolveAndHeroCube(s) {
 // ---------- Elastic Cinema Camera Choreography ----------
 const AY = 1080;
 const CAM_KEYS = [
-  [-1, 0, 540, 1005, 1.30],                          // Frame 0: In-medias-res crisp macro on notice + pile!
-  [0.25, 2.25, 540, 1080, 1.00, easeInOut],          // Smooth macro-to-wide dolly-out!
+  [-1, 0, 596, 1030, 2.30],                          // frame 0: tight on one letter falling onto the pile
+  [0.62, 2.10, 540, 1080, 1.00, easeInOut],          // then pull back to the whole drowning desk
   [W.fifty - 0.12, 0.95, 540, 1080, 1.00, easeInOut],
   [W.f2 + 0.10, 1.15, 540, 1015, 1.07, easeInOut],   // Intimate push-in for wax-seal opening
   [W.money - 0.12, 0.75, 540, 1000, 1.04, easeInOut],// Cheque flip reveal
@@ -1274,7 +1282,7 @@ const CAM_KEYS = [
 ];
 
 const SHAKES = [
-  [0.08, 4.5],            // Frame 0 envelope slap!
+  [0.32, 4.5],            // the first letter lands
   [W.email + 0.84, 7.5],  // 91 impact (17.56s)
   [W.another + 0.52, 9.5],// 200+ avalanche impact (19.57s)
   [W.faster + 0.08, 5.0], // Callback notice slam (21.07s)
@@ -1344,12 +1352,13 @@ function beePosAt(s) {
       hopY = -Math.sin(hu * Math.PI) * 34;
     }
     const K = [
-      [0, [832, 622]],                  // Cleanly above "Help, I'm drowning!" notice!
+      [0, [1250, 900]],
+      [2.5, [832, 622]],                  // Cleanly above "Help, I'm drowning!" notice!
       [W.fifty + 0.5, [890, 710]],
       [W.f2 + 0.2, [768, 718]],
       [W.money + 0.2, [934, 588]],      // FIXED: 100% clear of the $2.56 cheque top-right border!
-      [W.badge + 0.5, [760, 626]],      // Clean air above collector trio!
-      [W.ai + 0.3, [895, 596]],
+      [W.badge + 0.5, [985, 545]],      // Clean air above collector trio!
+      [W.ai + 0.3, [985, 470]],
       [W.faster + 0.4, [832, 622]],     // Cleanly above callback notice!
       [W.sampled + 0.3, [938, 448]],    // Cleanly above TAOCP sample page!
       [26.85, [PG.x + 715, PG.y + 150 + RARE_LINE * 74 - 52]],
@@ -1386,17 +1395,17 @@ function beePosAt(s) {
   if (s < arriveClimax) {
     const q = easeInOut((s - departStart) / (arriveClimax - departStart));
     const fromPt = proofLoopPt(departStart, 1);
-    const toPt = [775, 815 + hov(arriveClimax)];
+    const toPt = [790, 690 + hov(arriveClimax)];
     return [lerp(fromPt[0], toPt[0], q), lerp(fromPt[1], toPt[1], q) - Math.sin(q * Math.PI) * 56];
   }
 
   if (s < outroDiveStart) {
-    return [775, 815 + hov(s)];
+    return [790, 690 + hov(s)];
   }
 
   if (s < outroTraceStart) {
     const q = easeInOut((s - outroDiveStart) / (outroTraceStart - outroDiveStart));
-    const fromPt = [775, 815 + hov(outroDiveStart)];
+    const fromPt = [790, 690 + hov(outroDiveStart)];
     const toPt = outroLoopPt(s, 0);
     return [lerp(fromPt[0], toPt[0], q), lerp(fromPt[1], toPt[1], q) - Math.sin(q * Math.PI) * 44];
   }
@@ -1510,11 +1519,19 @@ function draw(s) {
       }
     }
 
+    { // the first letter: falls, lands with a squash, then lies on the pile until the rewind blows it away
+      const fall = clamp(s / 0.32), land = s - 0.32, gone = clamp((s - (W.fifty - 0.45)) / 0.3);
+      if (gone < 1) {
+        const yy = lerp(905, 1100, fall * fall), sq = land > 0 && land < 0.16 ? Math.sin(land / 0.16 * Math.PI) * 0.12 : 0;
+        g.save(); g.translate(598, yy); g.rotate(lerp(-0.32, 0.10, fall)); g.scale(1 + sq, 1 - sq);
+        spr("env", 0, 0, 0, 0.30, 0, 1 - gone); g.restore();
+      }
+    }
     // ACT 1 Hook Notice (instant Frame 1 + exact voice-synced pink underline 3.68s -> 4.92s)
     if (s < W.fifty + 0.55) {
       const out = easeInOut(clamp((s - (W.fifty - 0.12)) / 0.48));
       const ulP = easeOut(clamp((s - 3.68) / 1.24));
-      drawNewsNotice(540, lerp(780, 495, out), s, 1 - out, 1, out * -0.04, ulP);
+      drawNewsNotice(540, lerp(780, 495, out), s, (1 - out) * easeOut(clamp((s - 2.35) / 0.45)), 1, out * -0.04, ulP);   // the note appears once we have pulled back
     }
 
     // ACT 2 Clean Bare Year Rewind Typography beneath desk (zero scrub-bar gimmicks!)
@@ -1565,43 +1582,32 @@ function draw(s) {
       const unfoldSx = lerp(0.04, 1.0, backOut(flipIn, 0.85));
       const bd = easeInOut(clamp((s - (W.badge + 0.05)) / 0.58));
       const heroW = lerp(560, 700, easeOut(flipIn));
-      const cw = lerp(heroW, 408, bd);
+      const cw = lerp(heroW, 302, bd);
       const cy = lerp(758, 786, bd) - cqOut * 360;
 
       const glT = s - (W.money + 0.08);
       const cqIdx = bd > 0.35 ? 3 : (glT < 0.16 ? 0 : glT < 0.42 ? 1 : glT < 0.72 ? 2 : 0);
 
-      if (bd > 0.01) {
-        [[186, -0.045, 0.36, "1978"], [894, 0.045, 0.64, "2011"]].forEach(([tx, rot, delay, yr]) => {
-          const p = easeOut(clamp((s - (W.badge + delay)) / 0.42));
+      const swing = (t0) => {                    // a frame that lands on its nail swings left, right, left, right, then settles
+        const u = s - t0; if (u < 0 || u > 0.62) return [0, 0];
+        const k = [1, 2, 1, 2, 0][Math.min(4, Math.floor(u / 0.125))]; return [k, k === 1 ? -0.09 : k === 2 ? 0.09 : 0];
+      };
+      if (bd > 0.01) {                            // two more framed cheques drop onto their nails, left then right
+        [[176, 0.70], [904, 0.95]].forEach(([tx, delay]) => {
+          const t0 = W.badge + delay, p = easeOut(clamp((s - (t0 - 0.30)) / 0.30));
           if (p <= 0) return;
-          const cx = lerp(tx < 540 ? -240 : 1320, tx, p);
-          const yy = 824 - cqOut * 360;
-          drawCelCentered(CHEQUE_CELS[3], cx, yy, 264, rot, p * (1 - cqOut));
-          g.save(); g.globalAlpha *= p * (1 - cqOut);
-          g.fillStyle = "rgba(29,27,23,0.22)";
-          g.beginPath(); g.arc(cx + 2, yy - 28, 6.2, 0, Math.PI * 2); g.fill();
-          g.fillStyle = DEEP;
-          g.beginPath(); g.arc(cx, yy - 30, 5.8, 0, Math.PI * 2); g.fill();
-          g.fillStyle = "#fff";
-          g.beginPath(); g.arc(cx - 1.5, yy - 31.5, 1.9, 0, Math.PI * 2); g.fill();
-          g.restore();
+          const S = 0.66, yy = lerp(640, 812, p) - cqOut * 360, a = clamp(p * 2) * (1 - cqOut), [k, r] = swing(t0);
+          drawCelCentered(CHEQUE_CELS[3], tx, yy, 186, r, a);
+          spr("frame", k, tx - 2 * S, yy + 170 * S, S, 0, a);
         });
       }
 
       drawCelCentered(CHEQUE_CELS[cqIdx], 540, cy, cw, 0, (1 - cqOut), unfoldSx, 1);
-
-      if (bd > 0.5) {
-        const ma = (bd - 0.5) * 2 * (1 - cqOut);
-        g.save(); g.globalAlpha *= ma;
-        g.fillStyle = "rgba(29,27,23,0.22)";
-        g.beginPath(); g.arc(542, cy - 46, 7.2, 0, Math.PI * 2); g.fill();
-        g.fillStyle = DEEP;
-        g.beginPath(); g.arc(540, cy - 48, 6.8, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#fff";
-        g.beginPath(); g.arc(538.2, cy - 49.8, 2.2, 0, Math.PI * 2); g.fill();
-        g.restore();
+      if (bd > 0.01) {                            // the hero cheque settles into a gold frame, which catches the light once
+        const S = lerp(1.22, 1.08, easeOut(bd)), hk = (s > W.badge + 1.35 && s < W.badge + 1.65) ? 3 : 0;
+        spr("frame", hk, 540 - 2 * S, cy + 170 * S, S, 0, bd * bd * (1 - cqOut));
       }
+
 
       const da = clamp((s - (W.money + 0.04)) / 0.22) * (1 - bd);
       if (da > 0.005) {
@@ -1622,13 +1628,26 @@ function draw(s) {
       const c200 = clamp((s - (W.another + 0.42)) / 0.26);
 
       const n17 = Math.max(1, Math.round(lerp(1, 17, easeOut(c17))));
-      const n91 = Math.max(17, Math.round(lerp(17, 91, easeOut(c91))));
+      const n91 = Math.max(1, Math.round(lerp(1, 91, easeOut(c91))));
       const n200 = Math.round(lerp(91, 200, easeOut(c200)));
       const str200 = c200 >= 0.90 ? "200+" : `${n200}`;
 
-      const n91b = Math.max(1, Math.round(lerp(1, 91, easeOut(c91))));
-      drawRollingCount(330, 875, `${n91b}`, "errors", 1.35 * backOut(c91), c91 * fadeForNotice, 0);
-      drawRollingCount(760, 830, str200, "errors", 1.35 * backOut(c200), c200 * fadeForNotice, 0);
+      { // one email: a fat envelope flies in, swells, and bursts with 91 marked-up pages
+        const T = [W.email + 0.42, W.email + 0.70, W.email + 0.84, W.another + 0.10];
+        let k = -1; T.forEach((t, i) => { if (s >= t) k = i; });
+        if (k >= 0) { const p = easeOut(clamp((s - T[0]) / 0.34)), sh = k === 2 ? Math.sin(s * 70) * 4 : 0, u = s - T[k], q = u < 0.14 ? 1 + 0.07 * Math.sin(u / 0.14 * Math.PI) : 1;
+          g.save(); g.translate(lerp(150, 300, p) + sh, lerp(800, 1046, p)); g.scale(q, 1 / q); spr("fat", k, 0, 0, 0.62, lerp(-0.4, 0, p), fadeForNotice); g.restore();
+          const la = clamp((s - (W.email + 0.70)) / 0.25) * fadeForNotice;
+          if (la > 0) { g.save(); g.globalAlpha *= la; mono(`${n91}`, 300, 572, DEEP, 96, "center", 700); mono("errors", 300, 614, MUTED, 28, "center", 500); g.restore(); } }
+      }
+      { // another: a printout unrolls past 200 errors
+        const T = [W.another + 0.30, W.another + 0.52, W.another + 0.80, W.another + 1.10];
+        let k = -1; T.forEach((t, i) => { if (s >= t) k = i; });
+        if (k >= 0) { const u = s - T[k], q = u < 0.14 ? 1 + 0.06 * Math.sin(u / 0.14 * Math.PI) : 1;
+          g.save(); g.translate(770, 690 + 552 * 0.62); g.scale(q, 1 / q); spr("scroll", k, 0, 0, 0.62, 0, fadeForNotice); g.restore();
+          const la = clamp((s - (W.another + 0.40)) / 0.25) * fadeForNotice;
+          if (la > 0) { g.save(); g.globalAlpha *= la; mono(str200, 770, 572, INK, 96, "center", 700); mono("errors", 770, 614, MUTED, 28, "center", 500); g.restore(); } }
+      }
 
       if (s >= W.faster - 0.15) {
         const up = clamp((s - (W.faster - 0.15)) / 0.42);

@@ -133,3 +133,4 @@ R("""  drawCubeLattice3D(cubeX, cubeY, cubeSc, yaw, ISO_PITCH, {
     arrows: true,
     sparkU
   });""", """  drawTrays(cubeX, cubeY, cubeSc, { cycleP: 1, dark: darkP, threadA: 0, wave: sparkU >= 0 ? sparkU % 1 : -1 });""")
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "knuth_from_gemini_round4.py")).read())
