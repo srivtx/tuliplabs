@@ -3,331 +3,1766 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Help, I'm drowning · Tulip Labs</title>
+<title>Help, I'm drowning · Tulip Labs (v5: built on Gemini's v9)</title>
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
-/* A story reel (2026-12-10): Donald Knuth's "Help, I'm drowning!". Every claim is from his own Stanford pages:
-   news.html ("Help, I'm drowning!"), moratorium.html (fifty years of error reports; LLMs made readers so productive that
-   reports arrive faster than he can read them; random sampling: the vast majority are repeats; nothing after 25 Nov 2026
-   is read until updated errata), taocp.html (the first finder of any error gets 0x$1.00 = $2.56 at the Bank of San Serriffe),
-   and "Claude's Cycles" (Feb 2026: Claude Opus 4.6 found a construction for the odd sizes of a problem he'd worked on for
-   weeks; the even case stayed open). The 91 / 200+ emails are from his Christmas Lecture (eyewitness, LessWrong).
-   No likeness of him is drawn: only his desk, his book, the letters. Plan: PLAN-knuth.md.
-   setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
-:root{--ink:#1d1b17;--muted:#6b665b;--pink:#ff6fb5;--deep:#d23f87;--cream:#f2ede2;
-  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+:root{
+  --ink:#1d1b17;--muted:#6b665b;--pink:#ff6fb5;--deep:#d23f87;--cream:#f2ede2;--vermilion:#c93b2b;
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
 *{box-sizing:border-box;margin:0}
-body{background:#2b2b28}
+body{background:#22211e}
 body.render{background:transparent}
 .post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#f2ede2;color:var(--ink)}
-canvas{position:absolute;inset:0}
-.L{position:absolute;left:0;right:0;text-align:center;transform-origin:50% 0;opacity:0}
-.ln{display:block}
-.cap{font:400 74px/1.16 var(--f-serif);letter-spacing:0}
-.cap i{color:var(--deep)}
-.mono{font:400 30px/1.45 var(--f-mono);color:var(--muted)}
-.night{color:var(--cream)}
-.night i{color:var(--pink)}
-.end{font:400 86px/1.12 var(--f-serif);letter-spacing:0}
-.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display);color:var(--cream)}
-.sig svg{width:42px;height:42px}
+canvas{position:absolute;inset:0;display:block}
+.L{position:absolute;left:52px;right:52px;text-align:center;transform-origin:50% 0;opacity:0;pointer-events:none}
+.ln{display:block;will-change:transform,opacity}
+.cap{font:400 74px/1.14 var(--f-serif);letter-spacing:0;color:var(--ink)}
+.cap i,.end i{color:var(--deep);font-style:italic}
+.mono{font:400 28px/1.45 var(--f-mono);color:var(--muted)}
+.end{font:400 86px/1.12 var(--f-serif);letter-spacing:0;color:var(--ink)}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 38px var(--f-display);color:var(--cream)}
+.sig svg{width:46px;height:46px}
 </style>
 </head>
 <body>
 <section class="post" data-post="knuth">
   <canvas id="cv" width="1080" height="1920"></canvas>
-  <div class="L mono" id="kick" style="top:112px">real news · December 2026</div>
-  <div class="L cap" id="k0" style="top:172px;font-size:80px"><span class="ln">The man whose books taught</span><span class="ln">generations of programmers</span><span class="ln">just posted: <i>"Help, I'm drowning!"</i></span></div>
-  <div class="L cap" id="k1" style="top:196px"><span class="ln">For fifty years, Donald Knuth</span><span class="ln">has rewarded the first person</span><span class="ln">to find each error. Today: <i>$2.56.</i></span></div>
-  <div class="L cap" id="k2" style="top:196px"><span class="ln">Finding one was</span><span class="ln"><i>a badge of honour.</i></span></div>
-  <div class="L cap" id="k3" style="top:196px"><span class="ln">Then readers got <i>AI.</i></span></div>
-  <div class="L cap" id="k4" style="top:196px"><span class="ln">One email: <i>91 errors.</i></span><span class="ln">Another: <i>over 200.</i></span></div>
-  <div class="L cap" id="k5" style="top:196px"><span class="ln"><i>Faster than he can read.</i></span></div>
-  <div class="L cap" id="k6" style="top:196px"><span class="ln">So he sampled the pile.</span></div>
-  <div class="L cap" id="k7" style="top:196px"><span class="ln"><i>Most were repeats:</i></span><span class="ln">errors others had already sent.</span></div>
-  <div class="L cap" id="k8" style="top:196px"><span class="ln">So he stopped reading</span><span class="ln"><i>new reports.</i></span></div>
-  <div class="L cap" id="k9" style="top:196px"><span class="ln">Yet this year, Claude cracked part</span><span class="ln">of a problem <i>he'd worked on</i></span><span class="ln"><i>for weeks.</i></span></div>
-  <div class="L mono" id="toy" style="top:1590px">a toy pile, drawn to show the idea</div>
-  <div class="L mono" id="odd" style="top:1572px;font-size:26px">posed by his friend Filip Stappers · odd sizes only;<br>the even case stayed open</div>
-  <div class="L mono" id="lect" style="top:400px;font-size:24px">as shown at his Christmas lecture</div>
-  <!-- the ending, on the dark -->
-  <div class="L end night" id="e1" style="top:740px"><span class="ln">Don't be the thousandth repeat.</span><span class="ln"><i>Be the first new idea.</i></span></div>
-  <div class="L mono" id="e2" style="top:1000px;color:#b9b2a4">send this to the friend who pastes everything into AI</div>
-  <div class="L" id="e3" style="top:1070px"><span class="sig" id="sig"></span></div>
-  <div class="L mono" id="e4" style="top:1770px;font-size:22px;color:#6e695f">sources: Knuth's Stanford pages (news, moratorium, TAOCP), Dec 2026 · "Claude's Cycles", Feb 2026</div>
+  <div class="L mono" id="kick" style="top:104px">real news · December 2026</div>
+  <div class="L cap" id="k0" style="top:160px;font-size:78px"><span class="ln">The man whose books taught</span><span class="ln">generations of programmers</span><span class="ln">just posted: <i>"Help, I'm drowning!"</i></span></div>
+  <div class="L cap" id="k1" style="top:182px"><span class="ln">For fifty years, Donald Knuth</span><span class="ln">has rewarded the first person</span><span class="ln">to find each error. Today: <i>$2.56.</i></span></div>
+  <div class="L cap" id="k2" style="top:202px"><span class="ln">Finding one was</span><span class="ln"><i>a badge of honour.</i></span></div>
+  <div class="L cap" id="k3" style="top:214px"><span class="ln">Then readers got <i>AI.</i></span></div>
+  <div class="L cap" id="k4" style="top:190px"><span class="ln">One email: <i>91 errors.</i></span><span class="ln">Another: <i>over 200.</i></span></div>
+  <div class="L cap" id="k5" style="top:210px"><span class="ln"><i>Faster than he can read.</i></span></div>
+  <div class="L cap" id="k6" style="top:210px"><span class="ln">So he sampled the pile.</span></div>
+  <div class="L cap" id="k7" style="top:190px"><span class="ln"><i>Most were repeats:</i></span><span class="ln">errors others had already sent.</span></div>
+  <div class="L cap" id="k8" style="top:190px"><span class="ln">So he stopped reading</span><span class="ln"><i>new reports.</i></span></div>
+  <div class="L cap" id="k9" style="top:176px"><span class="ln">Yet this year, Claude cracked part</span><span class="ln">of a problem <i>he'd worked on</i></span><span class="ln"><i>for weeks.</i></span></div>
+
+  <div class="L mono" id="lect" style="top:390px;font-size:24px">as shown at his Christmas lecture</div>
+  <div class="L mono" id="toyCap" style="top:1544px;font-size:24px">a toy page in the style of TAOCP, with planted errors</div>
+  <div class="L mono" id="oddCap" style="top:1558px;font-size:24px">Filip Stappers put it to Claude · odd sizes solved;<br>the even case stayed open</div>
+
+  <!-- Climax & Smoothly Dissolved Dark Editorial Outro (100% IG Safe-Zone Lockup) -->
+  <div class="L end" id="e1" style="top:196px"><span class="ln">Don't be the thousandth repeat.</span><span class="ln"><i id="e1i">Be the first new idea.</i></span></div>
+  <div class="L mono" id="e2" style="top:1292px;color:#cfc8ba;font-size:28px">send this to the friend who pastes everything into AI</div>
+  <div class="L" id="e3" style="top:1372px"><span class="sig" id="sig"></span></div>
+  <div class="L mono" id="e4" style="top:1476px;font-size:21px;color:#948e82">sources: Knuth's Stanford pages (news, moratorium, TAOCP), Dec 2026 · "Claude's Cycles", Feb 2026</div>
 </section>
+
 <script>
+// ---------- Tulip Labs brand pixels ----------
 const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
 const LOGO = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
-document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO.map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+document.getElementById("sig").innerHTML =
+  `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO.map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+
 const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
 const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
 const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
 
-// ---------- the clock: the voice's phrase starts (voice/knuth-edit.wav, take 1 polished, breaths added in its silences) ----------
-const DUR = 43.0;
-const W = { hook: 0, fifty: 5.7, f2: 7.75, f3: 9.27, money: 11.07, badge: 12.81, b2: 13.88, ai: 15.01, email: 16.72, another: 19.05, faster: 20.99,
-  sampled: 22.82, most: 24.41, others: 25.62, stopped: 27.61, newr: 28.78, yet: 29.92, stuck: 32.39, weeks: 33.15, same: 34.75, bring: 36.72, end: 38.4 };
-const CAPS = [["k0", [0, 0, 0]], ["k1", [W.fifty, W.f2, W.f3]], ["k2", [W.badge, W.b2]], ["k3", [W.ai]], ["k4", [W.email, W.another]],
-  ["k5", [W.faster]], ["k6", [W.sampled]], ["k7", [W.most, W.others]], ["k8", [W.stopped, W.newr]], ["k9", [W.yet, W.stuck, W.weeks]]];
+// ---------- Master clock (exact sync to voice/knuth-edit.wav) ----------
+const DUR = 42.25;   // 1015 frames at 24 fps, exactly
+const W = {
+  hook: 0.0, fifty: 5.70, f2: 7.75, f3: 9.27, money: 11.07,
+  badge: 12.81, b2: 13.88,
+  ai: 15.01, email: 16.72, another: 19.05, faster: 20.99,
+  sampled: 22.82, most: 24.41, others: 25.62,
+  stopped: 27.61, newr: 28.76,
+  yet: 29.92, stuck: 31.78, weeks: 33.15,
+  same: 34.75, bring: 36.73, end: 38.25
+};
+const CAPS = [
+  ["k0", [0, 0, 0]],
+  ["k1", [W.fifty, W.f2, W.f3]],
+  ["k2", [W.badge, W.b2]],
+  ["k3", [W.ai]],
+  ["k4", [W.email, W.another]],
+  ["k5", [W.faster]],
+  ["k6", [W.sampled]],
+  ["k7", [W.most, W.others]],
+  ["k8", [W.stopped, W.newr]],
+  ["k9", [W.yet, W.stuck, W.weeks]]
+];
 
-const CAM = [], SHAKE = [], AY = 1100;                                            // the camera: [start, duration, fx, fy, z, easing] keys and [time, px] shakes
-const x = document.getElementById("cv").getContext("2d");
-const OFF = document.createElement("canvas"); OFF.width = 1080; OFF.height = 1920; const OX = OFF.getContext("2d");
-let X_ = x; const ctx = () => X_;
-const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v)) ** 3, lerp = (a, b, t) => a + (b - a) * t;
-const ein = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; };
+// ---------- Math & Canvas helpers ----------
+const cv = document.getElementById("cv");
+const x = cv.getContext("2d");
+const OFF = document.createElement("canvas"); OFF.width = 1080; OFF.height = 1920;
+const OX = OFF.getContext("2d");
+const OFF2 = document.createElement("canvas"); OFF2.width = 1080; OFF2.height = 1920;
+const OX2 = OFF2.getContext("2d");
+let X_ = x;
+const ctx = () => X_;
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = (v) => 1 - (1 - clamp(v)) ** 3;
+const easeOutQuart = (v) => 1 - (1 - clamp(v)) ** 4;
+const easeInOut = (v) => { v = clamp(v); return v < .5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2; };
 const smooth = (v) => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
-const back = (v) => { v = clamp(v); const c = 1.4; return 1 + (c + 1) * (v - 1) ** 3 + c * (v - 1) ** 2; };
-const win = (s, a, b, fi = .4, fo = .4) => clamp((s - a) / fi) * (1 - clamp((s - b + fo) / fo));
-const bump = (s, a, d) => s < a || s > a + d ? 0 : Math.sin(Math.PI * (s - a) / d);
+const backOut = (v, c = 1.40) => { v = clamp(v); return 1 + (c + 1) * (v - 1) ** 3 + c * (v - 1) ** 2; };
+const win = (s, a, b, fi = .38, fo = .38) => clamp((s - a) / fi) * (1 - clamp((s - b + fo) / fo));
 function rnd(seed) { let t = seed; return () => (t = (t * 16807) % 2147483647) / 2147483647; }
-function rows(R, pal, px, py, Pp) { const g = ctx(); R.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; g.fillStyle = pal[c]; g.fillRect(Math.round(px + i * Pp), Math.round(py + j * Pp), Pp, Pp); })); }
-const bee = (bx, by, Pp, s) => rows(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bx - 4.5 * Pp, by - 3.5 * Pp, Pp);
-function mono(text, px, py, ink = "#6b665b", size = 28, align = "center", weight = 400) { const g = ctx(); g.font = `${weight} ${size}px "IBM Plex Mono"`; g.fillStyle = ink; g.textAlign = align; g.textBaseline = "alphabetic"; g.fillText(text, px, py); g.textAlign = "left"; }
-function layer(a, fn) { if (a <= 0) return; if (a >= 1) { fn(); return; } OX.setTransform(1, 0, 0, 1, 0, 0); OX.clearRect(0, 0, 1080, 1920);
-  const keep = X_; X_ = OX; fn(); X_ = keep; x.globalAlpha = a; x.drawImage(OFF, 0, 0); x.globalAlpha = 1; }
-const GRAIN = document.createElement("canvas"); GRAIN.width = 1080; GRAIN.height = 1920;
-{ const g = GRAIN.getContext("2d"), r = rnd(7); for (let k = 0; k < 90000; k++) { g.fillStyle = r() < .5 ? "rgba(29,27,23,.05)" : "rgba(255,255,255,.08)"; g.fillRect(Math.floor(r() * 540) * 2, Math.floor(r() * 960) * 2, 2, 2); } }
+function mixRGB(c1, c2, t) {
+  const u = clamp(t);
+  return `rgb(${Math.round(lerp(c1[0], c2[0], u))},${Math.round(lerp(c1[1], c2[1], u))},${Math.round(lerp(c1[2], c2[2], u))})`;
+}
 
-// ---------- the art: GPT drew every prop as a 4-frame pixel strip in our house style (art/knuth-*-sheet-raw.png, cut by
-// tools/sheet_frames.py); the reel animates them frame by frame, like Day 4's notebook. No boxes, no outlines of our own.
-const INK = "#1d1b17", PAPER = "#fbf8f1", PINK = "#ff6fb5", DEEP = "#d23f87", MUTED = "#6b665b", RED = "#d23f2f";
-const SB = { env: [194, 559], fat: [212, 563], heap: [309, 571], stamp: [228, 528], scroll: [253, 552], chq: [248, 441] };   // each strip's base point
+const INK = "#1d1b17", MUTED = "#6b665b", PAPER = "#fbf8f1", CREAM = "#f2ede2", PINK = "#ff6fb5", DEEP = "#d23f87", VERM = "#c93b2b", TEAL = "#1f7a7a";
+
+function rows(R, pal, px, py, Pp) {
+  const g = ctx();
+  R.forEach((r, j) => [...r].forEach((c, i) => {
+    if (c === "." || !pal[c]) return;
+    g.fillStyle = pal[c];
+    g.fillRect(Math.round(px + i * Pp), Math.round(py + j * Pp), Pp, Pp);
+  }));
+}
+
+function bee(bx, by, Pp, s, tilt = 0) {
+  const g = ctx();
+  g.save();
+  g.translate(Math.round(bx), Math.round(by));
+  if (tilt) g.rotate(tilt);
+  rows(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, -4.5 * Pp, -3.5 * Pp, Pp);
+  g.restore();
+}
+
+function mono(text, px, py, ink = MUTED, size = 28, align = "center", weight = 500) {
+  const g = ctx();
+  g.font = `${weight} ${size}px "IBM Plex Mono"`;
+  g.fillStyle = ink;
+  g.textAlign = align;
+  g.textBaseline = "alphabetic";
+  g.fillText(text, px, py);
+  g.textAlign = "left";
+}
+
+function serif(text, px, py, ink = INK, size = 54, align = "center", italic = false) {
+  const g = ctx();
+  g.font = `${italic ? "italic " : ""}400 ${size}px "Instrument Serif"`;
+  g.fillStyle = ink;
+  g.textAlign = align;
+  g.textBaseline = "alphabetic";
+  g.fillText(text, px, py);
+  g.textAlign = "left";
+}
+
+function layer(a, fn, buf = 0) {
+  if (a <= 0.001) return;
+  if (a >= 0.999) { fn(); return; }
+  const oc = buf === 0 ? OFF : OFF2;
+  const og = buf === 0 ? OX : OX2;
+  og.setTransform(1, 0, 0, 1, 0, 0);
+  og.clearRect(0, 0, 1080, 1920);
+  const keep = X_;
+  X_ = og;
+  fn();
+  X_ = keep;
+  keep.save();
+  keep.globalAlpha *= a;
+  keep.drawImage(oc, 0, 0);
+  keep.restore();
+}
+
+// ---------- Subtle 8fps Tactile Cotton-Rag Paper Grain Boil (2 archival plates) ----------
+function makeGrain(seed) {
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+  const g = c.getContext("2d"), r = rnd(seed);
+  for (let k = 0; k < 62000; k++) {
+    g.fillStyle = r() < .52 ? "rgba(29,27,23,.028)" : "rgba(255,255,255,.052)";
+    g.fillRect(Math.floor(r() * 540) * 2, Math.floor(r() * 960) * 2, 2, 2);
+  }
+  g.strokeStyle = "rgba(92,78,58,0.028)";
+  g.lineWidth = 1;
+  for (let k = 0; k < 120; k++) {
+    const fx = r() * 1080, fy = r() * 1920, ang = r() * Math.PI * 2, len = 6 + r() * 15;
+    g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + Math.cos(ang) * len, fy + Math.sin(ang) * len); g.stroke();
+  }
+  return c;
+}
+const GRAINS = [makeGrain(19), makeGrain(53)];
+
+const STAMP_NOISE = (() => {
+  const pts = [], r = rnd(311);
+  for (let k = 0; k < 320; k++) {
+    pts.push([(r() - 0.5) * 688, (r() - 0.5) * 208, 1.5 + r() * 3.5]);
+  }
+  return pts;
+})();
+
+// ---------- 20 Sub-Pixel-Registered Hand-Drawn Animation Cels ----------
+// our GPT strips (art/knuth/, cut by tools/sheet_frames.py): the rubber stamp and small report envelopes
+const SB = { env: [194, 559], stamp: [228, 528] };
 const SPR = {}; Object.keys(SB).forEach((n) => { SPR[n] = [0, 1, 2, 3].map((k) => { const im = new Image(); im.src = `art/knuth/${n}${k}.png`; return im; }); });
-function spr(n, k, bx, by, S = 1, rot = 0, a = 1, sx = 1, sy = 1, src = null) { const g = ctx(), im = SPR[n][k]; if (!im || !im.naturalWidth || a <= 0) return;
-  g.save(); g.globalAlpha *= a; g.translate(bx, by); g.rotate(rot); g.scale(S * sx, S * sy); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
-  if (src) g.drawImage(im, src[0], src[1], src[2], src[3], src[0] - SB[n][0], src[1] - SB[n][1], src[2], src[3]); else g.drawImage(im, -SB[n][0], -SB[n][1]);
-  g.restore(); }
-const fr = (s, ts) => { let k = -1; ts.forEach((t, i) => { if (s >= t) k = i; }); return [k, k >= 0 ? s - ts[k] : 9]; };     // which frame, and how long since it swapped in
-const pop = (u) => u < .2 ? 1 + .07 * Math.sin(u / .2 * Math.PI) : 1;                                                   // a small squash on every swap
-function mount(x0, y0, w, h, fill = PAPER) { const g = ctx(); g.fillStyle = "rgba(29,27,23,.07)"; g.fillRect(x0 + 5, y0 + 10, w, h); g.fillStyle = fill; g.fillRect(x0, y0, w, h); }
-function flyIn(s, t0, d, from, to, arc = 120) { const p = ease((s - t0) / d); return [lerp(from[0], to[0], p), lerp(from[1], to[1], p) - Math.sin(p * Math.PI) * arc, p]; }
+function spr(n, k, bx, by, S = 1, rot = 0, a = 1) { const g = ctx(), im = SPR[n][k]; if (!im || !im.naturalWidth || a <= 0) return;
+  g.save(); g.globalAlpha *= a; g.translate(bx, by); g.rotate(rot); g.scale(S, S); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(im, -SB[n][0], -SB[n][1]); g.restore(); }
+const DESK_CELS   = Array.from({ length: 8 }, (_, i) => { const im = new Image(); im.src = `art/knuth-g/cel-desk-${i}.png`; return im; });
+const ENV_CELS    = Array.from({ length: 4 }, (_, i) => { const im = new Image(); im.src = `art/knuth-g/cel-env-${i}.png`; return im; });
+const CHEQUE_CELS = Array.from({ length: 4 }, (_, i) => { const im = new Image(); im.src = `art/knuth-g/cel-cheque-${i}.png`; return im; });
+const AIR_CELS    = Array.from({ length: 4 }, (_, i) => { const im = new Image(); im.src = `art/knuth-g/cel-air-${i}.png`; return im; });
 
-// ---------- the hook: his news page, going under a heap of mail ----------
-const CARD = { cx: 540, cy: 930, w: 720, h: 300 };
-function newsCard(s, dy = 0, a = 1) { const g = ctx(), { cx, w, h } = CARD, cy = CARD.cy + dy; g.save(); g.globalAlpha *= a;
-  mount(cx - w / 2, cy - h / 2, w, h, "#ffffff");
-  mono("cs.stanford.edu/~knuth/news.html", cx - w / 2 + 34, cy - h / 2 + 50, "#8d877b", 24, "left");
-  g.font = 'bold 74px "Times New Roman", Times, serif'; g.textAlign = "center"; g.fillStyle = INK; g.fillText("Help, I'm drowning!", cx, cy + 12); g.textAlign = "left";
-  g.fillStyle = "#e3dccd"; g.fillRect(cx - w / 2 + 34, cy + 60, w - 220, 11); g.fillRect(cx - w / 2 + 34, cy + 92, w - 330, 11); g.restore(); }
-const HEAPT = [-1, 1.25, 2.6, 3.95];                                     // the heap's frames: it grows under the opening line
-const DROPS = [[.7, -260, -.5], [1.9, 250, .4], [3.1, -300, .5], [4.4, 200, -.4]];  // letters landing on it
-const HEAPB = [540, 1610], HEAPS = 1.18;
-function heapTop(k) { return HEAPB[1] - [190, 300, 420, 560][k] * HEAPS; }
-function hook(s) {
-  const out = clamp((s - W.fifty + .2) / .6);                           // "For fifty years": the clock runs back; the heap shrinks frame by frame and the page lifts free
-  const [k0, u] = fr(s, HEAPT); let k = k0; if (out > 0) k = Math.max(0, 3 - Math.floor(out * 4));
-  const sink = (1 - out) * 50 * ein(s / 5.2) - out * 1600;
-  newsCard(s, sink);
-  if (out < 1) { const p = out > 0 ? 1 : pop(u); spr("heap", k, HEAPB[0], HEAPB[1] + out * 300, HEAPS, 0, 1 - clamp((out - .75) / .25), p, 1 / p); }
-  DROPS.forEach(([t, dx, rot]) => { if (s < t || out >= .2) return; const p = clamp((s - t) / .45), top = heapTop(Math.max(0, fr(t + .45, HEAPT)[0]));
-    const sx = HEAPB[0] + (dx < 0 ? -760 : 760), x1 = HEAPB[0] + dx, y = lerp(980, top + 40, p * p) - Math.sin(p * Math.PI) * 90, a = 1 - clamp((s - t - .5) / .35);
-    spr("env", 0, lerp(sx, x1, ease(p)), y, .42, rot * (1.6 - p), a); }); }   // tossed in from the sides, under the caption
-
-// ---------- one report: it lands, opens, and the error inside is circled ----------
-const ONE = { x: 540, y: 1400, S: .95 };
-const OPENT = [W.fifty + .6, W.f3 - .35, W.f3 - .05, W.f3 + .35];   // closed (flying in), seal pops, letter out, error circled
-// ---------- the reward: the cheque, in his hexadecimal dollars ----------
-const CK = { x: 540, y: 1150, S: 1.2 };                              // chq0's base; its blank face is (19..478, 170..428) in the strip
-function chequeText(cx, cy, S, rot, a, big = true) { const g = ctx(); g.save(); g.globalAlpha *= a; g.translate(cx, cy); g.rotate(rot); g.scale(S, S);
-  mono("0x$1.00", 0, 30, INK, 96, "center", 600); g.restore(); }
-// ---------- then the reports: one email swells and bursts; another unrolls past 200 ----------
-const FATT = [W.ai + .25, W.email + .35, W.email + .85, W.another + .2];
-const SCROLLT = [W.another + .45, W.another + .8, W.another + 1.15, W.another + 1.5];
-// "Faster than he can read": the heap comes back and keeps growing
-const HEAP2T = [W.faster - .3, W.faster + .1, W.faster + .5, W.faster + .9];
-const RAIN = []; { const r = rnd(11); for (let k = 0; k < 22; k++) RAIN.push([W.faster - .2 + k * .1 + r() * .05, (r() - .5) * 760, (r() - .5) * 1.4]); }
-
-// ---------- the toy: one page, three errors, and where the reports land ----------
-const PG = { x: 140, y: 560, w: 800, h: 980 }, LN = 16;   // 16 ruled lines; the 3 errors are lines 3, 7, 11
-const ERR = [3, 7, 11], RARE = 13;
-const TOYL = []; { const r = rnd(77); for (let k = 0; k < 42; k++) { const e = k === 33 ? RARE : ERR[[0, 0, 0, 1, 1, 2][Math.floor(r() * 6)]]; TOYL.push({ line: e, t: k / 42, dx: (r() - .5) * 6, rot: (r() - .5) * .3 }); } }
-const CIRC = (l) => [PG.x + 220, PG.y + 73 + l * 56];
-function ring(l, q, col) { const g = ctx(), [cx, cy] = CIRC(l); g.save(); g.strokeStyle = col; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.ellipse(cx, cy, 190, 26, 0, -2.6, -2.6 + q * 6.5); g.stroke(); g.restore(); }
-function toy(s) {
-  const g = ctx(); mount(PG.x, PG.y, PG.w, PG.h);
-  for (let k = 0; k < LN; k++) { const yy = PG.y + 70 + k * 56; g.fillStyle = ERR.includes(k) || k === RARE ? "#bdb4a0" : "#e4ddcf"; g.fillRect(PG.x + 60, yy, 420 - (k * 37 % 120), 6); }
-  // the red pen circles each error in turn (its nib rides the ring as it's drawn)
-  const T0 = W.sampled + .55;
-  ERR.forEach((l, i) => { const q = clamp((s - T0 - i * .42) / .38); if (q <= 0) return; ring(l, q, RED);
-    if (q < 1 || (i === 2 && s < T0 + 1.5)) { const [cx, cy] = CIRC(l), an = -2.6 + q * 6.5; spr("chq", 2, cx + Math.cos(an) * 190, cy + Math.sin(an) * 26, .42, 0); } });
-  const cnt = {}; const t0 = W.most - .4, t1 = W.stopped - .2;
-  TOYL.forEach((L, k) => { const tl = lerp(t0, t1, Math.pow(L.t, .8)), p = (s - tl) / .4; if (p <= 0) return; const n = (cnt[L.line] = (cnt[L.line] || 0) + 1) - 1;
-    const yy = PG.y + 73 + L.line * 56, tx = PG.x + 470 + Math.min(n, 4) * 26 + L.dx, rare = L.line === RARE;   // five side by side, the rest land on the last
-    const px = lerp(540 + (k % 5 - 2) * 120, tx, ease(p)), py = lerp(1900, yy + 22, ease(p));
-    spr("env", rare ? 1 : 0, px, py, .15, L.rot * (1 - ease(p)));
-    if (rare && p >= 1) ring(L.line, clamp((p - 1) / .4 * .4 + 1), PINK); });
-  const tot = ERR.map((l) => TOYL.filter((L) => L.line === l && s >= lerp(t0, t1, Math.pow(L.t, .8)) + .4).length);
-  { const la = clamp((s - W.most) / .4); if (la > 0) { g.save(); g.globalAlpha *= la; mono("a toy pile, drawn to show the idea", 540, PG.y + PG.h + 52, MUTED, 28); g.restore(); } }
-  ERR.forEach((l, i) => { if (!tot[i]) return; mono(`sent ×${tot[i]}`, PG.x + PG.w - 30, PG.y + 82 + l * 56, DEEP, 28, "right", 600); });
+function drawCel(im, cx, bottomY, w, a = 1, sx = 1, sy = 1) {
+  if (!im || !im.width || a <= 0.005) return;
+  const g = ctx();
+  const h = w * im.height / im.width;
+  g.save();
+  g.globalAlpha *= a;
+  g.translate(Math.round(cx), Math.round(bottomY));
+  if (sx !== 1 || sy !== 1) g.scale(sx, sy);
+  g.imageSmoothingEnabled = w < im.width * 0.98;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(im, Math.round(-w / 2), Math.round(-h), Math.round(w), Math.round(h));
+  g.restore();
 }
-// the stamp: it slams onto the page; its ink stays when it lifts away (strip frame 3 = body rows 0..412, the mark below 460)
-const STAMPT = [W.stopped + .05, W.stopped + .42, W.stopped + .56, W.stopped + .82];
-const ST = { x: 560, y: 1175, S: 1.1 };   // the mark lands on the clear band between errors 2 and 3
-function stamp(s) { const [k, u] = fr(s, STAMPT); if (k < 0) return; const g = ctx(), lift = ein((s - STAMPT[3] - .35) / .5);
-  if (k === 3) { spr("stamp", 3, ST.x, ST.y, ST.S, -.04, 1, 1, 1, [0, 452, 465, 82]);
-    g.save(); g.translate(ST.x - (228 - 227.5) * ST.S, ST.y - 33 * ST.S); g.rotate(-.04); g.font = '600 19px "IBM Plex Mono"'; g.textAlign = "center"; g.fillStyle = DEEP;
-    g.fillText("NO NEW REPORTS READ", 0, -5); g.font = '400 16px "IBM Plex Mono"'; g.fillText("after 25 Nov 2026", 0, 19); g.restore();
-    spr("stamp", 3, ST.x, ST.y - lift * 1400, ST.S, -.04, 1, 1, 1, [0, 0, 465, 420]); return; }
-  const p = pop(u), drop = k === 0 ? (1 - ease(u / .3)) * -500 : 0;
-  spr("stamp", k, ST.x, ST.y + drop, ST.S, -.04, 1, p, 1 / p); }
 
-// ---------- the turn: one clean sheet, 27 points, one loop through all of them ----------
-const CP = (i, j, k) => [250 + k * 290 + (i - 1) * 90, 1080 + (j - 1) * 92];         // the 27 points as three 3×3 layers, side by side, so none hide
-const SHEET = (s) => lerp(1950, 560, ease((s - W.yet - .1) / .8));                  // the sheet rises from under the pile
-function arcPts(a, b) { const [ax, ay] = CP(...a), [bx, by] = CP(...b), mx = (ax + bx) / 2, my = (ay + by) / 2, d = Math.hypot(bx - ax, by - ay), bow = d > 300 ? .25 : d > 100 ? .5 : .0;
-  return [ax, ay, mx - (by - ay) * bow, my + (bx - ax) * bow, bx, by]; }
-function pathAt(path, q) { const n = path.length - 1, f = clamp(q) * n, k = Math.min(n - 1, Math.floor(f)), u = f - k, [ax, ay, cx, cy, bx, by] = arcPts(path[k], path[k + 1]);
-  return [(1 - u) ** 2 * ax + 2 * (1 - u) * u * cx + u * u * bx, (1 - u) ** 2 * ay + 2 * (1 - u) * u * cy + u * u * by]; }
-function drawPath(path, q, col, lw, a = 1) { const g = ctx(), n = path.length - 1, f = clamp(q) * n; g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.beginPath();
-  for (let k = 0; k < Math.ceil(f); k++) { const [ax, ay, cx, cy, bx, by] = arcPts(path[k], path[k + 1]), u = Math.min(1, f - k);
-    if (k === 0) g.moveTo(ax, ay); for (let t = .1; t <= u + 1e-6; t += .1) g.lineTo((1 - t) ** 2 * ax + 2 * (1 - t) * t * cx + t * t * bx, (1 - t) ** 2 * ay + 2 * (1 - t) * t * cy + t * t * by); }
-  g.stroke(); g.restore(); }
-const TRY = (n) => { const r = rnd(1000 + n), out = [[0, 0, 0]], seen = new Set(["0,0,0"]); let v = [0, 0, 0];      // a failed exploration: it walks until it bumps into itself
-  for (let k = 0; k < 26; k++) { const d = Math.floor(r() * 3), w = v.map((a, q) => q === d ? (a + 1) % 3 : a); out.push(w); if (seen.has(w + "")) break; seen.add(w + ""); v = w; } return out; };
-const LOOP = [W.stuck - .2, 2.6];                                                     // the loop draws itself over this span
-// the hook: letters keep landing on the pile; at "For fifty years" the whole pile rewinds up and away, top first
-function cube(s) {
-  const g = ctx(), sy = SHEET(s);
-  g.save(); g.translate(0, sy - 560);
-  mount(PG.x, 560, PG.w, PG.h);
-  g.font = 'bold 56px "Times New Roman", Times, serif'; g.textAlign = "center"; g.fillStyle = INK; g.fillText("Claude\u2019s Cycles", 540, 660); g.textAlign = "left"; mono("Don Knuth · Stanford · Feb 2026", 540, 706, MUTED, 26);   // the title of his note
-  const tries = Math.min(31, Math.floor(1 + 30 * clamp((s - W.yet - .9) / (LOOP[0] - W.yet - 1.0))));
-  if (tries < 31) drawPath(TRY(tries), 1, "rgba(29,27,23,.3)", 5);
-  else drawPath(CYC[0], (s - LOOP[0]) / LOOP[1], PINK, 11);
-  g.fillStyle = INK; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) { const [px, py] = CP(i, j, k); g.fillRect(px - 10, py - 10, 20, 20); }
-  const done = clamp((s - LOOP[0] - LOOP[1]) / .3);
-  if (done > 0) { const [px, py] = CP(0, 0, 0), u = (s - LOOP[0] - LOOP[1]) % 1.2; g.save(); g.strokeStyle = "#ff6fb5"; g.lineWidth = 5; g.globalAlpha *= (1 - u / 1.2) * done; g.beginPath(); g.arc(px, py, 16 + u * 40, 0, 7); g.stroke(); g.restore(); }   // back to the start
-  mono(done > .5 ? "one loop · all 27 points" : `exploration ${tries}`, 540, 1370, tries === 31 ? "#d23f87" : "#6b665b", 34, "center", 600);
-  const oa = clamp((s - W.stuck - .8) / .4); if (oa > 0) { g.save(); g.globalAlpha *= oa; mono("posed by his friend Filip Stappers", 540, 1446, "#6b665b", 26); mono("odd sizes only; the even case stayed open", 540, 1484, "#6b665b", 26); g.restore(); }   // on the sheet, so it moves with it
+function drawCelCentered(im, cx, cy, w, rot = 0, a = 1, sx = 1, sy = 1) {
+  if (!im || !im.width || a <= 0.005) return;
+  const g = ctx();
+  const h = w * im.height / im.width;
+  g.save();
+  g.globalAlpha *= a;
+  g.translate(cx, cy);
+  if (rot) g.rotate(rot);
+  if (sx !== 1 || sy !== 1) g.scale(sx, sy);
+  g.imageSmoothingEnabled = w < im.width * 0.98;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(im, Math.round(-w / 2), Math.round(-h / 2), Math.round(w), Math.round(h));
+  g.restore();
+}
+
+// ---------- Hand-Inked Editorial Primitives (Underline, Sparks, Warm Paper Mounts) ----------
+function drawHandUnderline(x1, x2, y, col, progress, lw = 5.0, a = 1) {
+  if (progress <= 0.01 || a <= 0.01) return;
+  const g = ctx();
+  const steps = 28;
+  const endI = Math.ceil(steps * clamp(progress));
+  g.save();
+  g.globalAlpha *= a;
+  g.strokeStyle = col;
+  g.lineWidth = lw;
+  g.lineCap = "round";
+  g.beginPath();
+  for (let i = 0; i <= endI; i++) {
+    const u = i / steps;
+    const px = lerp(x1, x2, u);
+    const py = y + Math.sin(u * Math.PI * 1.4) * 3.0 - u * 1.8 + Math.sin(u * 19 + x1) * 0.7;
+    if (i === 0) g.moveTo(px, py);
+    else g.lineTo(px, py);
+  }
+  g.stroke();
+  g.restore();
+}
+
+function drawInkBurst(cx, cy, r0, r1, col, progress, rays = 7, lw = 3.2) {
+  if (progress <= 0.01 || progress >= 0.99) return;
+  const g = ctx();
+  const p = easeOut(progress);
+  const a = (1 - progress) * 0.9;
+  g.save();
+  g.globalAlpha *= a;
+  g.strokeStyle = col;
+  g.lineWidth = lw * (1 - progress * 0.5);
+  g.lineCap = "round";
+  for (let i = 0; i < rays; i++) {
+    const ang = (i / rays) * Math.PI * 2 + 0.35;
+    const ra = lerp(r0, r1 * 0.72, p);
+    const rb = lerp(r0 + 8, r1, p);
+    g.beginPath();
+    g.moveTo(cx + Math.cos(ang) * ra, cy + Math.sin(ang) * ra);
+    g.lineTo(cx + Math.cos(ang) * rb, cy + Math.sin(ang) * rb);
+    g.stroke();
+  }
+  g.restore();
+}
+
+function drawBrassLampGlow(cx, cy, intensity = 1) {
+  if (intensity <= 0.01) return;
+  const g = ctx();
+  g.save();
+  const rad = g.createRadialGradient(cx, cy, 12, cx + 110, cy + 95, 420);
+  rad.addColorStop(0, `rgba(255, 224, 146, ${0.34 * intensity})`);
+  rad.addColorStop(0.45, `rgba(252, 206, 124, ${0.15 * intensity})`);
+  rad.addColorStop(1, "rgba(252, 206, 124, 0)");
+  g.fillStyle = rad;
+  g.beginPath();
+  g.ellipse(cx + 95, cy + 85, 420, 260, 0.22, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+}
+
+// Soft archival paper mount (natural print shadow — never boxy AI-card chrome!)
+function paperMount(x0, y0, w, h, fill = PAPER, border = "rgba(29,27,23,0.14)", elev = 1) {
+  const g = ctx();
+  g.fillStyle = `rgba(29,27,23,${0.055 * elev})`;
+  g.fillRect(x0 + 9 * elev, y0 + 13 * elev, w, h);
+  g.fillStyle = `rgba(29,27,23,${0.040 * elev})`;
+  g.fillRect(x0 + 4 * elev, y0 + 6 * elev, w, h);
+  g.fillStyle = fill;
+  g.fillRect(x0, y0, w, h);
+  if (border) {
+    g.strokeStyle = border;
+    g.lineWidth = 1.4;
+    g.strokeRect(x0, y0, w, h);
+  }
+}
+
+// ---------- Knuth's Archival Stanford News Notice (100% Instant Frame-1 Hook!) ----------
+function drawNewsNotice(cx, cy, s, a = 1, scale = 1, rot = 0, ulProgress = 0) {
+  if (a <= 0.005) return;
+  const g = ctx(), w = 688, h = 216;
+  g.save();
+  g.globalAlpha *= a;
+  g.translate(cx, cy + Math.sin(s * 2.1) * 3.2);
+  if (rot) g.rotate(rot);
+  if (scale !== 1) g.scale(scale, scale);
+  paperMount(-w / 2, -h / 2 + 22, w, h - 22, PAPER, "rgba(29,27,23,0.12)", 1.0);
+  g.font = 'bold 68px "Times New Roman", Times, Georgia, serif';
+  g.fillStyle = INK;
+  g.textAlign = "center";
+  g.textBaseline = "alphabetic";
+  g.fillText("Help, I'm drowning!", 0, 26);
+  if (ulProgress > 0.01) {
+    drawHandUnderline(-275, 275, 44, DEEP, ulProgress, 4.4, 0.88);
+  }
+  mono("Don Knuth · his Stanford news page", 0, 80, MUTED, 21, "center", 500);
+  g.restore();
+}
+
+// ---------- Bare Editorial Rolling Counter (zero stems/boxes, crisp kinetic impact ring!) ----------
+function drawRollingCount(cx, cy, displayStr, sub, scale = 1, a = 1, ringP = 0) {
+  if (a <= 0.005 || scale <= 0.01) return;
+  const g = ctx();
+  g.save();
+  g.globalAlpha *= a;
+  g.translate(cx, cy);
+  if (ringP > 0 && ringP < 1) {
+    g.save();
+    g.strokeStyle = DEEP;
+    g.lineWidth = 2.8 * (1 - ringP);
+    g.globalAlpha *= (1 - ringP) * 0.62;
+    g.beginPath();
+    g.arc(0, -28, 36 + easeOut(ringP) * 56, 0, Math.PI * 2);
+    g.stroke();
+    g.restore();
+  }
+  g.scale(scale, scale);
+  g.font = `italic 400 96px "Instrument Serif"`;
+  g.fillStyle = DEEP;
+  g.textAlign = "center";
+  g.textBaseline = "alphabetic";
+  g.fillText(displayStr, 0, 0);
+  if (sub) {
+    g.font = `500 24px "IBM Plex Mono"`;
+    g.fillStyle = MUTED;
+    g.fillText(sub, 0, 32);
+  }
+  g.restore();
+}
+
+// ---------- Crisp Airborne Fluttering Hand-Drawn Papers & Reverse-Gravity Rewind ----------
+const AIR_HOOK = [];
+{
+  const r = rnd(29);
+  for (let k = 0; k < 7; k++) {
+    AIR_HOOK.push({
+      t0: -0.35 + k * 0.80,
+      dur: 1.42 + r() * 0.38,
+      x0: 145 + r() * 790,
+      amp: 24 + r() * 24,
+      phase: r() * 6.28,
+      pose: k % 4,
+      w: 74 + r() * 22
+    });
+  }
+}
+
+const AIR_REWIND = [];
+{
+  const r = rnd(47);
+  for (let k = 0; k < 9; k++) {
+    AIR_REWIND.push({
+      t0: W.fifty - 0.04 + k * 0.075,
+      dur: 0.68 + r() * 0.20,
+      x0: 210 + k * 82 + (r() - 0.5) * 40,
+      amp: 18 + r() * 22,
+      phase: r() * 6.28,
+      pose: k % 4,
+      w: 76 + r() * 24
+    });
+  }
+}
+
+const AIR_FLOOD = [];
+{
+  const r = rnd(73);
+  for (let k = 0; k < 32; k++) {
+    const u = k / 32;
+    AIR_FLOOD.push({
+      t0: lerp(W.ai + 0.14, W.faster - 0.12, Math.pow(u, 0.78)),
+      dur: 0.98 + r() * 0.36,
+      x0: 110 + r() * 860,
+      amp: 26 + r() * 32,
+      phase: r() * 6.28,
+      pose: k % 4,
+      w: 72 + r() * 32
+    });
+  }
+}
+
+const AIR_CALLBACK = [];
+{
+  const r = rnd(109);
+  for (let k = 0; k < 5; k++) {
+    AIR_CALLBACK.push({
+      t0: W.faster + k * 0.36,
+      dur: 1.15,
+      x0: 160 + r() * 760,
+      amp: 24 + r() * 20,
+      phase: r() * 6.28,
+      pose: k % 4,
+      w: 72 + r() * 20
+    });
+  }
+}
+
+function drawAirborne(list, s, yStart, yEnd, fadeOut = 1, reverseUp = false) {
+  if (fadeOut <= 0.01) return;
+  const g = ctx();
+  list.forEach((p) => {
+    const u = (s - p.t0) / p.dur;
+    if (u <= 0 || u >= 1) return;
+    const easeU = reverseUp ? easeOut(u) : u * (0.45 + 0.55 * u);
+    const py = lerp(yStart, yEnd, easeU);
+    const px = p.x0 + Math.sin(u * 6.2 + p.phase) * p.amp;
+    const rot = Math.cos(u * 6.2 + p.phase) * 0.26;
+    const a = clamp(u * 4.8) * clamp((1 - u) * 4.2) * fadeOut;
+    if (reverseUp && a > 0.05) {
+      g.save();
+      g.globalAlpha *= a * 0.28;
+      g.strokeStyle = MUTED;
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(px - 10, py + 24); g.lineTo(px - 10, py + 70);
+      g.moveTo(px + 12, py + 28); g.lineTo(px + 12, py + 60);
+      g.stroke();
+      g.restore();
+    }
+    const cel = (p.pose < 2) ? (Math.floor(s * 6.0 + p.phase) % 2) : p.pose;
+    drawCelCentered(AIR_CELS[cel], px, py, p.w, rot, a);
+  });
+}
+
+// ---------- Desk Cel Timeline Selector ----------
+function deskCelIndexAt(s) {
+  if (s < W.fifty - 0.05) {
+    return 5 + (Math.floor(s * 4.8) % 3);
+  }
+  if (s < W.fifty + 0.95) {
+    const u = clamp((s - (W.fifty - 0.05)) / 1.00);
+    const seq = [7, 6, 5, 4, 3, 2, 1, 0];
+    return seq[Math.min(seq.length - 1, Math.floor(u * seq.length))];
+  }
+  if (s >= W.fifty + 1.05 && s < W.f2 - 0.10) {
+    return 1;
+  }
+  if (s < W.ai + 0.20) {
+    return 0;
+  }
+  if (s < W.ai + 0.85) return 1;
+  if (s < W.email + 0.20) return 2;
+  if (s < W.email + 0.88) return 3;
+  if (s < W.another + 0.25) return 4;
+  return 5 + (Math.floor((s - (W.another + 0.25)) * 5.6) % 3);
+}
+
+// ---------- ACTS 5 & 6: Print-Magazine Spotless TAOCP Sampling Page ----------
+const PG = { x: 64, y: 498, w: 952, h: 988 };
+const PAGE_LINES = [
+  "Algorithm M (Find the maximum).",
+  "Given X[1], …, X[n], find the largest.",
+  "M1. Set j ← n, k ← n, m ← X[n].",      // planted: k starts at n − 1
+  "M2. If k = 0, stop; m is largest.",
+  "M3. If X[k] ≤ m, go to step M5.",
+  "M4. Set j ← k, m ← X[k + 1].",         // planted: m ← X[k]
+  "M5. Decrease k by 1; go to M2.",
+  "Exercise: how often does m change?",
+  "  H_n = ln(n) − 0.57721 + O(1/n).",    // planted: it's + γ
+  "Answer: on average A_n = H_n − 1,",
+  "  so A_n = A_{n−1} + 1/(n + 1)."       // planted: it's + 1/n (the rare new find)
+];
+const ERR_LINES = [2, 5, 8];
+const RARE_LINE = 10;
+const ERR_COUNTS = { 2: 15, 5: 17, 8: 9 };
+
+const TOY_EVENTS = [];
+{
+  const r = rnd(91);
+  const bag = [];
+  ERR_LINES.forEach((l) => { for (let i = 0; i < ERR_COUNTS[l]; i++) bag.push(l); });
+  for (let i = bag.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [bag[i], bag[j]] = [bag[j], bag[i]];
+  }
+  bag.splice(34, 0, RARE_LINE);
+  const tStart = W.most - 0.25, tEnd = W.stopped - 0.42;
+  bag.forEach((line, k) => {
+    const u = k / (bag.length - 1);
+    TOY_EVENTS.push({
+      t: +(lerp(tStart, tEnd, Math.pow(u, 0.86))).toFixed(3),
+      line,
+      rare: line === RARE_LINE
+    });
+  });
+}
+
+function drawHandOval(cx, cy, rx, ry, col, progress = 1, lw = 4.0) {
+  if (progress <= 0.01) return;
+  const g = ctx();
+  g.save();
+  g.strokeStyle = col;
+  g.lineWidth = lw;
+  g.lineCap = "round";
+  g.beginPath();
+  const steps = 40;
+  const endI = Math.ceil(steps * clamp(progress));
+  for (let i = 0; i <= endI; i++) {
+    const u = (i / steps) * Math.PI * 2.08 - 0.4;
+    const wobble = 1 + 0.024 * Math.sin(u * 3 + cx);
+    const px = cx + Math.cos(u) * rx * wobble;
+    const py = cy + Math.sin(u) * ry * wobble;
+    if (i === 0) g.moveTo(px, py);
+    else g.lineTo(px, py);
+  }
+  g.stroke();
+  g.restore();
+}
+
+let STAMP_MARK = null;
+function stampMark() {                       // drawn small in Pixelify, hard-thresholded, worn, shown 3x with no smoothing
+  if (STAMP_MARK) return STAMP_MARK;
+  const CW = 234, CH = 88;
+  const c = document.createElement("canvas"); c.width = CW; c.height = CH;
+  const q = c.getContext("2d");
+  q.fillStyle = "#000"; q.textAlign = "center"; q.textBaseline = "alphabetic";
+  q.font = '700 34px "Pixelify Sans"'; q.fillText("MORATORIUM", CW / 2, 46);
+  q.font = '700 17px "IBM Plex Mono"'; q.fillText("AFTER 25 NOV 2026", CW / 2, 72);
+  q.fillRect(4, 4, CW - 8, 4); q.fillRect(4, CH - 8, CW - 8, 4); q.fillRect(4, 4, 4, CH - 8); q.fillRect(CW - 8, 4, 4, CH - 8);
+  const im = q.getImageData(0, 0, CW, CH), d = im.data, r = rnd(55);
+  const worn = Array.from({ length: 14 }, () => [r() * CW, r() * 50, 1.5 + r() * 3.5]);   // wear only in the top line and border
+  for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+    const i = (y * CW + x) * 4;
+    let on = d[i + 3] > 110 && r() > (y > 54 && y < 78 ? 0.0 : 0.06);
+    for (const [wx, wy, wr] of worn) if ((x - wx) ** 2 + (y - wy) ** 2 < wr * wr && r() > 0.3) on = false;
+    d[i] = 201; d[i + 1] = 59; d[i + 2] = 43; d[i + 3] = on ? (r() > 0.2 ? 235 : 175) : 0;
+  }
+  q.putImageData(im, 0, 0);
+  return (STAMP_MARK = c);
+}
+const STAMP_HIT = W.stopped + 0.48; // 28.09s — dead-center on "So he stopped reading [SLAM] new reports."
+
+function drawSamplePage(s, xform = { tx: 0, ty: 0, sc: 1, rot: 0 }) {
+  const g = ctx();
+  g.save();
+  const pcx = PG.x + PG.w * 0.5, pcy = PG.y + PG.h * 0.5;
+  g.translate(pcx + xform.tx, pcy + xform.ty);
+  if (xform.rot) g.rotate(xform.rot);
+  if (xform.sc !== 1) g.scale(xform.sc, xform.sc);
+  g.translate(-pcx, -pcy);
+
+  paperMount(PG.x, PG.y, PG.w, PG.h, PAPER, "rgba(29,27,23,0.18)", 1.05);
+
+  
+  g.strokeStyle = "rgba(29,27,23,0.15)";
+  g.lineWidth = 1.4;
+
+  const divX = PG.x + 606;
+
+  const lineY = (k) => PG.y + 110 + k * 77;
+
+  const washA = 0;   // no highlight bands
+  if (washA > 0) {
+    ERR_LINES.forEach((l) => {
+      g.fillStyle = `rgba(201,59,43,${0.052 * washA})`;
+      g.fillRect(PG.x + 30, lineY(l) - 27, divX - PG.x - 44, 54);
+    });
+  }
+
+  PAGE_LINES.forEach((txt, k) => {
+    const yy = lineY(k);
+    const isErr = ERR_LINES.includes(k);
+    const isRare = k === RARE_LINE;
+    g.font = `${isErr || isRare ? 600 : 400} 22px "IBM Plex Mono"`;
+    g.fillStyle = (isErr || isRare) ? INK : "#857f72";
+    g.textAlign = "left";
+    g.textBaseline = "middle";
+    g.fillText(txt, PG.x + 64, yy);
+  });
+
+  const OVAL_SPECS = {};                                       // each circle hugs its own line
+  g.font = '600 22px "IBM Plex Mono"';
+  ERR_LINES.concat([RARE_LINE]).forEach((l) => { const w = g.measureText(PAGE_LINES[l]).width; OVAL_SPECS[l] = { cx: PG.x + 64 + w / 2, rx: w / 2 + 22 }; });
+  const lastPulse = { 2: 0, 5: 0, 8: 0 };
+  ERR_LINES.forEach((l, idx) => {
+    const p = clamp((s - (W.sampled + 0.35 + idx * 0.15)) / 0.32);
+    const yy = lineY(l);
+    let pulse = 0;
+    for (const ev of TOY_EVENTS) {
+      if (ev.line === l) {
+        const dt = s - (ev.t + 0.22);
+        if (dt > 0 && dt < 0.22) pulse = Math.max(pulse, 1 - dt / 0.22);
+      }
+    }
+    lastPulse[l] = pulse;
+    drawHandOval(OVAL_SPECS[l].cx, yy, OVAL_SPECS[l].rx, 25 + pulse * 3.0, VERM, p, 3.6 + pulse * 2.4);
+  });
+
+  const landedCount = { 2: 0, 5: 0, 8: 0, 10: 0 };
+  let rareLanded = 0;
+  let rareHitAge = -1;
+
+  const envLaneRight = PG.x + PG.w - 112;
+  g.save();
+  g.beginPath();
+  g.rect(divX + 6, PG.y + 72, envLaneRight - (divX + 6), PG.h - 80);
+  g.clip();
+  TOY_EVENTS.forEach((ev) => {
+    const dt = s - ev.t;
+    if (dt <= 0) return;
+    const flyP = clamp(dt / 0.22);
+    const yy = lineY(ev.line);
+    if (flyP >= 1) {
+      landedCount[ev.line]++;
+      if (ev.rare) {
+        rareLanded = Math.max(rareLanded, clamp((dt - 0.22) / 0.28));
+        rareHitAge = dt - 0.22;
+      }
+    } else {
+      const slotX = divX + 50 + Math.min(8, landedCount[ev.line]) * 20;
+      const ex = lerp(envLaneRight - 6, slotX, easeOut(flyP));
+      const ea = clamp(flyP * 4.5);
+      drawCelCentered(AIR_CELS[2], ex, yy, ev.rare ? 58 : 44, (1 - flyP) * 0.14, ea);
+    }
+  });
+  g.restore();
+
+  const dupTotal = Math.max(0, landedCount[2] - (landedCount[2] > 0 ? 1 : 0)) +
+                   Math.max(0, landedCount[5] - (landedCount[5] > 0 ? 1 : 0)) +
+                   Math.max(0, landedCount[8] - (landedCount[8] > 0 ? 1 : 0));
+  const totalReports = landedCount[2] + landedCount[5] + landedCount[8] + landedCount[10];
+  const dupPct = totalReports > 0 ? Math.round((dupTotal / totalReports) * 100) : 0;
+  if (false) {      // no running tally: the envelopes and their counts say it
+    const suffix = landedCount[10] > 0 ? " · 1 new find" : ` (${dupPct}%)`;
+    const fullRight = PG.x + PG.w - 44;
+    g.font = '600 18px "IBM Plex Mono"';
+    const sufW = g.measureText(suffix).width;
+    mono(suffix, fullRight, PG.y + 102, landedCount[10] > 0 ? DEEP : MUTED, 18, "right", 600);
+    mono(`${dupTotal} repeats`, fullRight - sufW, PG.y + 102, VERM, 19, "right", 700);
+  } else {
+  }
+
+  ERR_LINES.forEach((l) => {
+    const cnt = landedCount[l];
+    if (cnt <= 0) return;
+    const yy = lineY(l);
+    const barX = divX + 24;
+    const chipW = 10, chipGap = 4.5;
+    const p = lastPulse[l];
+    const shown = Math.min(cnt, 9);
+    for (let i = shown - 1; i >= 0; i--) {                     // the first report in front, the repeats piling behind it
+      const bounce = (i === shown - 1) ? p * 5 : 0;
+      spr("env", 0, barX + 26 + i * 20, yy + 16 - bounce, 0.105, ((i * 7) % 5 - 2) * 0.035, 1);
+    }
+    const cntScale = 1 + p * 0.12;
+    g.save();
+    g.translate(PG.x + PG.w - 36, yy + 10);
+    g.scale(cntScale, cntScale);
+    mono(`×${cnt}`, 0, 0, cnt >= 4 ? VERM : INK, 30, "right", 700);
+    g.restore();
+  });
+
+  const legA = 0;   // no legend: the envelopes explain themselves
+  if (legA > 0) {
+    g.save();
+    g.globalAlpha *= legA;
+    g.fillStyle = TEAL;
+    g.beginPath(); g.roundRect(divX + 24, PG.y + 936, 15, 15, 3); g.fill();
+    mono("1st find", divX + 48, PG.y + 950, TEAL, 19, "left", 600);
+    g.fillStyle = "#cfc7b8";
+    g.beginPath(); g.roundRect(divX + 168, PG.y + 936, 15, 15, 3); g.fill();
+    mono("repeats", divX + 192, PG.y + 950, MUTED, 19, "left", 500);
+    g.restore();
+  }
+
+  if (rareLanded > 0) {
+    const yy = lineY(RARE_LINE);
+    drawHandOval(OVAL_SPECS[RARE_LINE].cx, yy, OVAL_SPECS[RARE_LINE].rx, 25, DEEP, rareLanded, 4.6);
+
+    if (rareHitAge > 0 && rareHitAge < 0.72) {
+      const rp = rareHitAge / 0.72;
+      g.save();
+      g.strokeStyle = PINK;
+      g.lineWidth = 3.5 * (1 - rp);
+      g.globalAlpha *= (1 - rp) * 0.85;
+      g.beginPath();
+      g.arc(divX + 50, yy, 24 + easeOut(rp) * 78, 0, Math.PI * 2);
+      g.stroke();
+      g.restore();
+    }
+
+    g.save();
+    g.globalAlpha *= rareLanded;
+    const badgeSc = backOut(clamp(rareHitAge / 0.28), 1.3);
+    g.translate(divX + 40, yy);
+    g.scale(badgeSc, badgeSc);
+    spr("env", 1, 10, 18, 0.12, -0.05);
+    serif("new!", 52, 12, DEEP, 46, "left", true);
+    g.restore();
+    g.save();
+    g.globalAlpha *= rareLanded;
+    mono("×1", PG.x + PG.w - 36, yy + 10, DEEP, 30, "right", 700);
+    g.restore();
+  }
+
+  // Crisp rubber-stamp MORATORIUM slam (zero ghost preview before impact!)
+  if (s >= STAMP_HIT - 0.11) {
+    const p = clamp((s - (STAMP_HIT - 0.11)) / 0.12);
+    const sc = lerp(1.36, 1.0, easeOutQuart(p));
+    g.fillStyle = `rgba(251,248,241,${0.70 * p})`;
+    g.fillRect(PG.x + 2, PG.y + 2, PG.w - 4, PG.h - 4);
+
+    const flash = clamp(1 - Math.abs(s - STAMP_HIT) / 0.06);
+    if (flash > 0) {
+      g.fillStyle = `rgba(255,252,244,${0.26 * flash})`;
+      g.fillRect(PG.x, PG.y, PG.w, PG.h);
+    }
+
+    g.save();
+    g.translate(PG.x + PG.w * 0.5, PG.y + PG.h * 0.49);
+    g.rotate(-0.055);
+    g.scale(sc, sc);
+    g.globalAlpha *= 0.96 * p;
+    g.imageSmoothingEnabled = false;
+    g.drawImage(stampMark(), -351, -132, 702, 264);
+    g.restore();
+  }
+  { // the rubber stamp itself: cocked above the page while the line builds, slam on the hit, lifts away
+    const cock = easeOut(clamp((s - (STAMP_HIT - 0.62)) / 0.30));
+    const lift = easeInOut(clamp((s - (STAMP_HIT + 0.07)) / 0.30));
+    if (cock > 0 && lift < 1) {
+      const hover = s < STAMP_HIT - 0.07 ? -150 - 8 * Math.sin(s * 9) : lerp(-150, 0, easeOutQuart(clamp((s - (STAMP_HIT - 0.07)) / 0.07)));
+      const k = s < STAMP_HIT - 0.07 ? 0 : s < STAMP_HIT + 0.06 ? 2 : 1;
+      const yy = PG.y + PG.h * 0.49 + 120 + hover - lift * 420 + (1 - cock) * -90;
+      spr("stamp", k, PG.x + PG.w * 0.5 + 10 + lift * 260, yy, 0.98, -0.05 + lift * 0.3, cock * (1 - lift));
+    }
+  }
+
+  g.restore();
+}
+
+// ---------- ACT 7: Knuth's "Claude's Cycles" Paper + Directed 3D Isometric Cube ----------
+const C1 = [[0,0,0],[0,1,0],[0,1,1],[0,2,1],[0,0,1],[1,0,1],[2,0,1],[2,1,1],[2,2,1],[2,2,2],[2,0,2],[0,0,2],[0,1,2],[0,2,2],[0,2,0],[1,2,0],[1,2,1],[1,2,2],[1,0,2],[1,0,0],[1,1,0],[1,1,1],[1,1,2],[2,1,2],[2,1,0],[2,2,0],[2,0,0],[0,0,0]];
+
+const FAILS = [];
+for (let n = 1; n <= 30; n++) {
+  const r = rnd(2000 + n * 37);
+  const path = [[0, 0, 0]];
+  const seen = new Set(["0,0,0"]);
+  let v = [0, 0, 0];
+  for (let step = 0; step < 25; step++) {
+    const d = Math.floor(r() * 3);
+    const w = v.map((a, q) => q === d ? (a + 1) % 3 : a);
+    path.push(w);
+    if (seen.has(w.join(","))) break;
+    seen.add(w.join(","));
+    v = w;
+  }
+  FAILS.push(path);
+}
+
+const LOOP = [32.43, 1.62]; // 32.43s -> 34.05s ("Shock! Shock!" lands dead-center in the 33.71-34.75s VO pause!)
+const FAIL_START = W.yet + 0.64; // 30.56s
+const FAIL_END = LOOP[0] - 0.12; // 32.31s (120ms crisp breath before exploration 31!)
+const FAIL_POW = 1.75;           // Concave acceleration: early tries legible -> late tries rapid blur!
+const ISO_YAW = (s) => 0.64 + 0.14 * Math.sin((s - W.yet) * 0.58);
+const ISO_PITCH = 0.44;
+
+function failTryIndexAt(s) {
+  const u = clamp((s - FAIL_START) / (FAIL_END - FAIL_START));
+  // Invert t(k) = 1 - (1 - k/30)^p  =>  k/30 = 1 - (1 - u)^(1/p)
+  const prog = 1 - Math.pow(1 - u, 1 / FAIL_POW);
+  return Math.min(30, Math.max(1, Math.floor(1 + 29.99 * prog)));
+}
+
+function proj3D(v, cx, cy, scale, yaw, pitch) {
+  const x0 = v[0] - 1, y0 = -(v[1] - 1), z0 = v[2] - 1;
+  const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+  const x1 = x0 * cyaw + z0 * syaw;
+  const z1 = -x0 * syaw + z0 * cyaw;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const y2 = y0 * cp - z1 * sp;
+  const z2 = y0 * sp + z1 * cp;
+  const persp = 6.2 / (6.2 - z2);
+  return { x: cx + x1 * scale * persp, y: cy + y2 * scale * persp, z: z2, persp };
+}
+
+function edgeCurve3D(u, v, cx, cy, scale, yaw, pitch, bowAmt = 0.54) {
+  const p0 = proj3D(u, cx, cy, scale, yaw, pitch);
+  const p1 = proj3D(v, cx, cy, scale, yaw, pitch);
+  const diff = [v[0] - u[0], v[1] - u[1], v[2] - u[2]];
+  const isWrap = diff.some((d) => Math.abs(d) > 1);
+  if (!isWrap) {
+    return { p0, p1, cpx: (p0.x + p1.x) / 2, cpy: (p0.y + p1.y) / 2, isWrap: false };
+  }
+  const mid3 = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2, (u[2] + v[2]) / 2];
+  let dx = mid3[0] - 1, dy = mid3[1] - 1, dz = mid3[2] - 1;
+  const len = Math.hypot(dx, dy, dz) || 1;
+  if (Math.hypot(dx, dy, dz) < 0.05) { dx = 0.6; dy = 0.25; dz = 0.7; }
+  const out = [mid3[0] + (dx / len) * bowAmt, mid3[1] + (dy / len) * bowAmt * 0.85, mid3[2] + (dz / len) * bowAmt];
+  const cp = proj3D(out, cx, cy, scale, yaw, pitch);
+  return { p0, p1, cpx: cp.x, cpy: cp.y, isWrap: true };
+}
+
+function evalQuad(e, t) {
+  const mt = 1 - t;
+  return [mt * mt * e.p0.x + 2 * mt * t * e.cpx + t * t * e.p1.x, mt * mt * e.p0.y + 2 * mt * t * e.cpy + t * t * e.p1.y];
+}
+
+function drawArrowhead(g, x1, y1, x2, y2, col, sz = 10) {
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  const mx = lerp(x1, x2, 0.58), my = lerp(y1, y2, 0.58);
+  g.fillStyle = col;
+  g.beginPath();
+  g.moveTo(mx + Math.cos(ang) * sz * 0.6, my + Math.sin(ang) * sz * 0.6);
+  g.lineTo(mx + Math.cos(ang + 2.45) * sz, my + Math.sin(ang + 2.45) * sz);
+  g.lineTo(mx + Math.cos(ang - 2.45) * sz, my + Math.sin(ang - 2.45) * sz);
+  g.closePath();
+  g.fill();
+}
+
+function drawCleanCycle3D(path, progress, cx, cy, scale, yaw, pitch, col, lw, a = 1, bowAmt = 0.54, arrows = false) {
+  const g = ctx();
+  const n = path.length - 1;
+  const f = clamp(progress) * n;
+  if (f <= 0.001) return;
+
+  g.save();
+  g.globalAlpha *= a * 0.48;
+  g.strokeStyle = col;
+  g.lineWidth = lw * 0.60;
+  g.lineCap = "round";
+  g.setLineDash([7, 6]);
+  for (let k = 0; k < Math.ceil(f); k++) {
+    const e = edgeCurve3D(path[k], path[k + 1], cx, cy, scale, yaw, pitch, bowAmt);
+    if (!e.isWrap) continue;
+    const u = Math.min(1, f - k);
+    g.beginPath();
+    g.moveTo(e.p0.x, e.p0.y);
+    for (let t = 0.1; t <= u + 1e-6; t += 0.1) {
+      const [px, py] = evalQuad(e, Math.min(u, t));
+      g.lineTo(px, py);
+    }
+    g.stroke();
+  }
+  g.setLineDash([]);
+  g.restore();
+
+  g.save();
+  g.globalAlpha *= a;
+  g.strokeStyle = col;
+  g.lineWidth = lw;
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  for (let k = 0; k < Math.ceil(f); k++) {
+    const e = edgeCurve3D(path[k], path[k + 1], cx, cy, scale, yaw, pitch, bowAmt);
+    if (e.isWrap) continue;
+    const u = Math.min(1, f - k);
+    const ex = lerp(e.p0.x, e.p1.x, u), ey = lerp(e.p0.y, e.p1.y, u);
+    g.beginPath();
+    g.moveTo(e.p0.x, e.p0.y);
+    g.lineTo(ex, ey);
+    g.stroke();
+    if (arrows && u > 0.72 && Math.hypot(e.p1.x - e.p0.x, e.p1.y - e.p0.y) > 42) {
+      drawArrowhead(g, e.p0.x, e.p0.y, e.p1.x, e.p1.y, col, lw * 1.45);
+    }
+  }
+  g.restore();
+}
+
+function headOfCycle3D(path, progress, cx, cy, scale, yaw, pitch, bowAmt = 0.54) {
+  const n = path.length - 1;
+  const f = clamp(progress) * n;
+  const k = Math.min(n - 1, Math.floor(f));
+  const u = f - k;
+  const e = edgeCurve3D(path[k], path[k + 1], cx, cy, scale, yaw, pitch, bowAmt);
+  return evalQuad(e, u);
+}
+
+function drawCubeLattice3D(cx, cy, scale, yaw, pitch, opts = {}) {
+  const g = ctx();
+  const darkMix = opts.darkMix ?? (opts.dark ? 1 : 0);
+  const bowAmt = opts.bowAmt ?? 0.54;
+
+  const gridCol = darkMix > 0.5
+    ? `rgba(242,237,226,${lerp(0.14, 0.17, darkMix)})`
+    : `rgba(29,27,23,${lerp(0.14, 0.08, darkMix)})`;
+
+  if (!(opts.bareMix > 0.99)) {
+  g.save();
+  g.globalAlpha *= 1 - (opts.bareMix || 0);
+  g.strokeStyle = gridCol;
+  g.lineWidth = 1.6;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) {
+    const p = proj3D([i, j, k], cx, cy, scale, yaw, pitch);
+    if (i < 2) { const q = proj3D([i + 1, j, k], cx, cy, scale, yaw, pitch); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); }
+    if (j < 2) { const q = proj3D([i, j + 1, k], cx, cy, scale, yaw, pitch); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); }
+    if (k < 2) { const q = proj3D([i, j, k + 1], cx, cy, scale, yaw, pitch); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); }
+  }
   g.restore(); }
-// one directed loop through all 27 points (each step adds 1 to one coordinate, mod 3), found by depth-first search
-const CYC = (() => { const out = [[0, 0, 0]], seen = new Set(["0,0,0"]), step = (v, d) => v.map((a, q) => q === d ? (a + 1) % 3 : a);
-  const go = (v) => { if (out.length === 27) { const back = [0, 1, 2].some((d) => step(v, d) + "" === "0,0,0"); return back; }
-    for (const d of [0, 1, 2]) { const w = step(v, d); if (seen.has(w + "")) continue; seen.add(w + ""); out.push(w); if (go(w)) return true; out.pop(); seen.delete(w + ""); } return false; };
-  go([0, 0, 0]); out.push([0, 0, 0]); return [out]; })();
-// ---------- the camera: world point (fx, fy) sits at the stage anchor (540, AY), zoomed z; keys ease from the previous framing ----------
-function camAt(s) { let f = { fx: 540, fy: AY, z: 1 };
-  for (const [t, d, fx, fy, z, e] of CAM) { if (s <= t) break; const q = (e || smooth)(d > 0 ? (s - t) / d : 1);
-    f = { fx: lerp(f.fx, fx, q), fy: lerp(f.fy, fy, q), z: Math.exp(lerp(Math.log(f.z), Math.log(z), q)) }; }
-  let sx = 0, sy = 0; for (const [t, a] of SHAKE) { const u = s - t; if (u < 0 || u > .45) continue; const k = a * Math.exp(-u * 9); sx += k * Math.sin(u * 71); sy += k * Math.cos(u * 53); }
-  const fw = 0;
-  if (fw > 0) { const [bx] = pathAt(CYC[0], (s - LOOP[0]) / LOOP[1]); f = { fx: lerp(f.fx, lerp(540, bx, .3), fw), fy: lerp(f.fy, 1030, fw), z: lerp(f.z, 1.3, fw) }; }
-  return { ...f, sx, sy }; }
-function camOn(s) { const c = camAt(s); x.setTransform(c.z, 0, 0, c.z, 540 - c.fx * c.z + c.sx, AY - c.fy * c.z + c.sy); return c; }
-// ---------- the shot list: every move follows the story ----------
-const lin = (v) => clamp(v);
-CAM.push(
-  [-1, 0, 540, 1080, 1.2],                                    // frame 0: his page, the mail already at its edge
-  [.3, 1.6, 540, 1150, 1.0, ease],                           // pull out: the heap under it
-  [2.0, 3.4, 540, 1120, 1.06, ein],                          // and it keeps growing: a slow push
-  [W.fifty - .2, .8, 540, 1100, 1.0, ein],                   // "For fifty years": it all runs back
-  [W.fifty + 1.0, 1.0, 540, 1180, 1.12, ein],                // one letter lands
-  [W.f3 - .4, .8, 540, 1080, 1.22, ein],                     // push in: it opens, the error is circled
-  [W.money - .6, .6, 540, 1080, 1.0, ein],                   // the cheque, and the sum under it
-  [W.money + .05, .25, 540, 1320, 1.2, ease],                // "$2.56": punch in
-  [W.badge + .1, 1.0, 540, 1060, 1.0, ein],                  // pull back: pinned up, a badge of honour
-  [W.ai - .1, .8, 540, 1120, 1.0, ein],
-  [W.email + .3, .3, 430, 1120, 1.16, ease],                 // "91 errors": punch on the swelling letter
-  [W.another - .1, .9, 540, 1120, 1.0, ease],                // pull back: the other one unrolls
-  [W.faster - .2, 1.6, 540, 1230, .95, ein],                 // the heap: faster than he can read
-  [W.sampled - .15, .8, 540, 1060, 1.0, ein],                // one page becomes the toy page
-  [W.most - .1, 1.3, 690, 1030, 1.15, ein],                  // push to the stacks
-  [W.stopped - .1, .5, 540, 1060, 1.02, ein],                // back out for the stamp
-  [W.yet - .05, 1.0, 540, 1100, 1.0, ein],
-  [W.yet + 1.0, 1.0, 540, 1080, 1.06, ein],                  // the failed tries
-  [LOOP[0] - .1, LOOP[1] + .1, 540, 1060, 1.18, lin],        // the page stays still; only the line moves
-  [LOOP[0] + LOOP[1] + .05, .9, 540, 1100, 1.0, ease],       // "Shock! Shock!": pull out
-  [W.same + .4, 3.0, 540, 1080, 1.04, lin],
-  [W.end - .25, .6, 540, AY, 1.0, ein]);
-SHAKE.push([1.25, 3], [2.6, 3], [3.95, 4], [W.fifty + 1.6, 3], [FATT[2], 5], [FATT[3], 9], [W.faster + .9, 5], [STAMPT[2], 9]);
 
-// ---------- the scene ----------
+  if (opts.failPath) {
+    drawCleanCycle3D(opts.failPath, 1, cx, cy, scale, yaw, pitch, "rgba(29,27,23,0.44)", 4.6, 1, bowAmt, false);
+  }
+  if (opts.cycleP > 0) {
+    const flashBoost = opts.flashBoost || 0;
+    const pathCol = flashBoost > 0.3
+      ? PINK
+      : mixRGB([210, 63, 135], [255, 111, 181], darkMix);
+    const lw = lerp(6.4, 5.5, darkMix) + flashBoost * 2.2;
+    drawCleanCycle3D(C1, opts.cycleP, cx, cy, scale, yaw, pitch, pathCol, lw, 1, bowAmt, !!opts.arrows);
+  }
+
+  const visitedSet = new Set();
+  const visitAge = new Map();
+  let leadKey = null;
+  if (opts.cycleP > 0) {
+    const f = opts.cycleP * 27;
+    const upto = Math.min(27, Math.floor(f) + 1);
+    for (let idx = 0; idx < upto; idx++) {
+      const k = C1[idx].join(",");
+      visitedSet.add(k);
+      visitAge.set(k, f - idx);
+    }
+    if (opts.cycleP < 0.995) leadKey = C1[Math.min(26, upto - 1)].join(",");
+  }
+
+  const nodes = [];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) {
+    const p = proj3D([i, j, k], cx, cy, scale, yaw, pitch);
+    nodes.push({ key: `${i},${j},${k}`, ...p });
+  }
+  nodes.sort((a, b) => a.z - b.z);
+
+  const haloBg = darkMix > 0.01
+    ? mixRGB(opts.onPaper ? [251, 248, 241] : [242, 237, 226], [18, 17, 15], darkMix)
+    : (opts.onPaper ? PAPER : CREAM);
+
+  nodes.forEach((n) => {
+    const depthAlpha = lerp(0.48, 1.0, clamp((n.z + 1.8) / 3.6));
+    const vis = visitedSet.has(n.key);
+    const isLead = n.key === leadKey;
+    const age = visitAge.get(n.key) ?? 99;
+    const pop = (vis && opts.popRings && age < 2.2) ? (1 - age / 2.2) : 0;
+    const r = (isLead ? 10.5 : vis ? (8.0 + pop * 3.0) : 5.5) * n.persp;
+    g.save();
+    g.globalAlpha *= depthAlpha;
+    if (vis) {
+      g.fillStyle = haloBg;
+      g.beginPath(); g.arc(n.x, n.y, r + 2.6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = (isLead || pop > 0.35) ? PINK : mixRGB([210, 63, 135], [255, 111, 181], darkMix);
+      g.beginPath(); g.arc(n.x, n.y, r, 0, Math.PI * 2); g.fill();
+      if (pop > 0.05) {
+        g.strokeStyle = PINK;
+        g.lineWidth = 2.4 * pop;
+        g.globalAlpha *= pop * 0.85;
+        g.beginPath(); g.arc(n.x, n.y, r + (1 - pop) * 20, 0, Math.PI * 2); g.stroke();
+      }
+      if (isLead) {
+        g.strokeStyle = darkMix > 0.5 ? "#fff" : DEEP;
+        g.lineWidth = 2.6;
+        g.beginPath(); g.arc(n.x, n.y, r + 6, 0, Math.PI * 2); g.stroke();
+      }
+    } else {
+      g.fillStyle = mixRGB([29, 27, 23], [242, 237, 226], darkMix);
+      g.beginPath(); g.arc(n.x, n.y, r, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  });
+
+  if (opts.failPath && opts.failPath.length > 1) {
+    const last = opts.failPath[opts.failPath.length - 1];
+    const lp = proj3D(last, cx, cy, scale, yaw, pitch);
+    g.save();
+    g.strokeStyle = VERM;
+    g.lineWidth = 4.8;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(lp.x - 13, lp.y - 13); g.lineTo(lp.x + 13, lp.y + 13);
+    g.moveTo(lp.x + 13, lp.y - 13); g.lineTo(lp.x - 13, lp.y + 13);
+    g.stroke();
+    g.restore();
+  }
+
+  if (opts.sparkU !== undefined && opts.sparkU >= 0) {
+    const [sx, sy] = headOfCycle3D(C1, opts.sparkU % 1, cx, cy, scale, yaw, pitch, bowAmt);
+    g.save();
+    g.fillStyle = "#ffffff";
+    g.beginPath(); g.arc(sx, sy, 6.2, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = PINK;
+    g.lineWidth = 3.0;
+    g.beginPath(); g.arc(sx, sy, 12.0, 0, Math.PI * 2); g.stroke();
+    g.restore();
+  }
+}
+
+const SHEET_Y = (s) => lerp(1920, 512, easeOut((s - W.yet - 0.04) / 0.62));
+
+function drawProofPlate(s) {
+  const g = ctx();
+  const sy = SHEET_Y(s);
+  const yaw = ISO_YAW(s);
+
+  g.save();
+  g.translate(0, sy - 512);
+
+  paperMount(96, 506, 888, 1004, PAPER, "rgba(29,27,23,0.16)", 1.05);
+  g.font = 'bold 52px "Times New Roman", Times, Georgia, serif';
+  g.fillStyle = INK;
+  g.textAlign = "center";
+  g.textBaseline = "alphabetic";
+  g.fillText("Claude’s Cycles", 540, 586);
+  mono("Don Knuth · Stanford · Feb 2026", 540, 626, MUTED, 23, "center", 400);
+  g.fillStyle = "#e6dfd0";
+  g.fillRect(148, 646, 784, 2);
+
+  const inBreath = s >= FAIL_END && s < LOOP[0];
+  const tryIdx = s < FAIL_END ? failTryIndexAt(s) : (inBreath ? 30 : 31);
+  const cycleP = s >= LOOP[0] ? clamp((s - LOOP[0]) / LOOP[1]) : 0;
+
+  const doneTime = LOOP[0] + LOOP[1];
+  const done = clamp((s - doneTime) / 0.22);
+  const flashBoost = s >= doneTime ? clamp(1 - (s - doneTime) / 0.48) : 0;
+
+  drawCubeLattice3D(540, 1118, 162, yaw, ISO_PITCH, {
+    failPath: (tryIdx < 31 && !inBreath && s >= FAIL_START) ? FAILS[tryIdx - 1] : null,
+    cycleP,
+    bowAmt: 0.54,
+    onPaper: true,
+    arrows: true,
+    popRings: true,
+    flashBoost
+  });
+
+  if (false) {
+    const p0 = proj3D([0, 0, 0], 540, 1118, 162, yaw, ISO_PITCH);
+    const u = (s - doneTime) % 1.05;
+    g.save();
+    g.strokeStyle = PINK;
+    g.lineWidth = 4.2;
+    g.globalAlpha *= (1 - u / 1.05) * done;
+    g.beginPath(); g.arc(p0.x, p0.y, 14 + u * 52, 0, Math.PI * 2); g.stroke();
+    g.restore();
+    const u2 = (u + 0.42) % 1.05;
+    g.save();
+    g.strokeStyle = DEEP;
+    g.lineWidth = 2.6;
+    g.globalAlpha *= (1 - u2 / 1.05) * done * 0.72;
+    g.beginPath(); g.arc(p0.x, p0.y, 14 + u2 * 52, 0, Math.PI * 2); g.stroke();
+    g.restore();
+  }
+
+  const sh = clamp((s - (doneTime - 0.08)) / 0.24);
+  if (sh > 0) {
+    g.save();
+    g.globalAlpha *= sh;
+    const sc = backOut(sh, 1.35);
+    g.translate(540, 734);
+    g.scale(sc, sc);
+    serif("“Shock! Shock!”", 0, 0, DEEP, 76, "center", true);
+    drawHandUnderline(-178, 178, 16, PINK, easeOut(clamp((s - (doneTime - 0.04)) / 0.22)), 4.4, 0.92);
+    g.restore();
+  } else {
+    const subA = clamp((s - (W.yet + 0.40)) / 0.35) * (1 - sh);
+    if (subA > 0) {
+      g.save();
+      g.globalAlpha *= subA;
+      mono("3 × 3 × 3 directed torus · 27 vertices", 540, 710, MUTED, 22, "center", 500);
+      g.restore();
+    }
+  }
+
+  const dotY = 1424;
+  const dotStartX = 540 - 15 * 22;
+  for (let i = 1; i <= 0; i++) {     // no progress-dot row
+    const dx = dotStartX + (i - 1) * 22;
+    const is31 = i === 31;
+    const tried = (s >= FAIL_START && i <= tryIdx && !is31) || (is31 && s >= LOOP[0]);
+    g.save();
+    if (is31 && s >= LOOP[0]) {
+      g.fillStyle = DEEP;
+      g.beginPath(); g.arc(dx, dotY, 6.2 + flashBoost * 2.5, 0, Math.PI * 2); g.fill();
+    } else if (is31 && inBreath) {
+      g.fillStyle = PINK;
+      g.beginPath(); g.arc(dx, dotY, 5.5, 0, Math.PI * 2); g.fill();
+    } else if (tried) {
+      g.fillStyle = "rgba(201,59,43,0.46)";
+      g.beginPath(); g.arc(dx, dotY, 3.6, 0, Math.PI * 2); g.fill();
+    } else {
+      g.fillStyle = "rgba(29,27,23,0.14)";
+      g.beginPath(); g.arc(dx, dotY, 3.0, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  }
+
+  if (s < FAIL_START) {
+    mono("searching 3 × 3 × 3 torus…", 540, 1474, MUTED, 26, "center", 500);
+  } else if (inBreath) {
+    mono("exploration 31  ·  …", 540, 1474, DEEP, 28, "center", 600);
+  } else if (tryIdx < 31) {
+    mono(`exploration ${tryIdx}  ·  dead end`, 540, 1474, MUTED, 28, "center", 600);
+  } else if (done > 0.3) {
+    mono("✓  27 / 27  ·  ONE CLOSED LOOP", 540, 1474, DEEP, 29, "center", 700);
+  } else {
+    const visited = Math.min(27, Math.max(1, Math.floor(cycleP * 27) + 1));
+    mono(`exploration 31  ·  ${visited} / 27 vertices`, 540, 1474, DEEP, 29, "center", 700);
+  }
+
+  g.restore();
+}
+
+// ---------- ACT 8: CLEAN CLIMAX SPLIT -> SILKY OBSIDIAN DISSOLVE (ZERO IRIS / ZERO SHUTTER!) ----------
+function drawClimaxLightHalf(s) {
+  const g = ctx();
+  const climaxIn = clamp((s - (W.same + 0.14)) / 0.34);
+  if (climaxIn <= 0.001) return;
+
+  const darkP = easeInOut(clamp((s - W.end) / 0.80));
+  const pLeft = easeOut(clamp((s - W.same) / 0.46));
+  const pRight = easeOut(clamp((s - (W.bring - 0.16)) / 0.46));
+  const dimLeft = lerp(1.0, 0.56, pRight);
+
+  const leftVis = climaxIn * pLeft * dimLeft * (1 - clamp(darkP * 1.45));
+  if (leftVis > 0.005) {
+    const lx = lerp(540, 285, easeInOut(pRight)) - darkP * 55;
+    layer(leftVis, () => {
+      const loopIdx = 5 + (Math.floor(s * 4.2) % 3);
+      ctx().fillStyle = "rgba(29,27,23,0.08)";
+      ctx().fillRect(lx - 210, 1212, 420, 7);
+      drawCel(DESK_CELS[loopIdx], lx, 1222, 520, 1);
+      mono("the same errors,", lx, 1342, INK, 32, "center", 600);
+      mono("again and again", lx, 1384, MUTED, 27, "center", 500);
+    }, 1);
+  }
+
+  const divA = 0;   // no divider line
+  if (divA > 0.005) {
+    g.save();
+    g.globalAlpha = divA;
+    g.strokeStyle = INK;
+    g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(525, 825); g.lineTo(525, 1405); g.stroke();
+    g.restore();
+  }
+}
+
+function drawObsidianDissolveAndHeroCube(s) {
+  const g = ctx();
+  const climaxIn = clamp((s - (W.same + 0.14)) / 0.34);
+  if (climaxIn <= 0.001) return;
+
+  const pRight = easeOut(clamp((s - (W.bring - 0.16)) / 0.46));
+  if (pRight <= 0.005) return;
+
+  // Silky 0.80s full-frame cinema dissolve into obsidian #12110f (clean like v6, continuous like v7!)
+  const darkP = easeInOut(clamp((s - W.end) / 0.80));
+  const yaw = ISO_YAW(s);
+
+  const cubeX = lerp(lerp(830, 775, pRight), 540, darkP);
+  const cubeY = lerp(1075, 955, darkP);
+  const cubeSc = lerp(124, 152, darkP);
+
+  // 1) Silky full-frame obsidian dissolve beneath the continuous hero cube!
+  if (darkP > 0.001) {
+    g.save();
+    g.globalAlpha = darkP;
+    g.fillStyle = "#12110f";
+    g.fillRect(0, 0, 1080, 1920);
+
+    // Subtle warm nocturnal ambient halo radiating gently behind the solved cube
+    const haloA = smooth((s - (W.end + 0.15)) / 0.85);
+    if (haloA > 0.01) {
+      const halo = g.createRadialGradient(cubeX, cubeY, 16, cubeX, cubeY, 470);
+      halo.addColorStop(0, `rgba(255, 111, 181, ${0.12 * haloA})`);
+      halo.addColorStop(0.50, `rgba(242, 237, 226, ${0.032 * haloA})`);
+      halo.addColorStop(1, "rgba(18, 17, 15, 0)");
+      g.fillStyle = halo;
+      g.fillRect(0, 0, 1080, 1920);
+    }
+
+    // Subtle dark cotton-paper grain
+    g.globalAlpha = darkP * 0.22;
+    g.drawImage(GRAINS[Math.floor(s * 8) % 2], 0, 0);
+
+    // Quiet Tulip Labs editorial colophon hairline + single pink diamond well inside IG safe-zone!
+    const markA = 0;   // no colophon rule
+    if (markA > 0.01) {
+      const my = 1572;
+      const halfW = 136 * easeOut(markA);
+      g.globalAlpha = darkP * markA * 0.28;
+      g.strokeStyle = CREAM;
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(540 - halfW, my); g.lineTo(540 - 16, my);
+      g.moveTo(540 + 16, my); g.lineTo(540 + halfW, my);
+      g.stroke();
+
+      const sp = 0.78 + 0.22 * Math.sin((s - W.end) * 4.2);
+      g.globalAlpha = darkP * markA * sp;
+      g.fillStyle = PINK;
+      g.save();
+      g.translate(540, my);
+      g.rotate(Math.PI / 4);
+      g.fillRect(-4, -4, 8, 8);
+      g.restore();
+    }
+    g.restore();
+  }
+
+  // 2) THE HERO 3D SOLVED CUBE — ALWAYS 100% CONTINUOUS ABOVE THE DISSOLVE!
+  const cubeA = climaxIn * pRight;
+  g.save();
+  g.globalAlpha = cubeA;
+
+  const pulseU = clamp((s - (W.bring + 0.26)) / 0.78);
+  if (false) {
+    g.save();
+    g.strokeStyle = PINK;
+    g.lineWidth = 3.5;
+    g.globalAlpha *= (1 - pulseU) * 0.72 * (1 - darkP * 4);
+    g.beginPath(); g.arc(cubeX, cubeY, 145 + pulseU * 105, 0, Math.PI * 2); g.stroke();
+    g.restore();
+  }
+
+  const sparkU = s >= W.end + 0.30 ? ((s - (W.end + 0.30)) / 3.2) : -1;
+  drawCubeLattice3D(cubeX, cubeY, cubeSc, yaw, ISO_PITCH, {
+    darkMix: darkP, bareMix: darkP,
+    cycleP: 1,
+    bowAmt: lerp(0.54, 0.56, darkP),
+    arrows: true,
+    sparkU
+  });
+
+  const lblA = cubeA * (1 - clamp(darkP * 2.6));
+  if (lblA > 0.01) {
+    g.save();
+    g.globalAlpha = lblA;
+    mono("the first new idea", cubeX, 1342, DEEP, 32, "center", 700);
+    g.restore();
+  }
+
+  // Sweeping Tulip-Pink hand-underline under dark-mode "Be the first new idea." (e1 glides to top: 416 -> underline at 618)
+  const endUl = clamp((s - (W.end + 0.85)) / 0.50);
+  if (endUl > 0.01 && darkP > 0.55) {
+    drawHandUnderline(270, 810, 618, PINK, easeOut(endUl), 4.0, clamp((darkP - 0.55) / 0.35) * 0.85);
+  }
+
+  g.restore();
+}
+
+// ---------- Elastic Cinema Camera Choreography ----------
+const AY = 1080;
+const CAM_KEYS = [
+  [-1, 0, 540, 1005, 1.30],                          // Frame 0: In-medias-res crisp macro on notice + pile!
+  [0.25, 2.25, 540, 1080, 1.00, easeInOut],          // Smooth macro-to-wide dolly-out!
+  [W.fifty - 0.12, 0.95, 540, 1080, 1.00, easeInOut],
+  [W.f2 + 0.10, 1.15, 540, 1015, 1.07, easeInOut],   // Intimate push-in for wax-seal opening
+  [W.money - 0.12, 0.75, 540, 1000, 1.04, easeInOut],// Cheque flip reveal
+  [W.badge - 0.08, 0.85, 540, 1015, 1.00, easeInOut],// Pull back for collector trio
+  [W.email + 0.65, 0.50, 470, 1068, 1.06, easeOut],  // lean onto "91"
+  [W.another + 0.38, 0.55, 600, 1062, 1.05, easeOut],// then onto "200+"
+  [W.faster - 0.18, 0.85, 540, 1052, 1.05, easeInOut],// Lock back on "Help, I'm drowning!"
+  [W.sampled - 0.12, 0.70, 540, 1060, 1.00, easeInOut],
+  [W.yet - 0.10, 0.70, 540, 1060, 1.00, easeInOut],
+  [LOOP[0] - 0.10, 1.72, 540, 1082, 1.06, easeInOut],// Hypnotic slow push during 27-vertex solve
+  [W.same - 0.08, 0.65, 540, 1080, 1.00, easeInOut],
+  [W.end - 0.08, 0.60, 540, AY, 1.00, easeInOut]
+];
+
+const SHAKES = [
+  [0.08, 4.5],            // Frame 0 envelope slap!
+  [W.email + 0.84, 7.5],  // 91 impact (17.56s)
+  [W.another + 0.52, 9.5],// 200+ avalanche impact (19.57s)
+  [W.faster + 0.08, 5.0], // Callback notice slam (21.07s)
+  [STAMP_HIT, 11.0]       // MORATORIUM rubber stamp slam (28.09s)!
+];
+
+function camAt(s) {
+  let f = { fx: 540, fy: AY, z: 1 };
+  for (const [t, d, fx, fy, z, e] of CAM_KEYS) {
+    if (s <= t) break;
+    const q = (e || smooth)(d > 0 ? (s - t) / d : 1);
+    f = { fx: lerp(f.fx, fx, q), fy: lerp(f.fy, fy, q), z: Math.exp(lerp(Math.log(f.z), Math.log(z), q)) };
+  }
+  let sx = 0, sy = 0;
+  for (const [t, amp] of SHAKES) {
+    const u = s - t;
+    if (u < 0 || u > 0.34) continue;
+    const k = amp * Math.exp(-u * 12.5);
+    sx += k * Math.sin(u * 58);
+    sy += k * Math.cos(u * 44);
+  }
+  return { ...f, sx, sy };
+}
+
+function camOn(s) {
+  const c = camAt(s);
+  x.setTransform(c.z, 0, 0, c.z, 540 - c.fx * c.z + c.sx, AY - c.fy * c.z + c.sy);
+  return c;
+}
+
+// ---------- Mathematically Continuous (Zero-Teleport, Zero-Overlap) Pixel Bee Choreography ----------
+let LOGOP = null;
+function logoAt() {
+  if (LOGOP) return LOGOP;
+  const r = document.getElementById("sig").getBoundingClientRect();
+  const pr = document.querySelector(".post").getBoundingClientRect();
+  if (!r.width) return [726, 1395];
+  return (LOGOP = [r.right - pr.left + 60, r.top - pr.top + r.height / 2 - 4]);
+}
+const hov = (s) => Math.sin(s * 3.4) * 5;
+
+function proofLoopPt(s, u) {
+  const sy = SHEET_Y(s) - 512;
+  const [hx, hy] = headOfCycle3D(C1, u, 540, 1118, 162, ISO_YAW(s), ISO_PITCH, 0.54);
+  return [hx + 4, hy - 32 + sy];
+}
+
+function outroLoopPt(s, u) {
+  const [hx, hy] = headOfCycle3D(C1, u, 540, 955, 152, ISO_YAW(s), ISO_PITCH, 0.56);
+  return [hx + 4, hy - 30];
+}
+
+function beePosAt(s) {
+  const logo = logoAt();
+  const loopEnd = LOOP[0] + LOOP[1];
+  const approachStart = LOOP[0] - 0.72; // 31.71s -> 32.43s smooth dive straight to C1[0]
+  const departStart = loopEnd + 0.55;   // 34.60s
+  const arriveClimax = departStart + 0.90; // 35.50s
+  const outroDiveStart = W.end;            // 38.25s -> glides smoothly onto centered dark cube
+  const outroTraceStart = W.end + 0.68;    // 38.93s -> traces celebratory arc
+  const outroTraceEnd = W.end + 2.02;      // 40.27s -> lifts smoothly off cube to Tulip Labs
+  const logoLand = W.end + 2.78;           // 41.03s -> settles beside Tulip Labs wordmark
+
+  if (s < approachStart) {
+    let hopY = 0;
+    if (s >= STAMP_HIT && s < STAMP_HIT + 0.36) {
+      const hu = (s - STAMP_HIT) / 0.36;
+      hopY = -Math.sin(hu * Math.PI) * 34;
+    }
+    const K = [
+      [0, [832, 622]],                  // Cleanly above "Help, I'm drowning!" notice!
+      [W.fifty + 0.5, [890, 710]],
+      [W.f2 + 0.2, [768, 718]],
+      [W.money + 0.2, [934, 588]],      // FIXED: 100% clear of the $2.56 cheque top-right border!
+      [W.badge + 0.5, [760, 626]],      // Clean air above collector trio!
+      [W.ai + 0.3, [895, 596]],
+      [W.faster + 0.4, [832, 622]],     // Cleanly above callback notice!
+      [W.sampled + 0.3, [938, 448]],    // Cleanly above TAOCP sample page!
+      [26.85, [PG.x + 715, PG.y + 150 + RARE_LINE * 74 - 52]],
+      [W.stopped + 0.35, [938, 448]],
+      [W.yet + 0.5, [920, 554]]
+    ];
+    let k = 0;
+    while (k < K.length - 1 && s >= K[k + 1][0]) k++;
+    if (k === K.length - 1) return [K[k][1][0], K[k][1][1] + hov(s) + hopY];
+    const [t1, b] = K[k + 1], a = K[k][1];
+    const d = Math.min(0.72, Math.max(0.18, t1 - K[k][0]));
+    const q = easeInOut((s - (t1 - d)) / d);
+    return [lerp(a[0], b[0], q), lerp(a[1], b[1], q) - Math.sin(q * Math.PI) * 48 + hov(s) + hopY];
+  }
+
+  if (s < LOOP[0]) {
+    const q = easeInOut((s - approachStart) / (LOOP[0] - approachStart));
+    const startPt = [920, 554 + hov(approachStart)];
+    const targetPt = proofLoopPt(s, 0);
+    return [lerp(startPt[0], targetPt[0], q), lerp(startPt[1], targetPt[1], q) - Math.sin(q * Math.PI) * 42];
+  }
+
+  if (s < loopEnd) {
+    return proofLoopPt(s, (s - LOOP[0]) / LOOP[1]);
+  }
+
+  if (s < departStart) {
+    const pt = proofLoopPt(s, 1);
+    const u = (s - loopEnd) / (departStart - loopEnd);
+    const bob = -Math.sin(u * Math.PI * 2) * 8 * Math.sin(u * Math.PI);
+    return [pt[0], pt[1] + bob];
+  }
+
+  if (s < arriveClimax) {
+    const q = easeInOut((s - departStart) / (arriveClimax - departStart));
+    const fromPt = proofLoopPt(departStart, 1);
+    const toPt = [775, 815 + hov(arriveClimax)];
+    return [lerp(fromPt[0], toPt[0], q), lerp(fromPt[1], toPt[1], q) - Math.sin(q * Math.PI) * 56];
+  }
+
+  if (s < outroDiveStart) {
+    return [775, 815 + hov(s)];
+  }
+
+  if (s < outroTraceStart) {
+    const q = easeInOut((s - outroDiveStart) / (outroTraceStart - outroDiveStart));
+    const fromPt = [775, 815 + hov(outroDiveStart)];
+    const toPt = outroLoopPt(s, 0);
+    return [lerp(fromPt[0], toPt[0], q), lerp(fromPt[1], toPt[1], q) - Math.sin(q * Math.PI) * 44];
+  }
+
+  if (s < outroTraceEnd) {
+    const u = easeInOut((s - outroTraceStart) / (outroTraceEnd - outroTraceStart));
+    return outroLoopPt(s, u * 0.48);
+  }
+
+  if (s < logoLand) {
+    const q = easeInOut((s - outroTraceEnd) / (logoLand - outroTraceEnd));
+    const fromPt = outroLoopPt(outroTraceEnd, 0.48);
+    return [lerp(fromPt[0], logo[0], q), lerp(fromPt[1], logo[1], q) - Math.sin(q * Math.PI) * 52];
+  }
+
+  return [logo[0], logo[1] + Math.sin((s - logoLand) * 3.4) * 3.5];
+}
+
+function drawBeeWithTrail(s, dark = false) {
+  const [bx, by] = beePosAt(s);
+  const [px, py] = beePosAt(Math.max(0, s - 0.04));
+  const vx = bx - px, vy = by - py;
+  const speed = Math.hypot(vx, vy);
+  const tilt = clamp(vx * 0.012, -0.22, 0.22);
+
+  if (speed > 3.5) {
+    const g = ctx();
+    for (let i = 1; i <= 5; i++) {
+      const [tx, ty] = beePosAt(Math.max(0, s - i * 0.045));
+      g.save();
+      g.fillStyle = dark ? PINK : DEEP;
+      g.globalAlpha = clamp((speed - 3.5) / 14) * (1 - i / 6) * 0.50;
+      g.beginPath();
+      g.arc(tx, ty + 6, Math.max(2, 4.6 - i * 0.6), 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+  }
+  // Smoothly scale bee from 9 -> 7.5 as it settles beside the Tulip Labs wordmark
+  const settle = smooth(clamp((s - (W.end + 2.02)) / 0.76));
+  const Pp = lerp(9, 7.5, settle);
+  bee(bx, by, Pp, s, tilt);
+}
+
+// ---------- Main Frame Render ----------
+const DESK_BOTTOM = 1592; // Gently lifted 56px for clean Reels balance & lower-third breathing room!
+const DESK_W = 980;
+
 function draw(s) {
-  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 1920); x.fillStyle = "#f2ede2"; x.fillRect(0, 0, 1080, 1920);
-  camOn(s);
-  if (s < W.fifty + .7) hook(s);
-  // one letter flies in, lands, opens; the error inside is circled; then it gives way to the cheque
-  const cq = ein((s - W.money + .6) / .45);
-  if (s > OPENT[0] && cq < 1) { const [k, u] = fr(s, OPENT), [px, py, p] = flyIn(s, OPENT[0], 1.0, [1300, 700], [ONE.x, ONE.y], 260), q = pop(u);
-    const land = s - OPENT[0] - 1.0, sq = land > 0 && land < .2 ? 1 + .08 * Math.sin(land / .2 * Math.PI) : 1;
-    const wob = k === 0 && land > .3 ? Math.sin(land * 22) * .05 * clamp((land - .3) / .4) * (1 + 2 * clamp((s - OPENT[1] + .5) / .5)) : 0;   // it trembles, more and more, until the seal pops
-    spr("env", k, px, py + cq * 500, ONE.S, (1 - p) * .5 + wob, 1 - cq, (k ? q : sq), 1 / (k ? q : sq)); }
-  // the cheque rises out of it; on "badge of honour" it's pinned up with a rosette, and two more join it
-  const out = ein((s - W.ai + .35) / .55);
-  if (cq > 0 && out < 1) {
-    const pin = s >= W.badge + .25, u = s - W.badge - .25, pp = pin ? pop(u) : 1, dy = out * 1500;
-    const S = lerp(CK.S, 1.25, ein((s - W.badge) / .5)), by = lerp(ONE.y, CK.y, cq) + dy - (pin ? 0 : (1 - cq) * 0);
-    if (pin) { spr("chq", 1, CK.x, by, S, 0, 1, pp, 1 / pp); chequeText(CK.x + (290 - 248) * S, by - (441 - 285) * S, .5 * S, -.08, 1, false); }
-    else { spr("chq", 0, CK.x, by, S, 0, clamp(cq * 2)); chequeText(CK.x + (248.5 - 248) * S, by - (441 - 299) * S, .8 * S, 0, clamp(cq * 2)); }
-    const l1 = clamp((s - W.money + .45) / .3) * (1 - clamp((s - W.badge + .3) / .3)), l2 = clamp((s - W.money - .02) / .2) * (1 - clamp((s - W.badge + .3) / .3));
-    if (l1 > 0) { x.save(); x.globalAlpha = l1; mono("0x100 cents = 256 cents", 540, CK.y + 110, INK, 44, "center", 600); x.restore(); }
-    if (l2 > 0) { x.save(); x.globalAlpha = l2; mono("= $2.56", 540, CK.y + 250, DEEP, 120, "center", 600); mono("at his own (fictional) Bank of San Serriffe", 540, CK.y + 310, MUTED, 26); x.restore(); } }
-  // the reports: one email swells and bursts (91), another unrolls past 200
-  const gone = clamp((s - W.faster + .45) / .35);              // both leave before the heap comes back
-  if (s > FATT[0] - .5 && s < W.faster + .7) { const [k, u] = fr(s, FATT), [px, py, p] = flyIn(s, FATT[0] - .5, .55, [540, 300], [420, 1420], 0), q = k > 0 ? pop(u) : 1;
-    const shiver = k === 2 ? Math.sin(s * 70) * 4 : 0, kk = Math.max(0, k);
-    spr("fat", kk, px + shiver - gone * 300, py + gone * 500, 1.0, 0, 1 - gone, q, 1 / q);
-    const na = clamp((s - W.email - .3) / .3) * (1 - gone); if (na > 0) { x.save(); x.globalAlpha = na; mono("91", 420, 760, DEEP, 110, "center", 600); mono("errors", 420, 806, MUTED, 28); x.restore(); } }
-  if (s > SCROLLT[0] && s < W.faster + .7) { const [k, u] = fr(s, SCROLLT), q = pop(u);
-    spr("scroll", k, 800 + gone * 300, 1640 + gone * 500, 1.15, 0, 1 - gone, q, 1 / q);
-    const na = clamp((s - SCROLLT[0] - .1) / .3) * (1 - gone); if (na > 0) { x.save(); x.globalAlpha = na; mono("200+", 800, 760, INK, 110, "center", 600); mono("errors", 800, 806, MUTED, 28); x.restore(); } }
-  // faster than he can read: the heap comes back and keeps growing, letters raining in
-  const fa = 1 - clamp((s - W.sampled - .1) / .35);
-  if (s > HEAP2T[0] && fa > 0) layer(fa, () => { const [k, u] = fr(s, HEAP2T), q = pop(u); spr("heap", k, 540, 1700, 1.45, 0, 1, q, 1 / q);
-    RAIN.forEach(([t, dx, rot]) => { const p = clamp((s - t) / .4); if (p <= 0) return; const top = 1700 - [190, 300, 420, 560][Math.max(0, fr(t + .4, HEAP2T)[0])] * 1.45;
-      spr("env", 0, lerp(dx < 0 ? -200 : 1280, 540 + dx, ease(p)), lerp(1000, top + 60, p * p) - Math.sin(p * Math.PI) * 90, .4, rot * (1.5 - p), 1 - clamp((s - t - .45) / .3)); }); });
-  // the match cut: one page lifts off the heap and grows into the toy page
-  { const q = ein((s - W.sampled + .1) / .65); if (q > 0 && s < W.sampled + .75) { const r0 = { x: 470, y: 900, w: 140, h: 170 }, rx = lerp(r0.x, PG.x, q), ry = lerp(r0.y, PG.y, q), rw = lerp(r0.w, PG.w, q), rh = lerp(r0.h, PG.h, q);
-    mount(rx, ry, rw, rh); x.fillStyle = "#cfc7b4"; for (let k = 0; k < LN; k++) x.fillRect(rx + 60 / 800 * rw, ry + (70 + k * 56) / 980 * rh, (420 - (k * 37 % 120)) / 800 * rw, Math.max(1.5, 6 * q)); } }
-  // the toy page, then the stamp
-  layer(win(s, W.sampled + .5, W.yet + 1.0, .1, .4), () => { x.save(); x.translate(0, 260 * ease((s - W.yet - .1) / .8)); toy(s); stamp(s); x.restore(); });
-  // the turn
-  if (s >= W.yet && s < W.end + .3) layer(1 - clamp((s - W.end + .1) / .4), () => { cube(s); const sh = clamp((s - LOOP[0] - LOOP[1]) / .35);
-    if (sh > 0) { x.save(); x.globalAlpha = sh; x.translate(0, SHEET(s) - 560); x.font = 'italic 400 60px "Instrument Serif"'; x.textAlign = "center"; x.fillStyle = DEEP; x.fillText("“Shock! Shock!”", 540, 820); mono("his words, Feb 2026", 540, 862, MUTED, 24); x.restore(); } });
-  if (s < W.end + .2) { const [bx, by] = beeAt(s); bee(bx, by, 10, s); }
   x.setTransform(1, 0, 0, 1, 0, 0);
-  x.globalAlpha = 1; x.drawImage(GRAIN, 0, 0);
-  // the dark: the bee carries one sealed letter, the new idea, up to the logo
-  const nt = smooth((s - W.end) / .35); if (nt > 0) { x.globalAlpha = nt; x.fillStyle = "#12110f"; x.fillRect(0, 0, 1080, 1920); x.globalAlpha = 1;
-    const q = ein((s - W.end - .2) / 1.0), c = ein((s - W.end - 1.6) / .9); spr("env", 0, 540, lerp(lerp(2000, 1560, q), 1340, c), .36, Math.sin(c * Math.PI) * .08); }
-  if (s >= W.end + .2) { const [bx, by] = beeAt(s); bee(bx, by, 10, s); }
-  // the words
-  document.getElementById("kick").style.opacity = 1 - clamp((s - W.fifty + .3) / .25);
-  CAPS.forEach(([id, ts], k) => lines(id, s, ts, k < CAPS.length - 1 ? CAPS[k + 1][1][0] : W.same));
-  show("toy", 0); show("lect", win(s, W.email + .3, W.sampled, .4, .3)); show("odd", 0);
-  lines("e1", s, [W.same, W.bring], DUR + 1); const E1 = document.getElementById("e1"), sw = W.end + .3;
-  E1.style.top = s < sw ? "196px" : "740px"; E1.className = s < sw ? "L end" : "L end night";
-  E1.style.opacity = +E1.style.opacity * (s < sw ? 1 - clamp((s - W.end + .05) / .3) : clamp((s - sw - .1) / .4));
-  show("e2", clamp((s - W.end - 1.0) / .4)); show("e3", clamp((s - W.end - 1.3) / .4)); show("e4", .8 * clamp((s - W.end - 1.5) / .5));
-}
-const hov = (s) => Math.sin(s * 3) * 4;
-function beeAt(s) {
-  const logo = logoAt(), corner = [CARD.cx + CARD.w / 2 - 30, CARD.cy - CARD.h / 2 - 40];
-  if (s >= W.end + 1.6 && s < W.end + 2.5) return [540, lerp(1560, 1340, ein((s - W.end - 1.6) / .9)) - 150 + hov(s) * .3];   // carrying the new idea up
-  if (s >= LOOP[0] && s < LOOP[0] + LOOP[1] + .6) { const [px, py] = pathAt(CYC[0], (s - LOOP[0]) / LOOP[1]); return [px + 4, py - 34 + SHEET(s) - 560]; }
-  const K_ = [[0, corner], [W.fifty - .3, [corner[0], corner[1] + 120]], [W.fifty + .5, [920, 560]], [W.fifty + 1.8, [ONE.x + 230, ONE.y - 470]], [W.money - .3, [CK.x + 330, CK.y - 330]], [W.badge + .7, [700, 780]],
-    [W.ai + .2, [900, 600]], [W.another, [640, 900]], [W.faster + .4, [640, 1700 - 560 * 1.45 - 40]], [W.sampled + .2, [980, 520]], [W.most + 1.6, [PG.x + 560, PG.y + 73 + RARE * 56 - 60]],
-    [W.stopped - .2, [960, 520]], [W.yet + .3, [900, 700]], [LOOP[0] - .05, (() => { const [px, py] = CP(0, 0, 0); return [px + 4, py - 34]; })()], [W.end + 1.1, [540, 1410]], [W.end + 1.6, [540, 1410]], [W.end + 2.5, [540, 1190]], [W.end + 3.2, logo]];
-  let k = 0; while (k < K_.length - 1 && s >= K_[k + 1][0]) k++;
-  if (k === K_.length - 1) return [K_[k][1][0], K_[k][1][1] + hov(s) * .5];
-  const [t1, b] = K_[k + 1], a = K_[k][1], d = Math.min(.75, t1 - K_[k][0]), q = ein((s - (t1 - d)) / d);
-  return [lerp(a[0], b[0], q), lerp(a[1], b[1], q) - Math.sin(q * Math.PI) * 60 + hov(s)]; }
+  x.fillStyle = CREAM;
+  x.fillRect(0, 0, 1080, 1920);
 
-let LOGOP; function logoAt() { if (LOGOP) return LOGOP; const r = document.getElementById("sig").getBoundingClientRect(), pr = document.querySelector(".post").getBoundingClientRect();
-  if (!r.width) return [720, 1100]; return (LOGOP = [r.right - pr.left + 56, r.top - pr.top + r.height / 2 - 4]); }
-function show(id, o) { document.getElementById(id).style.opacity = o; }
+  // Subtle warm archival edge warmth
+  {
+    const vig = x.createRadialGradient(540, 940, 380, 540, 940, 1280);
+    vig.addColorStop(0, "rgba(255,252,245,0.22)");
+    vig.addColorStop(1, "rgba(138,118,92,0.08)");
+    x.fillStyle = vig;
+    x.fillRect(0, 0, 1080, 1920);
+  }
+
+  camOn(s);
+
+  // ==================== ACTS 1 - 4: HAND-DRAWN CEL-ANIMATED DESK WORLD ====================
+  const deskRecede = easeInOut(clamp((s - (W.sampled - 0.16)) / 0.52));
+  const deskWorldA = 1 - deskRecede;
+  layer(deskWorldA, () => {
+    const g = ctx();
+    g.save();
+    g.translate(0, deskRecede * 380);
+
+    const celIdx = deskCelIndexAt(s);
+    const buriedAmt = clamp(celIdx / 6);
+    const lampPulse = 0.94 + 0.06 * Math.sin(s * 3.1);
+    const lampStrength = lerp(1.0, 0.42, buriedAmt) * lampPulse;
+    drawBrassLampGlow(248, DESK_BOTTOM - 282, lampStrength);
+
+    g.fillStyle = "rgba(29,27,23,0.10)";
+    g.fillRect(92, DESK_BOTTOM - 22, 896, 11);
+
+    if (s < W.fifty - 0.08) {
+      drawAirborne(AIR_HOOK, s, 930, 1165, 1 - clamp((s - (W.fifty - 0.45)) / 0.35));
+    }
+    if (s >= W.fifty - 0.08 && s < W.fifty + 1.45) {
+      drawAirborne(AIR_REWIND, s, 1190, 675, 1, true);
+    }
+    if (s >= W.ai + 0.12 && s < W.faster + 0.1) {
+      const fadeBeforeNotice = 1 - clamp((s - (W.faster - 0.35)) / 0.35);
+      drawAirborne(AIR_FLOOD, s, 500, 1155, fadeBeforeNotice);
+    }
+    if (s >= W.faster && s < W.sampled) {
+      drawAirborne(AIR_CALLBACK, s, 930, 1160, 1);
+    }
+
+    let dSquashX = 1, dSquashY = 1;
+    for (const hitT of [W.ai + 1.06, W.email + 0.84, W.another + 0.52]) {
+      const dt = s - hitT;
+      if (dt > 0 && dt < 0.18) {
+        const sq = Math.sin((dt / 0.18) * Math.PI) * 0.022;
+        dSquashX = 1 + sq; dSquashY = 1 - sq;
+      }
+    }
+    drawCel(DESK_CELS[celIdx], 540, DESK_BOTTOM, DESK_W, 1, dSquashX, dSquashY);
+
+    for (const hitT of [W.email + 0.84, W.another + 0.52]) {
+      const fl = clamp(1 - Math.abs(s - hitT) / 0.055);
+      if (fl > 0) {
+        g.fillStyle = `rgba(255,250,240,${0.20 * fl})`;
+        g.fillRect(0, 480, 1080, 1240);
+      }
+    }
+
+    // ACT 1 Hook Notice (instant Frame 1 + exact voice-synced pink underline 3.68s -> 4.92s)
+    if (s < W.fifty + 0.55) {
+      const out = easeInOut(clamp((s - (W.fifty - 0.12)) / 0.48));
+      const ulP = easeOut(clamp((s - 3.68) / 1.24));
+      drawNewsNotice(540, lerp(780, 495, out), s, 1 - out, 1, out * -0.04, ulP);
+    }
+
+    // ACT 2 Clean Bare Year Rewind Typography beneath desk (zero scrub-bar gimmicks!)
+    const tlA = win(s, W.fifty + 0.08, W.badge + 0.25, 0.28, 0.32);
+    if (tlA > 0) {
+      const rwU = easeOut(clamp((s - W.fifty) / 0.96));
+      const yr = Math.round(lerp(2026, 1962, rwU));
+      g.save();
+      g.globalAlpha *= tlA;
+      if (yr > 1966) {
+        mono(`←  ${yr}  ←`, 540, DESK_BOTTOM + 44, DEEP, 26, "center", 600);
+      } else {
+        mono("THE ART OF COMPUTER PROGRAMMING  ·  SINCE 1962", 540, DESK_BOTTOM + 44, MUTED, 23, "center", 500);
+      }
+      g.restore();
+    }
+
+    // ACT 2B: Envelope opening -> 1:1 card-flip into gleaming $2.56 cheque
+    const flipMid = W.money - 0.04; // 11.03s
+    const envVis = s >= W.f2 - 0.28 && s < flipMid;
+    if (envVis) {
+      const local = s - (W.f2 - 0.25);
+      const eIdx = local < 0.42 ? 0 : local < 0.85 ? 1 : local < 1.32 ? 2 : 3;
+      const enterP = easeOut(clamp(local / 0.40));
+      const flipRaw = clamp((s - (flipMid - 0.16)) / 0.16);
+      const flipOut = flipRaw * flipRaw * flipRaw;
+      const sx = lerp(1.0, 0.04, flipOut);
+      const ey = lerp(1022, 970, enterP) - flipOut * 43;
+      drawCel(ENV_CELS[eIdx], 540, ey, 375, clamp(local / 0.24), sx, 1);
+
+      if (local >= 0.42 && local < 0.78) {
+        drawInkBurst(540, ey - 142, 16, 62, VERM, (local - 0.42) / 0.36, 7, 3.2);
+      }
+
+      const txtA = clamp((local - 1.35) / 0.32) * (1 - clamp(flipOut * 2.6));
+      if (txtA > 0) {
+        g.save();
+        g.globalAlpha *= txtA;
+        mono("one reader\u2019s error report", 540, 1020, VERM, 25, "center", 600);
+        g.restore();
+      }
+    }
+
+    // ACT 2C & 3: Gleaming cheque unfolding -> pinned collector trio (1978 · 1994 · 2011)
+    const cqOut = easeInOut(clamp((s - (W.ai - 0.25)) / 0.48));
+    if (s >= flipMid && cqOut < 0.995) {
+      const flipIn = clamp((s - flipMid) / 0.26);
+      const unfoldSx = lerp(0.04, 1.0, backOut(flipIn, 0.85));
+      const bd = easeInOut(clamp((s - (W.badge + 0.05)) / 0.58));
+      const heroW = lerp(560, 700, easeOut(flipIn));
+      const cw = lerp(heroW, 408, bd);
+      const cy = lerp(758, 786, bd) - cqOut * 360;
+
+      const glT = s - (W.money + 0.08);
+      const cqIdx = bd > 0.35 ? 3 : (glT < 0.16 ? 0 : glT < 0.42 ? 1 : glT < 0.72 ? 2 : 0);
+
+      if (bd > 0.01) {
+        [[186, -0.045, 0.36, "1978"], [894, 0.045, 0.64, "2011"]].forEach(([tx, rot, delay, yr]) => {
+          const p = easeOut(clamp((s - (W.badge + delay)) / 0.42));
+          if (p <= 0) return;
+          const cx = lerp(tx < 540 ? -240 : 1320, tx, p);
+          const yy = 824 - cqOut * 360;
+          drawCelCentered(CHEQUE_CELS[3], cx, yy, 264, rot, p * (1 - cqOut));
+          g.save(); g.globalAlpha *= p * (1 - cqOut);
+          g.fillStyle = "rgba(29,27,23,0.22)";
+          g.beginPath(); g.arc(cx + 2, yy - 28, 6.2, 0, Math.PI * 2); g.fill();
+          g.fillStyle = DEEP;
+          g.beginPath(); g.arc(cx, yy - 30, 5.8, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#fff";
+          g.beginPath(); g.arc(cx - 1.5, yy - 31.5, 1.9, 0, Math.PI * 2); g.fill();
+          g.restore();
+        });
+      }
+
+      drawCelCentered(CHEQUE_CELS[cqIdx], 540, cy, cw, 0, (1 - cqOut), unfoldSx, 1);
+
+      if (bd > 0.5) {
+        const ma = (bd - 0.5) * 2 * (1 - cqOut);
+        g.save(); g.globalAlpha *= ma;
+        g.fillStyle = "rgba(29,27,23,0.22)";
+        g.beginPath(); g.arc(542, cy - 46, 7.2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = DEEP;
+        g.beginPath(); g.arc(540, cy - 48, 6.8, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#fff";
+        g.beginPath(); g.arc(538.2, cy - 49.8, 2.2, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
+
+      const da = clamp((s - (W.money + 0.04)) / 0.22) * (1 - bd);
+      if (da > 0.005) {
+        g.save();
+        g.globalAlpha *= da;
+        mono("0x$1.00 = 0x100 cents = 256 cents", 540, cy + 220, INK, 29, "center", 600);
+        mono("= $2.56", 540, cy + 286, DEEP, 70, "center", 700);
+        mono("from his own (fictional) Bank of San Serriffe", 540, cy + 324, MUTED, 23, "center", 400);
+        g.restore();
+      }
+    }
+
+    // ACT 4: Bare Editorial Escalating Counters (17 -> 91 -> 200+) locked dead-on to vocal beats!
+    if (s >= W.ai + 0.85) {
+      const fadeForNotice = 1 - clamp((s - (W.faster - 0.15)) / 0.40);
+      const c17 = clamp((s - (W.ai + 0.90)) / 0.24);
+      const c91 = clamp((s - (W.email + 0.70)) / 0.24);
+      const c200 = clamp((s - (W.another + 0.42)) / 0.26);
+
+      const n17 = Math.max(1, Math.round(lerp(1, 17, easeOut(c17))));
+      const n91 = Math.max(17, Math.round(lerp(17, 91, easeOut(c91))));
+      const n200 = Math.round(lerp(91, 200, easeOut(c200)));
+      const str200 = c200 >= 0.90 ? "200+" : `${n200}`;
+
+      const n91b = Math.max(1, Math.round(lerp(1, 91, easeOut(c91))));
+      drawRollingCount(330, 875, `${n91b}`, "errors", 1.35 * backOut(c91), c91 * fadeForNotice, 0);
+      drawRollingCount(760, 830, str200, "errors", 1.35 * backOut(c200), c200 * fadeForNotice, 0);
+
+      if (s >= W.faster - 0.15) {
+        const up = clamp((s - (W.faster - 0.15)) / 0.42);
+        const sc = lerp(1.14, 1.0, easeOutQuart(up));
+        const ul = easeOut(clamp((s - (W.faster + 0.18)) / 0.55));
+        drawNewsNotice(540, lerp(880, 780, easeOut(up)), s, clamp(up * 2.2), sc, 0, ul);
+      }
+    }
+
+    g.restore();
+  });
+
+  // ==================== ACTS 5 & 6: PHYSICAL PAPER PULL-OUT + CLEAN SWEEP EXIT ====================
+  const pageA = win(s, W.sampled - 0.16, W.yet + 0.30, 0.22, 0.22);
+  layer(pageA, () => {
+    const pullP = easeOutQuart(clamp((s - (W.sampled - 0.16)) / 0.52));
+    const exitP = easeInOut(clamp((s - (W.yet - 0.08)) / 0.48));
+    const tx = lerp(0, -1120, exitP);
+    const ty = lerp(340, 0, pullP) + lerp(0, 120, exitP);
+    const sc = lerp(0.42, 1.0, pullP) * lerp(1.0, 0.94, exitP);
+    const rot = lerp(-0.125, 0, pullP) + lerp(0, -0.085, exitP);
+    drawSamplePage(s, { tx, ty, sc, rot });
+  });
+
+  // ==================== ACT 7: "CLAUDE'S CYCLES" PAPER + DIRECTED 3D ISOMETRIC CUBE ====================
+  const cubeSheetA = win(s, W.yet, W.same + 0.12, 0.24, 0.26);
+  layer(cubeSheetA, () => {
+    drawProofPlate(s);
+  });
+
+  // ==================== ACT 8A: CREAM CLIMAX LEFT SPLIT ====================
+  drawClimaxLightHalf(s);
+
+  // Screen-space subtle 8fps cotton-rag grain on light scenes
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  if (s < W.end + 0.85) {
+    const lightGrainA = 1 - clamp((s - W.end) / 0.80);
+    if (lightGrainA > 0.01) {
+      x.save();
+      x.globalAlpha = lightGrainA;
+      x.drawImage(GRAINS[Math.floor(s * 8) % 2], 0, 0);
+      x.restore();
+    }
+  }
+
+  // ==================== ACT 8B: SILKY OBSIDIAN DISSOLVE + CONTINUOUS HERO CUBE + BEE ====================
+  drawObsidianDissolveAndHeroCube(s);
+
+  camOn(s);
+  drawBeeWithTrail(s, s >= W.end + 0.32);
+  x.setTransform(1, 0, 0, 1, 0, 0);
+
+  // ==================== DOM EDITORIAL CAPTIONS (EFFORTLESS SCREEN-SPACE READING) ====================
+  show("kick", 1 - clamp((s - (W.fifty - 0.25)) / 0.25));
+  CAPS.forEach(([id, ts], k) => {
+    const endT = k < CAPS.length - 1 ? CAPS[k + 1][1][0] : W.same;
+    lines(id, s, ts, endT);
+  });
+  show("lect", win(s, W.email + 0.25, W.faster - 0.08, 0.35, 0.22));
+  show("toyCap", win(s, W.most, W.yet + 0.05, 0.35, 0.25));
+  show("oddCap", win(s, LOOP[0] + 0.35, W.same + 0.15, 0.35, 0.28));
+
+  // Continuous, zero-teleport e1 headline gliding smoothly from cream top -> obsidian hero lockup!
+  lines("e1", s, [W.same, W.bring], DUR + 1);
+  const E1 = document.getElementById("e1");
+  const E1I = document.getElementById("e1i");
+  const darkP = easeInOut(clamp((s - W.end) / 0.80));
+  E1.style.top = `${lerp(196, 416, darkP).toFixed(1)}px`;
+  E1.style.color = mixRGB([29, 27, 23], [242, 237, 226], darkP);
+  E1I.style.color = mixRGB([210, 63, 135], [255, 111, 181], darkP);
+
+  show("e2", clamp((s - (W.end + 0.85)) / 0.42));
+  show("e3", clamp((s - (W.end + 1.12)) / 0.42));
+  show("e4", 0.90 * clamp((s - (W.end + 1.35)) / 0.45));
+}
+
+function show(id, o) { document.getElementById(id).style.opacity = clamp(o); }
 function lines(id, s, ts, b) {
-  const e = document.getElementById(id), out = clamp((s - b + .18) / .18), on = s >= ts[0] - .001 && s < b;
-  e.style.opacity = on ? 1 - out : 0; e.style.transform = `translateY(${-14 * ease(out)}px)`;
-  [...e.children].forEach((ln, k) => { const t0 = ts[Math.min(k, ts.length - 1)], p = t0 <= 0 ? 1 : ease((s - t0 + .08) / .35); ln.style.opacity = p; ln.style.transform = `translateY(${(1 - p) * 22}px)`; }); }
+  const e = document.getElementById(id);
+  const out = clamp((s - b + 0.18) / 0.18);
+  const on = s >= ts[0] - 0.001 && s < b;
+  e.style.opacity = on ? 1 - out : 0;
+  e.style.transform = `translateY(${-12 * easeOut(out)}px)`;
+  [...e.children].forEach((ln, k) => {
+    const t0 = ts[Math.min(k, ts.length - 1)];
+    const p = t0 <= 0 ? 1 : easeOut((s - t0 + 0.08) / 0.30);
+    ln.style.opacity = p;
+    ln.style.transform = `translateY(${(1 - p) * 18}px)`;
+  });
+}
+
 window.setT = (t) => draw(t * DUR);
-window.TIMES = { W, DUR };
+window.TIMES = {
+  W, DUR, LOOP,
+  FAIL_START, FAIL_END, FAIL_POW,
+  FLOOD: [W.ai + 0.25, W.faster + 1.35],
+  TOY_EVENTS, STAMP_HIT
+};
+
 const q = new URLSearchParams(location.search);
 if (q.get("post")) document.body.classList.add("render");
-Promise.all(Object.values(SPR).flat().map((im) => im.decode().catch(() => 0)).concat(["400 30px \"IBM Plex Mono\"", "600 30px \"IBM Plex Mono\"", "400 74px \"Instrument Serif\"", "italic 400 74px \"Instrument Serif\"", "700 34px \"Pixelify Sans\""].map((f) => document.fonts.load(f)))).then(() => document.fonts.ready).then(() => { const e = document.getElementById("e3"); e.style.opacity = 1; LOGOP = null; logoAt(); e.style.opacity = 0; draw(+(q.get("s") ?? 0)); });
+
+Promise.all(
+  DESK_CELS.concat(ENV_CELS, CHEQUE_CELS, AIR_CELS, Object.values(SPR).flat()).map((im) => im.decode()).concat([
+    '400 28px "IBM Plex Mono"', '500 28px "IBM Plex Mono"', '600 28px "IBM Plex Mono"', '700 28px "IBM Plex Mono"',
+    '400 74px "Instrument Serif"', 'italic 400 74px "Instrument Serif"',
+    '700 38px "Pixelify Sans"', '500 12px "Pixelify Sans"', '700 34px "Pixelify Sans"', '700 18px "Pixelify Sans"'
+  ].map((f) => document.fonts.load(f)))
+).then(() => document.fonts.ready).then(() => {
+  const e3 = document.getElementById("e3");
+  e3.style.opacity = 1; LOGOP = null; logoAt(); e3.style.opacity = 0;
+  draw(+(q.get("s") ?? 0));
+  window.__READY = true;
+});
 </script>
 </body>
 </html>
