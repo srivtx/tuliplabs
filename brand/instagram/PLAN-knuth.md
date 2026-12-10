@@ -65,3 +65,23 @@ The man who wrote the bible of algorithms has rewarded the first finder of every
   - a gate clank at the moratorium;
   - a clear glock for "Shock! Shock!";
   - the bee sting at the logo.
+
+## ChatGPT director pass (Thinking, 8 min) and what I took
+
+- **Taken:** the hook must name the context for a stranger. Now: "The man whose books taught generations of programmers just posted: 'Help, I'm drowning!'"
+- **Taken:** "Same question, same answer" is not earned, because our own story shows Claude producing something genuinely new.
+- **Taken:** credit the 17 / 91 / 200+ to his lecture (on screen: "as shown at his Christmas lecture").
+- **Taken:** name Filip Stappers and the odd-size limit.
+- **Taken:** the moratorium is temporary and the reward is still listed.
+- **Taken:** don't claim every report was AI-made.
+- **Taken visuals:**
+  - the repeats must read as *identical* marks, not just volume;
+  - the breakthrough rises as one clean sheet from under the duplicates;
+  - a single loop visits every point and closes;
+  - no chatbot screens.
+- **Not taken:** its ending "AI made discovery faster. It didn't make verification free." True, but abstract.
+- **Ours instead:** a dare both halves earn: **"Don't be the thousandth repeat. / Be the first new idea."**
+
+## Script v2 (for the voice)
+
+"The man whose books taught generations of programmers just posted: help, I'm drowning. For fifty years, Donald Knuth has rewarded the first person to find each error. Today: two dollars fifty-six. Finding one was a badge of honour. Then readers got AI. One email: ninety-one errors. Another: over two hundred. Faster than he can read. So he sampled the pile. Most were repeats: errors others had already sent. So he stopped reading new reports. Yet this year, Claude cracked part of a problem he'd worked on for weeks. Don't be the thousandth repeat. Be the first new idea."
