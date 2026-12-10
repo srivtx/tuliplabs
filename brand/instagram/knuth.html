@@ -400,8 +400,8 @@ const AIR_REWIND = [];
 const AIR_FLOOD = [];
 {
   const r = rnd(73);
-  for (let k = 0; k < 32; k++) {
-    const u = k / 32;
+  for (let k = 0; k < 16; k++) {
+    const u = k / 16;
     AIR_FLOOD.push({
       t0: lerp(W.ai + 0.14, W.faster - 0.12, Math.pow(u, 0.78)),
       dur: 0.98 + r() * 0.36,
@@ -1138,7 +1138,7 @@ function drawClimaxLightHalf(s) {
   const darkP = easeInOut(clamp((s - W.end) / 0.80));
   const pLeft = easeOut(clamp((s - W.same) / 0.46));
   const pRight = easeOut(clamp((s - (W.bring - 0.16)) / 0.46));
-  const dimLeft = lerp(1.0, 0.56, pRight);
+  const dimLeft = lerp(1.0, 0.38, pRight);
 
   const leftVis = climaxIn * pLeft * dimLeft * (1 - clamp(darkP * 1.45));
   if (leftVis > 0.005) {
@@ -1266,7 +1266,7 @@ function drawObsidianDissolveAndHeroCube(s) {
 const AY = 1080;
 const CAM_KEYS = [
   [-1, 0, 596, 1030, 2.30],                          // frame 0: tight on one letter falling onto the pile
-  [0.62, 2.10, 540, 1080, 1.00, easeInOut],          // then pull back to the whole drowning desk
+  [0.42, 1.55, 540, 1080, 1.00, easeInOut],          // then pull back to the whole drowning desk
   [W.fifty - 0.12, 0.95, 540, 1080, 1.00, easeInOut],
   [W.f2 + 0.10, 1.15, 540, 1015, 1.07, easeInOut],   // Intimate push-in for wax-seal opening
   [W.money - 0.12, 0.75, 540, 1000, 1.04, easeInOut],// Cheque flip reveal
@@ -1353,7 +1353,7 @@ function beePosAt(s) {
     }
     const K = [
       [0, [1250, 900]],
-      [2.5, [832, 622]],                  // Cleanly above "Help, I'm drowning!" notice!
+      [2.0, [832, 622]],                  // Cleanly above "Help, I'm drowning!" notice!
       [W.fifty + 0.5, [890, 710]],
       [W.f2 + 0.2, [768, 718]],
       [W.money + 0.2, [934, 588]],      // FIXED: 100% clear of the $2.56 cheque top-right border!
@@ -1531,7 +1531,7 @@ function draw(s) {
     if (s < W.fifty + 0.55) {
       const out = easeInOut(clamp((s - (W.fifty - 0.12)) / 0.48));
       const ulP = easeOut(clamp((s - 3.68) / 1.24));
-      drawNewsNotice(540, lerp(780, 495, out), s, (1 - out) * easeOut(clamp((s - 2.35) / 0.45)), 1, out * -0.04, ulP);   // the note appears once we have pulled back
+      drawNewsNotice(540, lerp(780, 495, out), s, (1 - out) * easeOut(clamp((s - 1.75) / 0.40)), 1, out * -0.04, ulP);   // the note appears once we have pulled back
     }
 
     // ACT 2 Clean Bare Year Rewind Typography beneath desk (zero scrub-bar gimmicks!)
@@ -1611,7 +1611,7 @@ function draw(s) {
 
       const n17 = Math.max(1, Math.round(lerp(1, 17, easeOut(c17))));
       const n91 = Math.max(1, Math.round(lerp(1, 91, easeOut(c91))));
-      const n200 = Math.round(lerp(91, 200, easeOut(c200)));
+      const n200 = Math.round(lerp(1, 200, easeOut(c200)));
       const str200 = c200 >= 0.90 ? "200+" : `${n200}`;
 
       { // one email: a fat envelope flies in, swells, and bursts with 91 marked-up pages

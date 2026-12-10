@@ -42,3 +42,14 @@ R("""      if (bd > 0.5) {
 """, "")
 R("      const cw = lerp(heroW, 408, bd);", "      const cw = lerp(heroW, 620, bd);")   # the cheque stays big: it is the only thing on stage
 R("      [W.badge + 0.5, [760, 626]],", "      [W.badge + 0.5, [985, 545]],")       # the bee perches clear of the cheque
+R("      const n200 = Math.round(lerp(91, 200, easeOut(c200)));", "      const n200 = Math.round(lerp(1, 200, easeOut(c200)));")   # it counted up from 91, so '91' flashed where 200+ lands
+
+# ---------- round 6: ChatGPT director head-to-head vs Gemini v9 (ours 8.1, Gemini 8.6); the cheap 'remove' fixes ----------
+# half the flying letters in the AI flood, so the bursting 91 envelope and the 200+ printout carry the beat
+R("  for (let k = 0; k < 32; k++) {\n    const u = k / 32;", "  for (let k = 0; k < 16; k++) {\n    const u = k / 16;")
+# the tight opening shot is shorter, so the 'Help, I'm drowning!' note is readable sooner
+R("  [0.62, 2.10, 540, 1080, 1.00, easeInOut],          // then pull back to the whole drowning desk", "  [0.42, 1.55, 540, 1080, 1.00, easeInOut],          // then pull back to the whole drowning desk")
+R("easeOut(clamp((s - 2.35) / 0.45)), 1, out * -0.04, ulP);", "easeOut(clamp((s - 1.75) / 0.40)), 1, out * -0.04, ulP);")
+R("      [2.5, [832, 622]],", "      [2.0, [832, 622]],")
+# the climax: the heap recedes further, so the one pink answer dominates
+R("  const dimLeft = lerp(1.0, 0.56, pRight);", "  const dimLeft = lerp(1.0, 0.38, pRight);")
