@@ -80,7 +80,10 @@ def clank(v=.5):                                                                
     return ring * v * .1 + np.pad(thump(120, 50, .22, v), (0, n - int(.22 * SR)))
 
 # frame 0: the pile breathes; the sign wobbles
-place(rustle(1.6, .25), .05, -.2)
+place(rustle(1.6, .25), .05, -.2); place(thump(140, 60, .2, .45), .1); place(swoosh(.5, .18, 800, 3500), 0, -.6); place(swoosh(.5, .18, 700, 3200), .3, .6)   # a letter hits the sign; two fly past the lens
+place(swoosh(1.3, .2, 400, 2400), .3, 0)                                               # the fast pull-out
+for k in range(12): place(tick(700 + 40 * k, .08), .2 + k * .38, -.4 + .07 * k)       # letters still landing
+rw = swoosh(1.1, .3, 300, 4200)[::-1].copy(); place(rw, W['fifty'] - .3, 0); place(rustle(.9, .45)[::-1].copy(), W['fifty'] - .15, .2)   # the rewind: the pile flies back up (sounds played backwards)
 # fifty years: the first letter flies in, opens; the reward prints
 L1 = W["fifty"] + .6
 place(swoosh(.8, .16, 600, 2800), L1 - .1, .4); place(tick(820, .3), L1 + .9, .15); place(rustle(.4, .25), L1 + .95, .15)
@@ -111,7 +114,7 @@ for k in range(27): place(glock(pent[k % 9] * (2 if k >= 18 else 1), .5, .14), L
 place(aha_g(1.0), L0 + LD)                                                          # "Shock! Shock!"
 # the dark card; the bee lands by the logo
 E = W["end"]
-place(swell(.8, .12), E - .4); place(wings(1.6, .8), E + .6); place(glock(NOTE["E6"], .5, .2), E + 2.2); place(glock(NOTE["B6"], .7, .2), E + 2.29)
+place(swell(.8, .12), E - .4); place(wings(2.6, .8), E + .5); place(tick(900, .2), E + 1.55); place(glock(NOTE["E6"], .5, .2), E + 3.2); place(glock(NOTE["B6"], .7, .2), E + 3.29)   # the bee picks up the new idea, carries it, lands by the logo
 
 vo = decode(os.path.join(IG, "voice", "knuth-edit.wav"), stereo=False, af="highpass=f=80")
 vo = np.pad(vo, (0, max(0, N - len(vo))))[:N]

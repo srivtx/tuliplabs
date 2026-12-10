@@ -72,6 +72,7 @@ const W = { hook: 0, fifty: 5.7, f2: 7.75, f3: 9.27, money: 11.07, badge: 12.81,
 const CAPS = [["k0", [0, 0, 0]], ["k1", [W.fifty, W.f2, W.f3]], ["k2", [W.badge, W.b2]], ["k3", [W.ai]], ["k4", [W.email, W.another]],
   ["k5", [W.faster]], ["k6", [W.sampled]], ["k7", [W.most, W.others]], ["k8", [W.stopped, W.newr]], ["k9", [W.yet, W.stuck, W.weeks]]];
 
+const CAM = [], SHAKE = [], AY = 1100;                                            // the camera: [start, duration, fx, fy, z, easing] keys and [time, px] shakes
 const x = document.getElementById("cv").getContext("2d");
 const OFF = document.createElement("canvas"); OFF.width = 1080; OFF.height = 1920; const OX = OFF.getContext("2d");
 let X_ = x; const ctx = () => X_;
@@ -132,9 +133,9 @@ function bookCode(cx, cy, w, o = {}) {
   g.fillStyle = "#b9b09c"; for (let k = 0; k < 7; k++) { const yy = -h / 2 + h * .14 + k * h * .11; g.fillRect(-w / 2 + w * .05, yy, w * .38 - (k % 3) * w * .04, 3); g.fillRect(w * .05, yy, w * .38 - ((k + 1) % 3) * w * .04, 3); }
   g.restore(); }
 function sign(cx, cy, s, a = 1) {                                              // "Help, I'm drowning!" on a little stick
-  const g = ctx(); g.save(); g.globalAlpha *= a; g.translate(cx, cy); g.rotate(Math.sin(s * 2.4) * .04);
+  const g = ctx(), hit = s > .1 && s < 1.4 ? .12 * Math.exp(-(s - .1) * 4.5) * Math.cos((s - .1) * 14) : 0; g.save(); g.globalAlpha *= a; g.translate(cx, cy); g.rotate(Math.sin(s * 2.4) * .04 + hit);
   g.fillStyle = "#8a5a36"; g.fillRect(-6, 0, 12, 170); g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(-6, 0, 12, 170);
-  g.fillStyle = PAPER; g.fillRect(-190, -92, 380, 100); g.lineWidth = 5; g.strokeStyle = "#d23f87"; g.strokeRect(-190, -92, 380, 100);
+  g.fillStyle = PAPER; g.fillRect(-218, -92, 436, 100); g.lineWidth = 5; g.strokeStyle = "#d23f87"; g.strokeRect(-218, -92, 436, 100);
   g.font = 'italic 400 54px "Instrument Serif"'; g.textAlign = "center"; g.fillStyle = INK; g.fillText("Help, I'm drowning!", 0, -24); g.restore(); }
 function cert(cx, cy, w, rot = 0, a = 1, big = false) { const g = ctx(), h = w * SP.cert.height / SP.cert.width;   // the reward: one hexadecimal dollar
   g.save(); g.globalAlpha *= a; g.fillStyle = "rgba(29,27,23,.14)"; g.translate(cx, cy); g.rotate(rot); g.fillRect(-w / 2 + 4, h / 2 - 2, w - 4, 6); g.restore(); spr("cert", cx, cy, w, rot, a);
@@ -152,13 +153,14 @@ function certCode(cx, cy, w, rot = 0, a = 1, big = false) {
 const PB = 1600, NPILE = 170, PILE = []; { const r = rnd(31), h = Array(26).fill(0);
   for (let k = 0; k < NPILE; k++) { let u = 0; for (let j = 0; j < 3; j++) u += r(); let c = Math.round(12.5 + (u - 1.5) * 9); c = Math.max(0, Math.min(25, c));
     for (let it = 0; it < 30; it++) { const l = c > 0 ? h[c - 1] : 99, rr = c < 25 ? h[c + 1] : 99; if (h[c] - l > 1 && l <= rr) c--; else if (h[c] - rr > 1) c++; else break; }
-    PILE.push({ x: 540 + (c - 12.5) * 34 + (r() - .5) * 14, y: PB - 18 - h[c] * 26, rot: (r() - .5) * .9, w: 64 + r() * 14, t: k / NPILE }); h[c]++; } }
+    PILE.push({ x: 540 + (c - 12.5) * 34 + (r() - .5) * 14, y: PB - 18 - h[c] * 26, rot: (r() - .5) * .9, w: 58 + r() * 26, t: k / NPILE, open: r() < .18 }); h[c]++; } }   // three-ish sizes; about 1 in 6 is an opened report
 const FLOOD = [W.ai + .3, W.faster + 1.4];                                       // the flood rains in over this span
 const pileT = (k) => FLOOD[0] + (FLOOD[1] - FLOOD[0]) * Math.pow(PILE[k].t, .7);
 function drawPile(s, upto = 1) {                                               // upto: fraction of the pile that's there (1 = all)
   PILE.forEach((e, k) => { if (e.t > upto) return; let px = e.x, py = e.y, a = 1;
     const t0 = pileT(k); if (s >= 0 && upto < 2 && s < t0 + .45 && s > FLOOD[0] - .1) { const p = (s - t0) / .45; if (p <= 0) return; py = lerp(470, e.y, p * p); a = clamp(p * 5); }
-    envelope(px, py, e.w, e.rot, { a }); }); }
+    const u = s - t0 - .45; if (s >= 0 && u > 0 && u < .3) { py -= 7 * Math.sin(u / .3 * Math.PI) * (1 - u / .3); px += 3 * u / .3 * Math.sign(e.rot); }   // a small bounce and slide as it lands
+    envelope(px, py, e.w, e.rot, { a, open: e.open ? 1 : 0 }); }); }
 
 // ---------- the toy: one page, three errors, and where the letters land ----------
 const PG = { x: 140, y: 560, w: 800, h: 980 }, LN = 16;
@@ -178,6 +180,7 @@ function toy(s) {
     envelope(px, py, 58, L.rot * (1 - ease(p)), { glow: rare ? .9 : 0 });
     if (rare && p >= 1) { g.strokeStyle = "#ff6fb5"; g.lineWidth = 5; g.beginPath(); g.ellipse(PG.x + 220, yy, 190, 24, 0, 0, 7); g.stroke(); } });
   const tot = ERR.map((l) => TOYL.filter((L, k) => L.line === l && s >= lerp(t0, t1, Math.pow(L.t, .8)) + .4).length);
+  { const la = clamp((s - W.most) / .4); if (la > 0) { g.save(); g.globalAlpha *= la; mono("a toy pile, drawn to show the idea", 540, PG.y + PG.h + 52, "#6b665b", 28); g.restore(); } }
   ERR.forEach((l, i) => { if (!tot[i]) return; mono(`× ${tot[i]}`, PG.x + PG.w - 40, PG.y + 82 + l * 56, "#d23f87", 30, "right", 600); });
 }
 
@@ -195,6 +198,47 @@ function drawPath(path, q, col, lw, a = 1) { const g = ctx(), n = path.length - 
 const TRY = (n) => { const r = rnd(1000 + n), out = [[0, 0, 0]], seen = new Set(["0,0,0"]); let v = [0, 0, 0];      // a failed exploration: it walks until it bumps into itself
   for (let k = 0; k < 26; k++) { const d = Math.floor(r() * 3), w = v.map((a, q) => q === d ? (a + 1) % 3 : a); out.push(w); if (seen.has(w + "")) break; seen.add(w + ""); v = w; } return out; };
 const LOOP = [W.stuck + .1, 2.2];                                                     // the loop draws itself over this span
+// the hook: letters keep landing on the pile; at "For fifty years" the whole pile rewinds up and away, top first
+const RAIN = []; { const r = rnd(5); for (let k = 0; k < 16; k++) RAIN.push({ t: -.3 + k * .34 + r() * .2, x: 330 + r() * 420, y: PB - 230 - r() * 150, rot: (r() - .5) * 1.4, w: 66 + r() * 12 }); }
+function hookRain(s) { RAIN.forEach((e) => { const p = (s - e.t) / .5; if (e.t < .5 || p <= 0 || p >= 1 || s > W.fifty - .1) return;   // none in the first half second: the sign owns frame 0
+  envelope(e.x, lerp(720, e.y, p * p), e.w, e.rot * (1 - p), { a: clamp(p * 5) }); }); }
+function rewindPile(s) { PILE.forEach((e) => { const tr = W.fifty - .1 + (1 - e.t) * .5 + (e.w - 58) / 26 * .12, p = clamp((s - tr) / .5);
+  if (p >= 1) return; const q = p * p; envelope(e.x + (e.x - 540) * q * .6, lerp(e.y, -320, q), e.w, e.rot + q * (e.x > 540 ? 2.4 : -2.4), { a: 1, open: e.open ? 1 : 0 }); }); }
+// the foreground: a few big letters fall past the lens in the opening, out of focus (screen space, in front of the stage)
+const FORE = [[-.3, 250, -200, 470, 860, 300, .5], [.25, 920, 1340, 520, 900, 340, -.4], [.95, 110, 40, 520, 2250, 280, .3], [1.6, 960, 1020, 520, 2250, 320, -.6], [2.4, 880, 920, 520, 2250, 260, .2]];   // [t, x0, x1, y0, y1, w, spin]: in the band between caption and sign, then past the edges
+const FORE2 = [[W.email - .2, 980, 1060, 380, 2250, 300, -.5], [W.another - .3, 90, 20, 420, 2250, 340, .4], [W.faster - .5, 1000, 1080, 400, 2250, 280, -.3]];
+function fore(s) { if (s > 3.4 && !(s > W.email - .3 && s < W.faster + 1)) return; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.filter = "blur(7px)";
+  FORE.concat(FORE2).forEach(([t, x0, x1, y0, y1, w, r]) => { const p = (s - t) / 1.1; if (p <= 0 || p >= 1) return; envelope(lerp(x0, x1, p), lerp(y0, y1, p), w, r + p * r, { a: .92 * clamp(p * 6) }); });
+  x.filter = "none"; x.restore(); }
+// ---------- the shot list ----------
+const lin = (v) => clamp(v);
+CAM.push(
+  [-1, 0, 560, 975, 1.95],                                   // frame 0: the sign, close, letters falling past (an emergency, not an establishing shot)
+  [.12, .14, 560, 972, 2.03, ease],                         // a letter hits: a tiny punch
+  [.32, 1.3, 540, 1150, 1.04, ease],                        // pull out fast: the desk under the pile
+  [1.6, 2.2, 590, 1190, 1.16, ein],                         // one continuous move: towards the book, the sign still in frame
+  [3.85, 1.55, 560, 1040, 1.42, ein],                       // "help, I'm drowning": drift back up to the sign
+  [W.fifty - .2, .9, 540, 980, .95, ein],                   // the rewind: look up as the pile flies away
+  [W.fifty + .95, 1.3, 690, 1290, 1.45, ein],               // the first letter lands on the book: push in
+  [W.money - .6, .5, 560, 850, 1.3, ein],                   // tilt up to the reward
+  [W.money - .12, .2, 540, 830, 1.75, ease],                // "$2.56": punch in and lock
+  [W.badge + .1, 1.1, 540, 1020, .98, ein],                 // pull back: the slips pinned up
+  [W.ai - .2, .6, 330, 860, 1.4, ein],                     // look up: the first email is coming
+  [W.ai + .7, .5, 270, 1090, 1.35, ein],                    // follow it down onto the desk
+  [W.email - .1, .45, 420, 1060, 1.3, ein],                 // whip to the 91
+  [W.another - .15, 1.3, 540, 1000, .94, ease],             // pull back: the volume, and the 200+
+  [W.another + 1.2, 1.4, 540, 1080, 1.02, lin],
+  [W.faster - .35, .8, 600, 1000, 1.3, ein],                // the sign comes up: push in
+  [W.sampled - .2, .8, 540, 1060, 1.0, ein],                // one letter from the pile grows into the page
+  [W.most - .1, 1.3, 690, 1030, 1.2, ein],                  // push to the stacks
+  [W.stopped + .2, .6, 540, 1040, 1.04, ein],               // back out for the notice
+  [W.yet - .05, 1.0, 540, 1100, 1.0, ein],
+  [W.yet + 1.0, 1.2, 540, 1080, 1.08, ein],                 // the failed tries
+  [LOOP[0] - .1, LOOP[1] + .1, 540, 1080, 1.15, lin],       // the page stays still; only the line moves
+  [LOOP[0] + LOOP[1] + .05, .9, 540, 1100, 1.0, ease],      // "Shock! Shock!": pull out
+  [W.same + .4, 3.0, 540, 1080, 1.05, lin],
+  [W.end - .25, .6, 540, AY, 1.0, ein]);
+SHAKE.push([.12, 6], [W.ai + 1.15, 3], [W.email + .7, 7], [W.another + .8, 4], [W.stopped + .78, 9]);
 function cube(s) {
   const g = ctx(), sy = SHEET(s);
   g.save(); g.translate(0, sy - 560);
@@ -203,54 +247,79 @@ function cube(s) {
   if (tries < 31) drawPath(TRY(tries), 1, "rgba(29,27,23,.3)", 5);
   else drawPath(CYC[0], (s - LOOP[0]) / LOOP[1], "#ff6fb5", 8);
   g.fillStyle = INK; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) { const [px, py] = CP(i, j, k); g.fillRect(px - 8, py - 8, 16, 16); }
-  mono(`exploration ${tries}`, 540, 1480, tries === 31 ? "#d23f87" : "#6b665b", 34, "center", 600);
+  const done = clamp((s - LOOP[0] - LOOP[1]) / .3);
+  if (done > 0) { const [px, py] = CP(0, 0, 0), u = (s - LOOP[0] - LOOP[1]) % 1.2; g.save(); g.strokeStyle = "#ff6fb5"; g.lineWidth = 5; g.globalAlpha *= (1 - u / 1.2) * done; g.beginPath(); g.arc(px, py, 16 + u * 40, 0, 7); g.stroke(); g.restore(); }   // back to the start
+  mono(done > .5 ? "one loop · all 27 points" : `exploration ${tries}`, 540, 1370, tries === 31 ? "#d23f87" : "#6b665b", 34, "center", 600);
+  const oa = clamp((s - W.stuck - .8) / .4); if (oa > 0) { g.save(); g.globalAlpha *= oa; mono("posed by his friend Filip Stappers", 540, 1446, "#6b665b", 26); mono("odd sizes only; the even case stayed open", 540, 1484, "#6b665b", 26); g.restore(); }   // on the sheet, so it moves with it
   g.restore(); }
 // one directed loop through all 27 points (each step adds 1 to one coordinate, mod 3), found by depth-first search
 const CYC = (() => { const out = [[0, 0, 0]], seen = new Set(["0,0,0"]), step = (v, d) => v.map((a, q) => q === d ? (a + 1) % 3 : a);
   const go = (v) => { if (out.length === 27) { const back = [0, 1, 2].some((d) => step(v, d) + "" === "0,0,0"); return back; }
     for (const d of [0, 1, 2]) { const w = step(v, d); if (seen.has(w + "")) continue; seen.add(w + ""); out.push(w); if (go(w)) return true; out.pop(); seen.delete(w + ""); } return false; };
   go([0, 0, 0]); out.push([0, 0, 0]); return [out]; })();
+// ---------- the camera: world point (fx, fy) sits at the stage anchor (540, AY), zoomed z; keys ease from the previous framing ----------
+function camAt(s) { let f = { fx: 540, fy: AY, z: 1 };
+  for (const [t, d, fx, fy, z, e] of CAM) { if (s <= t) break; const q = (e || smooth)(d > 0 ? (s - t) / d : 1);
+    f = { fx: lerp(f.fx, fx, q), fy: lerp(f.fy, fy, q), z: Math.exp(lerp(Math.log(f.z), Math.log(z), q)) }; }
+  let sx = 0, sy = 0; for (const [t, a] of SHAKE) { const u = s - t; if (u < 0 || u > .45) continue; const k = a * Math.exp(-u * 9); sx += k * Math.sin(u * 71); sy += k * Math.cos(u * 53); }
+  const fw = 0;
+  if (fw > 0) { const [bx] = pathAt(CYC[0], (s - LOOP[0]) / LOOP[1]); f = { fx: lerp(f.fx, lerp(540, bx, .3), fw), fy: lerp(f.fy, 1030, fw), z: lerp(f.z, 1.3, fw) }; }
+  return { ...f, sx, sy }; }
+function camOn(s) { const c = camAt(s); x.setTransform(c.z, 0, 0, c.z, 540 - c.fx * c.z + c.sx, AY - c.fy * c.z + c.sy); return c; }
 // ---------- the scene ----------
 const DT = 1440;                                                                  // the desk's top edge
 function draw(s) {
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 1920); x.fillStyle = "#f2ede2"; x.fillRect(0, 0, 1080, 1920);
-  const deskA = 1 - clamp((s - W.sampled + .1) / .4);
+  camOn(s);
+  const deskA = 1 - clamp((s - W.sampled + .15) / .3);
   layer(deskA, () => {
     // the trophies: reward slips pinned above the desk, one at a time ("a badge of honour")
     const pin = [W.badge - .2, W.badge + .5, W.badge + 1.1, W.badge + 1.6];
     pin.forEach((t, k) => { const p = clamp((s - t) / .35); if (p <= 0) return; cert(250 + k * 190, 760 + (k % 2) * 40, 150, (k - 1.5) * .05, 1, false); x.fillStyle = "#d23f87"; x.fillRect(244 + k * 190, 722 + (k % 2) * 40, 12, 12); });
     desk(540, DT); book(620, DT - 62, 330);
+    { const g = ctx(), gr = g.createRadialGradient(560, DT - 90, 20, 560, DT - 90, 300); gr.addColorStop(0, "rgba(255,206,120,.20)"); gr.addColorStop(1, "rgba(255,206,120,0)"); g.fillStyle = gr; g.fillRect(240, DT - 400, 640, 620); }   // the lamp's warm light on the book
     // the first letter of fifty years: it flies in, opens, and the reward prints
     const L1 = W.fifty + .6, op = clamp((s - L1 - .9) / .5);
     if (s >= L1 && s < W.ai + 1.2) { const fly = ease((s - L1) / .9), px = lerp(1180, 700, fly), py = lerp(700, DT - 110, fly) - Math.sin(fly * Math.PI) * 120;
-      envelope(px, py, 150, (1 - fly) * .5, { open: op, mark: op > .6 }); }
-    const ca = clamp((s - W.money + .1) / .4) * (1 - clamp((s - W.badge + .3) / .3));
-    if (ca > 0) { cert(540, 760, 420 * back((s - W.money + .1) / .5), -.03, ca, false); x.globalAlpha = ca; mono("= $2.56", 540, 950, "#d23f87", 48, "center", 600); mono("at his Bank of San Serriffe", 540, 996, "#6b665b", 26); x.globalAlpha = 1; }
+      const sink = ein((s - W.badge + .15) / .5);                                   // "finding one was a badge of honour": the report goes into the book
+      if (sink < 1) envelope(px, py + 46 * sink, lerp(150, 96, sink), (1 - fly) * .5, { open: op, mark: op > .6, a: 1 - sink * sink }); }
+    { const f = (s - W.badge - .3) / .7; if (f > 0) { const th = Math.PI * ein(f), hx = 620, t0 = DT - 150, b0 = DT - 50, pw = 140 * Math.cos(th), lift = Math.sin(th);   // and a page turns over it
+      const g = ctx(); g.fillStyle = PAPER; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(hx, t0); g.lineTo(hx + pw, t0 - 22 * lift); g.lineTo(hx + pw, b0 - 12 * lift); g.lineTo(hx, b0); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = "#c9c1ae"; g.lineWidth = 3; for (let k = 1; k < 5; k++) { const yy = t0 + k * 19; g.beginPath(); g.moveTo(hx + pw * .14, yy - 22 * lift * .14 + k * 0); g.lineTo(hx + pw * .8, yy - 20 * lift * .8); g.stroke(); } } }
+    const ca = clamp((s - W.money + .6) / .35) * (1 - clamp((s - W.badge + .3) / .3));
+    if (ca > 0) { cert(540, 760, 420 * back((s - W.money + .6) / .45), -.03, ca, false); x.globalAlpha = ca; mono("= $2.56", 540, 960, "#d23f87", 70, "center", 600); mono("at his Bank of San Serriffe", 540, 1006, "#6b665b", 26); x.globalAlpha = 1; }
     // the flood
-    if (s > FLOOD[0] - .1 || s < W.fifty) drawPile(s < W.fifty ? -1 : s, s < W.fifty ? 1 : clamp((s - FLOOD[0]) / (FLOOD[1] - FLOOD[0])) ** (1 / .7) + .001);
+    if (s < W.fifty + 1.1) { rewindPile(s); hookRain(s); }
+    else if (s > FLOOD[0] - .1) drawPile(s, s < W.fifty ? 1 : clamp((s - FLOOD[0]) / (FLOOD[1] - FLOOD[0])) ** (1 / .7) + .001);
     // the three numbered emails land on top
     [[W.email + .25, "91", 410, -.08], [W.another + .35, "200+", 800, .07], [W.ai + .7, "17", 250, -.12]].forEach(([t, tag, ex, rr]) => { const p = (s - t) / .5; if (p <= 0) return;
       const ey = lerp(470, 1150, ease(p)); envelope(ex, ey, 180, (1 - ease(p)) * .4 + rr, { tag, a: clamp(p * 5) }); });
     // frame 0 / the hook: the sign sticks out of the pile
-    if (s < W.fifty + .6) { const sa = 1 - clamp((s - W.fifty) / .5); sign(560, 1060, s, sa); }
+    if (s < W.fifty + 1.0) { const up = ein((s - W.fifty + .05) / .75); sign(560 + up * 60, lerp(1040 + 34 * ease(s / 5.4) + Math.sin(s * 5) * 3 * (1 - up), -420, up), s + up * 3); }   // it sinks as letters land, then flies up with them
     if (s >= W.faster - .2) sign(600, lerp(1500, 1000, ease((s - W.faster + .2) / .6)), s);
   });
+  // the match cut: one opened report lifts off the pile and grows into the page
+  { const q = ein((s - W.sampled + .1) / .65); if (q > 0 && s < W.sampled + .75) { const r0 = { x: 505, y: 1300, w: 74, h: 54 }, rx = lerp(r0.x, PG.x, q), ry = lerp(r0.y, PG.y, q), rw = lerp(r0.w, PG.w, q), rh = lerp(r0.h, PG.h, q);
+    x.fillStyle = "rgba(29,27,23,.12)"; x.fillRect(rx + 8, ry + rh, rw - 8, 12 * q); x.fillStyle = PAPER; x.fillRect(rx, ry, rw, rh); x.strokeStyle = INK; x.lineWidth = 4; x.strokeRect(rx, ry, rw, rh);
+    x.fillStyle = "#c9c1ae"; for (let k = 0; k < LN; k++) x.fillRect(rx + 60 / 800 * rw, ry + (70 + k * 56) / 980 * rh, (420 - (k * 37 % 120)) / 800 * rw, Math.max(1.5, 6 * q)); } }   // ruled like the page it becomes
   // the toy page
-  layer(win(s, W.sampled + .1, W.yet + 1.0, .45, .4), () => { x.save(); x.translate(0, 260 * ease((s - W.yet - .1) / .8)); toy(s); x.restore(); const na = clamp((s - W.stopped - .3) / .3);
+  layer(win(s, W.sampled + .5, W.yet + 1.0, .1, .4), () => { x.save(); x.translate(0, 260 * ease((s - W.yet - .1) / .8)); toy(s); x.restore(); const na = clamp((s - W.stopped - .3) / .3);
     if (na > 0) { const ny = lerp(-200, 980, ease((s - W.stopped - .3) / .5)); x.save(); x.translate(540, ny); x.rotate(-.04); x.fillStyle = "#fff7e8"; x.fillRect(-330, -80, 660, 160); x.strokeStyle = INK; x.lineWidth = 5; x.strokeRect(-330, -80, 660, 160);
       x.font = '600 34px "IBM Plex Mono"'; x.textAlign = "center"; x.fillStyle = "#d23f87"; x.fillText("no new reports read", 0, -14); x.fillStyle = INK; x.font = '400 30px "IBM Plex Mono"'; x.fillText("after 25 November 2026", 0, 34); x.restore(); } });
   // the turn
   if (s >= W.yet && s < W.end + .3) layer(1 - clamp((s - W.end + .1) / .4), () => { cube(s); const sh = clamp((s - LOOP[0] - LOOP[1]) / .35);
     if (sh > 0) { x.globalAlpha = sh; x.font = 'italic 400 64px "Instrument Serif"'; x.textAlign = "center"; x.fillStyle = "#d23f87"; x.fillText("“Shock! Shock!”", 540, 700); mono("Knuth, Feb 2026", 540, 748, "#6b665b", 26); x.globalAlpha = 1; } });
+  if (s < W.end + .2) { const [bx, by] = beeAt(s); bee(bx, by, 10, s); }
+  fore(s); x.setTransform(1, 0, 0, 1, 0, 0);
   x.globalAlpha = 1; x.drawImage(GRAIN, 0, 0);
   // the dark
-  const nt = smooth((s - W.end) / .7); if (nt > 0) { x.globalAlpha = nt; x.fillStyle = "#12110f"; x.fillRect(0, 0, 1080, 1920); x.globalAlpha = 1;
-    const q = ein((s - W.end - .2) / 1.0); envelope(540, lerp(1900, 1480, q), 130, 0, { glow: .8 }); }
-  const [bx, by] = beeAt(s); bee(bx, by, 8, s);
+  const nt = smooth((s - W.end) / .35); if (nt > 0) { x.globalAlpha = nt; x.fillStyle = "#12110f"; x.fillRect(0, 0, 1080, 1920); x.globalAlpha = 1;
+    const q = ein((s - W.end - .2) / 1.0), c = ein((s - W.end - 1.6) / .9); envelope(540, lerp(lerp(1900, 1480, q), 1260, c), 130, Math.sin(c * Math.PI) * .08, { glow: .8 }); }
+  if (s >= W.end + .2) { const [bx, by] = beeAt(s); bee(bx, by, 10, s); }
   // the words
   document.getElementById("kick").style.opacity = 1 - clamp((s - W.fifty + .3) / .25);
   CAPS.forEach(([id, ts], k) => lines(id, s, ts, k < CAPS.length - 1 ? CAPS[k + 1][1][0] : W.same));
-  show("toy", win(s, W.most, W.yet, .4, .3)); show("lect", win(s, W.email + .3, W.sampled, .4, .3)); show("odd", win(s, W.stuck + .8, W.end, .4, .3));
+  show("toy", 0); show("lect", win(s, W.email + .3, W.sampled, .4, .3)); show("odd", 0);
   lines("e1", s, [W.same, W.bring], DUR + 1); const E1 = document.getElementById("e1"), sw = W.end + .3;   // fade out at the top, come back on the night
   E1.style.top = s < sw ? "196px" : "740px"; E1.className = s < sw ? "L end" : "L end night";
   E1.style.opacity = +E1.style.opacity * (s < sw ? 1 - clamp((s - W.end + .05) / .3) : clamp((s - sw - .1) / .4));
@@ -258,11 +327,12 @@ function draw(s) {
 }
 const hov = (s) => Math.sin(s * 3) * 4;
 function beeAt(s) {
-  const onSign = [560, 900], logo = logoAt();
+  const onSign = [650, 905], logo = logoAt();
+  if (s >= W.end + 1.6 && s < W.end + 2.5) return [540, lerp(1480, 1260, ein((s - W.end - 1.6) / .9)) - 62 + hov(s) * .3];   // carrying the new idea up
   if (s >= LOOP[0] && s < LOOP[0] + LOOP[1] + .6) { const [px, py] = pathAt(CYC[0], (s - LOOP[0]) / LOOP[1]); return [px + 4, py - 34 + SHEET(s) - 560]; }
   const K_ = [[0, onSign], [W.fifty + .4, [1100, 640]], [W.fifty + .7, [1060, 660]], [W.money - .1, [790, 960]], [W.badge, [880, 700]], [W.ai, [900, 560]],
     [W.faster - .1, [960, 560]], [W.faster + .5, [600, 840]], [W.sampled + .2, [980, 520]], [W.most + 1.6, [PG.x + 560, PG.y + 73 + RARE * 56 - 60]],
-    [W.stopped, [960, 520]], [W.yet + .3, [900, 700]], [LOOP[0] - .05, (() => { const [px, py] = CP(0, 0, 0); return [px + 4, py - 34]; })()], [W.end + .4, [540, 1400]], [W.end + 2.2, logo]];
+    [W.stopped, [960, 520]], [W.yet + .3, [900, 700]], [LOOP[0] - .05, (() => { const [px, py] = CP(0, 0, 0); return [px + 4, py - 34]; })()], [W.end + 1.1, [540, 1420]], [W.end + 1.6, [540, 1420]], [W.end + 2.5, [540, 1200]], [W.end + 3.2, logo]];
   let k = 0; while (k < K_.length - 1 && s >= K_[k + 1][0]) k++;
   if (k === K_.length - 1) return [K_[k][1][0], K_[k][1][1] + hov(s) * .5];
   const [t1, b] = K_[k + 1], a = K_[k][1], d = Math.min(.75, t1 - K_[k][0]), q = ein((s - (t1 - d)) / d);

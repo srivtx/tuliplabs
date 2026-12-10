@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help, I'm drowning · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* A story reel (2026-12-10): Donald Knuth's "Help, I'm drowning!". Every claim is from his own Stanford pages:
+   news.html ("Help, I'm drowning!"), moratorium.html (fifty years of error reports; LLMs made readers so productive that
+   reports arrive faster than he can read them; random sampling: the vast majority are repeats; nothing after 25 Nov 2026
+   is read until updated errata), taocp.html (the first finder of any error gets 0x$1.00 = $2.56 at the Bank of San Serriffe),
+   and "Claude's Cycles" (Feb 2026: Claude Opus 4.6 found a construction for the odd sizes of a problem he'd worked on for
+   weeks; the even case stayed open). The 91 / 200+ emails are from his Christmas Lecture (eyewitness, LessWrong).
+   No likeness of him is drawn: only his desk, his book, the letters. Plan: PLAN-knuth.md.
+   setT(0…1) scrubs it for tools/instagram.py; ?s=<seconds> shows one moment. */
+:root{--ink:#1d1b17;--muted:#6b665b;--pink:#ff6fb5;--deep:#d23f87;--cream:#f2ede2;
+  --f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#f2ede2;color:var(--ink)}
+canvas{position:absolute;inset:0}
+.L{position:absolute;left:0;right:0;text-align:center;transform-origin:50% 0;opacity:0}
+.ln{display:block}
+.cap{font:400 74px/1.16 var(--f-serif);letter-spacing:0}
+.cap i{color:var(--deep)}
+.mono{font:400 30px/1.45 var(--f-mono);color:var(--muted)}
+.night{color:var(--cream)}
+.night i{color:var(--pink)}
+.end{font:400 86px/1.12 var(--f-serif);letter-spacing:0}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display);color:var(--cream)}
+.sig svg{width:42px;height:42px}
+</style>
+</head>
+<body>
+<section class="post" data-post="knuth">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="L mono" id="kick" style="top:112px">real news · December 2026</div>
+  <div class="L cap" id="k0" style="top:172px;font-size:80px"><span class="ln">The man whose books taught</span><span class="ln">generations of programmers</span><span class="ln">just posted: <i>"Help, I'm drowning!"</i></span></div>
+  <div class="L cap" id="k1" style="top:196px"><span class="ln">For fifty years, Donald Knuth</span><span class="ln">has rewarded the first person</span><span class="ln">to find each error. Today: <i>$2.56.</i></span></div>
+  <div class="L cap" id="k2" style="top:196px"><span class="ln">Finding one was</span><span class="ln"><i>a badge of honour.</i></span></div>
+  <div class="L cap" id="k3" style="top:196px"><span class="ln">Then readers got <i>AI.</i></span></div>
+  <div class="L cap" id="k4" style="top:196px"><span class="ln">One email: <i>91 errors.</i></span><span class="ln">Another: <i>over 200.</i></span></div>
+  <div class="L cap" id="k5" style="top:196px"><span class="ln"><i>Faster than he can read.</i></span></div>
+  <div class="L cap" id="k6" style="top:196px"><span class="ln">So he sampled the pile.</span></div>
+  <div class="L cap" id="k7" style="top:196px"><span class="ln"><i>Most were repeats:</i></span><span class="ln">errors others had already sent.</span></div>
+  <div class="L cap" id="k8" style="top:196px"><span class="ln">So he stopped reading</span><span class="ln"><i>new reports.</i></span></div>
+  <div class="L cap" id="k9" style="top:196px"><span class="ln">Yet this year, Claude cracked part</span><span class="ln">of a problem <i>he'd worked on</i></span><span class="ln"><i>for weeks.</i></span></div>
+  <div class="L mono" id="toy" style="top:1590px">a toy pile, drawn to show the idea</div>
+  <div class="L mono" id="odd" style="top:1572px;font-size:26px">posed by his friend Filip Stappers · odd sizes only;<br>the even case stayed open</div>
+  <div class="L mono" id="lect" style="top:400px;font-size:24px">as shown at his Christmas lecture</div>
+  <!-- the ending, on the dark -->
+  <div class="L end night" id="e1" style="top:740px"><span class="ln">Don't be the thousandth repeat.</span><span class="ln"><i>Be the first new idea.</i></span></div>
+  <div class="L mono" id="e2" style="top:1000px;color:#b9b2a4">send this to the friend who pastes everything into AI</div>
+  <div class="L" id="e3" style="top:1070px"><span class="sig" id="sig"></span></div>
+  <div class="L mono" id="e4" style="top:1770px;font-size:22px;color:#6e695f">sources: Knuth's Stanford pages (news, moratorium, TAOCP), Dec 2026 · "Claude's Cycles", Feb 2026</div>
+</section>
+<script>
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO.map((r, y) => [...r].map((c, x) => c === "." ? "" : `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
+
+// ---------- the clock: the voice's phrase starts (voice/knuth-edit.wav, take 1 polished, breaths added in its silences) ----------
+const DUR = 43.0;
+const W = { hook: 0, fifty: 5.7, f2: 7.75, f3: 9.27, money: 11.07, badge: 12.81, b2: 13.88, ai: 15.01, email: 16.72, another: 19.05, faster: 20.99,
+  sampled: 22.82, most: 24.41, others: 25.62, stopped: 27.61, newr: 28.78, yet: 29.92, stuck: 32.39, weeks: 33.15, same: 34.75, bring: 36.72, end: 38.4 };
+const CAPS = [["k0", [0, 0, 0]], ["k1", [W.fifty, W.f2, W.f3]], ["k2", [W.badge, W.b2]], ["k3", [W.ai]], ["k4", [W.email, W.another]],
+  ["k5", [W.faster]], ["k6", [W.sampled]], ["k7", [W.most, W.others]], ["k8", [W.stopped, W.newr]], ["k9", [W.yet, W.stuck, W.weeks]]];
+
+const x = document.getElementById("cv").getContext("2d");
+const OFF = document.createElement("canvas"); OFF.width = 1080; OFF.height = 1920; const OX = OFF.getContext("2d");
+let X_ = x; const ctx = () => X_;
+const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v)) ** 3, lerp = (a, b, t) => a + (b - a) * t;
+const ein = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; };
+const smooth = (v) => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
+const back = (v) => { v = clamp(v); const c = 1.4; return 1 + (c + 1) * (v - 1) ** 3 + c * (v - 1) ** 2; };
+const win = (s, a, b, fi = .4, fo = .4) => clamp((s - a) / fi) * (1 - clamp((s - b + fo) / fo));
+const bump = (s, a, d) => s < a || s > a + d ? 0 : Math.sin(Math.PI * (s - a) / d);
+function rnd(seed) { let t = seed; return () => (t = (t * 16807) % 2147483647) / 2147483647; }
+function rows(R, pal, px, py, Pp) { const g = ctx(); R.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; g.fillStyle = pal[c]; g.fillRect(Math.round(px + i * Pp), Math.round(py + j * Pp), Pp, Pp); })); }
+const bee = (bx, by, Pp, s) => rows(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bx - 4.5 * Pp, by - 3.5 * Pp, Pp);
+function mono(text, px, py, ink = "#6b665b", size = 28, align = "center", weight = 400) { const g = ctx(); g.font = `${weight} ${size}px "IBM Plex Mono"`; g.fillStyle = ink; g.textAlign = align; g.textBaseline = "alphabetic"; g.fillText(text, px, py); g.textAlign = "left"; }
+function layer(a, fn) { if (a <= 0) return; if (a >= 1) { fn(); return; } OX.setTransform(1, 0, 0, 1, 0, 0); OX.clearRect(0, 0, 1080, 1920);
+  const keep = X_; X_ = OX; fn(); X_ = keep; x.globalAlpha = a; x.drawImage(OFF, 0, 0); x.globalAlpha = 1; }
+const GRAIN = document.createElement("canvas"); GRAIN.width = 1080; GRAIN.height = 1920;
+{ const g = GRAIN.getContext("2d"), r = rnd(7); for (let k = 0; k < 90000; k++) { g.fillStyle = r() < .5 ? "rgba(29,27,23,.05)" : "rgba(255,255,255,.08)"; g.fillRect(Math.floor(r() * 540) * 2, Math.floor(r() * 960) * 2, 2, 2); } }
+
+// ---------- props, drawn in pixels ----------
+const INK = "#1d1b17", PAPER = "#fbf8f1";
+const SP = Object.fromEntries(["envelope", "envelope-open", "book", "cert", "desk"].map((n) => { const im = new Image(); im.src = `art/knuth-${n}.png`; return [n, im]; }));   // ChatGPT's props, cut from art/knuth-props-sheet-raw.png
+function spr(n, cx, cy, w, rot = 0, a = 1) { const g = ctx(), im = SP[n], h = w * im.height / im.width; g.save(); g.globalAlpha *= a; g.translate(cx, cy); g.rotate(rot);
+  g.imageSmoothingEnabled = w < im.width; g.imageSmoothingQuality = "high"; g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); }
+function envelope(cx, cy, w, rot = 0, o = {}) {                               // a little envelope; o.open shows the letter, o.tag writes on it
+  const g = ctx(), h = w * .726;
+  if (!o.code) { g.save(); g.globalAlpha *= o.a ?? 1; g.fillStyle = "rgba(29,27,23,.12)"; g.translate(cx, cy); g.rotate(rot); g.fillRect(-w / 2 + 3, h / 2 - 2, w - 3, Math.max(3, w * .05)); g.restore();
+    if (o.glow) { g.save(); g.globalAlpha *= o.glow; g.fillStyle = "#ff6fb5"; g.translate(cx, cy); g.rotate(rot); g.fillRect(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12); g.restore(); }
+    spr(o.open > .5 ? "envelope-open" : "envelope", cx, cy - (o.open > .5 ? w * .17 : 0), w, rot, o.a ?? 1);
+    if (o.tag) { g.save(); g.globalAlpha *= o.a ?? 1; g.translate(cx, cy); g.rotate(rot); g.font = `600 ${Math.round(w * .24)}px "IBM Plex Mono"`; g.textAlign = "center";
+      const tw = g.measureText(o.tag).width + w * .12; g.fillStyle = "#d23f87"; g.fillRect(-tw / 2, h * .52, tw, w * .3); g.fillStyle = "#fff"; g.fillText(o.tag, 0, h * .52 + w * .23); g.restore(); }
+    return; }
+  g.save(); g.translate(cx, cy); g.rotate(rot); g.globalAlpha *= o.a ?? 1;
+  g.fillStyle = "rgba(29,27,23,.14)"; g.fillRect(-w / 2 + 3, h / 2, w - 3, Math.max(3, w * .06));
+  if (o.open) { const lh = h * 1.05 * o.open; g.fillStyle = PAPER; g.fillRect(-w * .4, -h / 2 - lh, w * .8, lh + h * .3); g.strokeStyle = INK; g.lineWidth = Math.max(1.5, w * .025); g.strokeRect(-w * .4, -h / 2 - lh, w * .8, lh + h * .3);
+    g.fillStyle = "#c9c1ae"; for (let k = 0; k < 5; k++) g.fillRect(-w * .32, -h / 2 - lh + h * .16 + k * h * .17, w * (k % 2 ? .5 : .62), Math.max(2, w * .03));
+    if (o.mark) { g.strokeStyle = "#d23f2f"; g.lineWidth = Math.max(2, w * .035); g.beginPath(); g.ellipse(w * .1, -h / 2 - lh + h * .16 + 2 * h * .17, w * .2, h * .12, 0, 0, 7); g.stroke(); } }
+  g.fillStyle = o.fill || "#efe6d2"; g.fillRect(-w / 2, -h / 2, w, h); g.strokeStyle = INK; g.lineWidth = Math.max(1.5, w * .03); g.strokeRect(-w / 2, -h / 2, w, h);
+  g.beginPath(); g.moveTo(-w / 2, -h / 2); g.lineTo(0, h * .08); g.lineTo(w / 2, -h / 2); g.stroke();
+  g.fillStyle = "#ff6fb5"; const sw = Math.max(4, w * .12); g.fillRect(-sw / 2, h * .08 - sw / 2, sw, sw);
+  if (o.tag) { g.font = `600 ${Math.round(w * .2)}px "IBM Plex Mono"`; g.textAlign = "center"; g.fillStyle = "#d23f87"; g.fillText(o.tag, 0, h * .42); }
+  g.restore(); }
+function desk(cx, top) { const g = ctx(), w = 660, h = w * SP.desk.height / SP.desk.width;   // ChatGPT's desk; its top surface sits 40% down the sprite
+  g.fillStyle = "rgba(29,27,23,.12)"; g.fillRect(cx - w * .48, top + h * .6 - 6, w * .96, 10); spr("desk", cx, top - h * .4 + h / 2, w); }
+function deskCode(cx, top) {
+  const g = ctx(); g.fillStyle = "rgba(29,27,23,.12)"; g.fillRect(cx - 330, top + 300, 660, 10);
+  g.fillStyle = "#8a5a36"; g.fillRect(cx - 320, top, 640, 34); g.fillStyle = "#6d4428"; g.fillRect(cx - 320, top + 34, 640, 10);
+  g.fillStyle = "#6d4428"; g.fillRect(cx - 290, top + 44, 26, 260); g.fillRect(cx + 264, top + 44, 26, 260);
+  g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(cx - 320, top, 640, 44); g.strokeRect(cx - 290, top + 44, 26, 260); g.strokeRect(cx + 264, top + 44, 26, 260);
+  // the lamp
+  g.fillStyle = "#c79a3a"; g.fillRect(cx + 210, top - 14, 60, 14); g.fillRect(cx + 234, top - 140, 10, 126);
+  g.beginPath(); g.moveTo(cx + 180, top - 140); g.lineTo(cx + 280, top - 140); g.lineTo(cx + 256, top - 186); g.lineTo(cx + 204, top - 186); g.closePath(); g.fill(); g.stroke();
+  g.strokeRect(cx + 210, top - 14, 60, 14); }
+function book(cx, cy, w) { spr("book", cx, cy, w); }
+function bookCode(cx, cy, w, o = {}) {
+  const g = ctx(), h = w * .42; g.save(); g.translate(cx, cy);
+  g.fillStyle = "#7a2230"; g.fillRect(-w / 2 - 10, -h / 2 + 6, w + 20, h + 10); g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(-w / 2 - 10, -h / 2 + 6, w + 20, h + 10);
+  g.fillStyle = PAPER; g.fillRect(-w / 2, -h / 2, w / 2 - 3, h); g.fillRect(3, -h / 2, w / 2 - 3, h); g.strokeRect(-w / 2, -h / 2, w / 2 - 3, h); g.strokeRect(3, -h / 2, w / 2 - 3, h);
+  g.fillStyle = "#b9b09c"; for (let k = 0; k < 7; k++) { const yy = -h / 2 + h * .14 + k * h * .11; g.fillRect(-w / 2 + w * .05, yy, w * .38 - (k % 3) * w * .04, 3); g.fillRect(w * .05, yy, w * .38 - ((k + 1) % 3) * w * .04, 3); }
+  g.restore(); }
+function sign(cx, cy, s, a = 1) {                                              // "Help, I'm drowning!" on a little stick
+  const g = ctx(); g.save(); g.globalAlpha *= a; g.translate(cx, cy); g.rotate(Math.sin(s * 2.4) * .04);
+  g.fillStyle = "#8a5a36"; g.fillRect(-6, 0, 12, 170); g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(-6, 0, 12, 170);
+  g.fillStyle = PAPER; g.fillRect(-190, -92, 380, 100); g.lineWidth = 5; g.strokeStyle = "#d23f87"; g.strokeRect(-190, -92, 380, 100);
+  g.font = 'italic 400 54px "Instrument Serif"'; g.textAlign = "center"; g.fillStyle = INK; g.fillText("Help, I'm drowning!", 0, -24); g.restore(); }
+function cert(cx, cy, w, rot = 0, a = 1, big = false) { const g = ctx(), h = w * SP.cert.height / SP.cert.width;   // the reward: one hexadecimal dollar
+  g.save(); g.globalAlpha *= a; g.fillStyle = "rgba(29,27,23,.14)"; g.translate(cx, cy); g.rotate(rot); g.fillRect(-w / 2 + 4, h / 2 - 2, w - 4, 6); g.restore(); spr("cert", cx, cy, w, rot, a);
+  if (big) { g.save(); g.globalAlpha *= a; mono("Bank of San Serriffe", cx, cy + h / 2 + 44, "#6b665b", 26); g.restore(); } }
+function certCode(cx, cy, w, rot = 0, a = 1, big = false) {
+  const g = ctx(), h = w * .46; g.save(); g.globalAlpha *= a; g.translate(cx, cy); g.rotate(rot);
+  g.fillStyle = "rgba(29,27,23,.14)"; g.fillRect(-w / 2 + 4, h / 2, w - 4, 6);
+  g.fillStyle = "#fff7e8"; g.fillRect(-w / 2, -h / 2, w, h); g.strokeStyle = "#ff6fb5"; g.lineWidth = Math.max(3, w * .025); g.strokeRect(-w / 2 + w * .03, -h / 2 + w * .03, w * .94, h - w * .06);
+  g.strokeStyle = INK; g.lineWidth = Math.max(2, w * .012); g.strokeRect(-w / 2, -h / 2, w, h);
+  g.font = `600 ${Math.round(w * .17)}px "IBM Plex Mono"`; g.textAlign = "center"; g.fillStyle = INK; g.fillText("0x$1.00", 0, h * .14);
+  if (big) { g.font = `400 ${Math.round(w * .06)}px "IBM Plex Mono"`; g.fillStyle = "#6b665b"; g.fillText("Bank of San Serriffe", 0, -h * .26); }
+  g.restore(); }
+
+// ---------- the pile: where every envelope comes to rest ----------
+const PB = 1600, NPILE = 170, PILE = []; { const r = rnd(31), h = Array(26).fill(0);
+  for (let k = 0; k < NPILE; k++) { let u = 0; for (let j = 0; j < 3; j++) u += r(); let c = Math.round(12.5 + (u - 1.5) * 9); c = Math.max(0, Math.min(25, c));
+    for (let it = 0; it < 30; it++) { const l = c > 0 ? h[c - 1] : 99, rr = c < 25 ? h[c + 1] : 99; if (h[c] - l > 1 && l <= rr) c--; else if (h[c] - rr > 1) c++; else break; }
+    PILE.push({ x: 540 + (c - 12.5) * 34 + (r() - .5) * 14, y: PB - 18 - h[c] * 26, rot: (r() - .5) * .9, w: 64 + r() * 14, t: k / NPILE }); h[c]++; } }
+const FLOOD = [W.ai + .3, W.faster + 1.4];                                       // the flood rains in over this span
+const pileT = (k) => FLOOD[0] + (FLOOD[1] - FLOOD[0]) * Math.pow(PILE[k].t, .7);
+function drawPile(s, upto = 1) {                                               // upto: fraction of the pile that's there (1 = all)
+  PILE.forEach((e, k) => { if (e.t > upto) return; let px = e.x, py = e.y, a = 1;
+    const t0 = pileT(k); if (s >= 0 && upto < 2 && s < t0 + .45 && s > FLOOD[0] - .1) { const p = (s - t0) / .45; if (p <= 0) return; py = lerp(470, e.y, p * p); a = clamp(p * 5); }
+    envelope(px, py, e.w, e.rot, { a }); }); }
+
+// ---------- the toy: one page, three errors, and where the letters land ----------
+const PG = { x: 140, y: 560, w: 800, h: 980 }, LN = 16;
+const ERR = [3, 7, 11], RARE = 13;                                               // the 3 known errors (lines) and one new one
+const TOYL = []; { const r = rnd(77); for (let k = 0; k < 42; k++) { const e = k === 33 ? RARE : ERR[[0, 0, 0, 1, 1, 2][Math.floor(r() * 6)]]; TOYL.push({ line: e, t: k / 42, dx: (r() - .5) * 10, rot: (r() - .5) * .3 }); } }
+function toy(s) {
+  const g = ctx(); g.fillStyle = "rgba(29,27,23,.12)"; g.fillRect(PG.x + 8, PG.y + PG.h, PG.w - 8, 12);
+  g.fillStyle = PAPER; g.fillRect(PG.x, PG.y, PG.w, PG.h); g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(PG.x, PG.y, PG.w, PG.h);
+  for (let k = 0; k < LN; k++) { const yy = PG.y + 70 + k * 56; g.fillStyle = "#c9c1ae"; g.fillRect(PG.x + 60, yy, 420 - (k * 37 % 120), 6); }
+  const ma = clamp((s - W.sampled - .3) / .4);
+  ERR.forEach((l) => { const yy = PG.y + 73 + l * 56; g.globalAlpha = ma; g.strokeStyle = "#d23f2f"; g.lineWidth = 5; g.beginPath(); g.ellipse(PG.x + 220, yy, 190, 24, 0, 0, 7); g.stroke(); g.globalAlpha = 1; });
+  // the letters land on the line they report, stacking to the right of the page text
+  const cnt = {}; const t0 = W.most - .4, t1 = W.stopped - .2;
+  TOYL.forEach((L, k) => { const tl = lerp(t0, t1, Math.pow(L.t, .8)), p = (s - tl) / .4; if (p <= 0) return; const n = (cnt[L.line] = (cnt[L.line] || 0) + 1) - 1;
+    const yy = PG.y + 73 + L.line * 56, tx = PG.x + 515 + n * 10 + L.dx, rare = L.line === RARE;
+    const px = lerp(540 + (k % 5 - 2) * 120, tx, ease(p)), py = lerp(1900, yy, ease(p));
+    envelope(px, py, 58, L.rot * (1 - ease(p)), { glow: rare ? .9 : 0 });
+    if (rare && p >= 1) { g.strokeStyle = "#ff6fb5"; g.lineWidth = 5; g.beginPath(); g.ellipse(PG.x + 220, yy, 190, 24, 0, 0, 7); g.stroke(); } });
+  const tot = ERR.map((l) => TOYL.filter((L, k) => L.line === l && s >= lerp(t0, t1, Math.pow(L.t, .8)) + .4).length);
+  ERR.forEach((l, i) => { if (!tot[i]) return; mono(`× ${tot[i]}`, PG.x + PG.w - 40, PG.y + 82 + l * 56, "#d23f87", 30, "right", 600); });
+}
+
+// ---------- the turn: one clean sheet, 27 points, one loop through all of them ----------
+const CP = (i, j, k) => [290 + k * 250 + (i - 1) * 76, 1080 + (j - 1) * 76];         // the 27 points as three 3×3 layers, side by side, so none hide
+const SHEET = (s) => lerp(1950, 560, ease((s - W.yet - .1) / .8));                  // the sheet rises from under the pile
+function arcPts(a, b) { const [ax, ay] = CP(...a), [bx, by] = CP(...b), mx = (ax + bx) / 2, my = (ay + by) / 2, d = Math.hypot(bx - ax, by - ay), bow = d > 300 ? .25 : d > 100 ? .5 : .0;
+  return [ax, ay, mx - (by - ay) * bow, my + (bx - ax) * bow, bx, by]; }
+function pathAt(path, q) { const n = path.length - 1, f = clamp(q) * n, k = Math.min(n - 1, Math.floor(f)), u = f - k, [ax, ay, cx, cy, bx, by] = arcPts(path[k], path[k + 1]);
+  return [(1 - u) ** 2 * ax + 2 * (1 - u) * u * cx + u * u * bx, (1 - u) ** 2 * ay + 2 * (1 - u) * u * cy + u * u * by]; }
+function drawPath(path, q, col, lw, a = 1) { const g = ctx(), n = path.length - 1, f = clamp(q) * n; g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.beginPath();
+  for (let k = 0; k < Math.ceil(f); k++) { const [ax, ay, cx, cy, bx, by] = arcPts(path[k], path[k + 1]), u = Math.min(1, f - k);
+    if (k === 0) g.moveTo(ax, ay); for (let t = .1; t <= u + 1e-6; t += .1) g.lineTo((1 - t) ** 2 * ax + 2 * (1 - t) * t * cx + t * t * bx, (1 - t) ** 2 * ay + 2 * (1 - t) * t * cy + t * t * by); }
+  g.stroke(); g.restore(); }
+const TRY = (n) => { const r = rnd(1000 + n), out = [[0, 0, 0]], seen = new Set(["0,0,0"]); let v = [0, 0, 0];      // a failed exploration: it walks until it bumps into itself
+  for (let k = 0; k < 26; k++) { const d = Math.floor(r() * 3), w = v.map((a, q) => q === d ? (a + 1) % 3 : a); out.push(w); if (seen.has(w + "")) break; seen.add(w + ""); v = w; } return out; };
+const LOOP = [W.stuck + .1, 2.2];                                                     // the loop draws itself over this span
+function cube(s) {
+  const g = ctx(), sy = SHEET(s);
+  g.save(); g.translate(0, sy - 560);
+  g.fillStyle = "rgba(29,27,23,.12)"; g.fillRect(PG.x + 8, 560 + PG.h, PG.w - 8, 12); g.fillStyle = PAPER; g.fillRect(PG.x, 560, PG.w, PG.h); g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(PG.x, 560, PG.w, PG.h);
+  const tries = Math.min(31, Math.floor(1 + 30 * clamp((s - W.yet - .9) / (LOOP[0] - W.yet - 1.0))));
+  if (tries < 31) drawPath(TRY(tries), 1, "rgba(29,27,23,.3)", 5);
+  else drawPath(CYC[0], (s - LOOP[0]) / LOOP[1], "#ff6fb5", 8);
+  g.fillStyle = INK; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) { const [px, py] = CP(i, j, k); g.fillRect(px - 8, py - 8, 16, 16); }
+  mono(`exploration ${tries}`, 540, 1480, tries === 31 ? "#d23f87" : "#6b665b", 34, "center", 600);
+  g.restore(); }
+// one directed loop through all 27 points (each step adds 1 to one coordinate, mod 3), found by depth-first search
+const CYC = (() => { const out = [[0, 0, 0]], seen = new Set(["0,0,0"]), step = (v, d) => v.map((a, q) => q === d ? (a + 1) % 3 : a);
+  const go = (v) => { if (out.length === 27) { const back = [0, 1, 2].some((d) => step(v, d) + "" === "0,0,0"); return back; }
+    for (const d of [0, 1, 2]) { const w = step(v, d); if (seen.has(w + "")) continue; seen.add(w + ""); out.push(w); if (go(w)) return true; out.pop(); seen.delete(w + ""); } return false; };
+  go([0, 0, 0]); out.push([0, 0, 0]); return [out]; })();
+// ---------- the scene ----------
+const DT = 1440;                                                                  // the desk's top edge
+function draw(s) {
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 1080, 1920); x.fillStyle = "#f2ede2"; x.fillRect(0, 0, 1080, 1920);
+  const deskA = 1 - clamp((s - W.sampled + .1) / .4);
+  layer(deskA, () => {
+    // the trophies: reward slips pinned above the desk, one at a time ("a badge of honour")
+    const pin = [W.badge - .2, W.badge + .5, W.badge + 1.1, W.badge + 1.6];
+    pin.forEach((t, k) => { const p = clamp((s - t) / .35); if (p <= 0) return; cert(250 + k * 190, 760 + (k % 2) * 40, 150, (k - 1.5) * .05, 1, false); x.fillStyle = "#d23f87"; x.fillRect(244 + k * 190, 722 + (k % 2) * 40, 12, 12); });
+    desk(540, DT); book(620, DT - 62, 330);
+    // the first letter of fifty years: it flies in, opens, and the reward prints
+    const L1 = W.fifty + .6, op = clamp((s - L1 - .9) / .5);
+    if (s >= L1 && s < W.ai + 1.2) { const fly = ease((s - L1) / .9), px = lerp(1180, 700, fly), py = lerp(700, DT - 110, fly) - Math.sin(fly * Math.PI) * 120;
+      envelope(px, py, 150, (1 - fly) * .5, { open: op, mark: op > .6 }); }
+    const ca = clamp((s - W.money + .1) / .4) * (1 - clamp((s - W.badge + .3) / .3));
+    if (ca > 0) { cert(540, 760, 420 * back((s - W.money + .1) / .5), -.03, ca, false); x.globalAlpha = ca; mono("= $2.56", 540, 950, "#d23f87", 48, "center", 600); mono("at his Bank of San Serriffe", 540, 996, "#6b665b", 26); x.globalAlpha = 1; }
+    // the flood
+    if (s > FLOOD[0] - .1 || s < W.fifty) drawPile(s < W.fifty ? -1 : s, s < W.fifty ? 1 : clamp((s - FLOOD[0]) / (FLOOD[1] - FLOOD[0])) ** (1 / .7) + .001);
+    // the three numbered emails land on top
+    [[W.email + .25, "91", 410, -.08], [W.another + .35, "200+", 800, .07], [W.ai + .7, "17", 250, -.12]].forEach(([t, tag, ex, rr]) => { const p = (s - t) / .5; if (p <= 0) return;
+      const ey = lerp(470, 1150, ease(p)); envelope(ex, ey, 180, (1 - ease(p)) * .4 + rr, { tag, a: clamp(p * 5) }); });
+    // frame 0 / the hook: the sign sticks out of the pile
+    if (s < W.fifty + .6) { const sa = 1 - clamp((s - W.fifty) / .5); sign(560, 1060, s, sa); }
+    if (s >= W.faster - .2) sign(600, lerp(1500, 1000, ease((s - W.faster + .2) / .6)), s);
+  });
+  // the toy page
+  layer(win(s, W.sampled + .1, W.yet + 1.0, .45, .4), () => { x.save(); x.translate(0, 260 * ease((s - W.yet - .1) / .8)); toy(s); x.restore(); const na = clamp((s - W.stopped - .3) / .3);
+    if (na > 0) { const ny = lerp(-200, 980, ease((s - W.stopped - .3) / .5)); x.save(); x.translate(540, ny); x.rotate(-.04); x.fillStyle = "#fff7e8"; x.fillRect(-330, -80, 660, 160); x.strokeStyle = INK; x.lineWidth = 5; x.strokeRect(-330, -80, 660, 160);
+      x.font = '600 34px "IBM Plex Mono"'; x.textAlign = "center"; x.fillStyle = "#d23f87"; x.fillText("no new reports read", 0, -14); x.fillStyle = INK; x.font = '400 30px "IBM Plex Mono"'; x.fillText("after 25 November 2026", 0, 34); x.restore(); } });
+  // the turn
+  if (s >= W.yet && s < W.end + .3) layer(1 - clamp((s - W.end + .1) / .4), () => { cube(s); const sh = clamp((s - LOOP[0] - LOOP[1]) / .35);
+    if (sh > 0) { x.globalAlpha = sh; x.font = 'italic 400 64px "Instrument Serif"'; x.textAlign = "center"; x.fillStyle = "#d23f87"; x.fillText("“Shock! Shock!”", 540, 700); mono("Knuth, Feb 2026", 540, 748, "#6b665b", 26); x.globalAlpha = 1; } });
+  x.globalAlpha = 1; x.drawImage(GRAIN, 0, 0);
+  // the dark
+  const nt = smooth((s - W.end) / .7); if (nt > 0) { x.globalAlpha = nt; x.fillStyle = "#12110f"; x.fillRect(0, 0, 1080, 1920); x.globalAlpha = 1;
+    const q = ein((s - W.end - .2) / 1.0); envelope(540, lerp(1900, 1480, q), 130, 0, { glow: .8 }); }
+  const [bx, by] = beeAt(s); bee(bx, by, 8, s);
+  // the words
+  document.getElementById("kick").style.opacity = 1 - clamp((s - W.fifty + .3) / .25);
+  CAPS.forEach(([id, ts], k) => lines(id, s, ts, k < CAPS.length - 1 ? CAPS[k + 1][1][0] : W.same));
+  show("toy", win(s, W.most, W.yet, .4, .3)); show("lect", win(s, W.email + .3, W.sampled, .4, .3)); show("odd", win(s, W.stuck + .8, W.end, .4, .3));
+  lines("e1", s, [W.same, W.bring], DUR + 1); const E1 = document.getElementById("e1"), sw = W.end + .3;   // fade out at the top, come back on the night
+  E1.style.top = s < sw ? "196px" : "740px"; E1.className = s < sw ? "L end" : "L end night";
+  E1.style.opacity = +E1.style.opacity * (s < sw ? 1 - clamp((s - W.end + .05) / .3) : clamp((s - sw - .1) / .4));
+  show("e2", clamp((s - W.end - 1.0) / .4)); show("e3", clamp((s - W.end - 1.3) / .4)); show("e4", .8 * clamp((s - W.end - 1.5) / .5));
+}
+const hov = (s) => Math.sin(s * 3) * 4;
+function beeAt(s) {
+  const onSign = [560, 900], logo = logoAt();
+  if (s >= LOOP[0] && s < LOOP[0] + LOOP[1] + .6) { const [px, py] = pathAt(CYC[0], (s - LOOP[0]) / LOOP[1]); return [px + 4, py - 34 + SHEET(s) - 560]; }
+  const K_ = [[0, onSign], [W.fifty + .4, [1100, 640]], [W.fifty + .7, [1060, 660]], [W.money - .1, [790, 960]], [W.badge, [880, 700]], [W.ai, [900, 560]],
+    [W.faster - .1, [960, 560]], [W.faster + .5, [600, 840]], [W.sampled + .2, [980, 520]], [W.most + 1.6, [PG.x + 560, PG.y + 73 + RARE * 56 - 60]],
+    [W.stopped, [960, 520]], [W.yet + .3, [900, 700]], [LOOP[0] - .05, (() => { const [px, py] = CP(0, 0, 0); return [px + 4, py - 34]; })()], [W.end + .4, [540, 1400]], [W.end + 2.2, logo]];
+  let k = 0; while (k < K_.length - 1 && s >= K_[k + 1][0]) k++;
+  if (k === K_.length - 1) return [K_[k][1][0], K_[k][1][1] + hov(s) * .5];
+  const [t1, b] = K_[k + 1], a = K_[k][1], d = Math.min(.75, t1 - K_[k][0]), q = ein((s - (t1 - d)) / d);
+  return [lerp(a[0], b[0], q), lerp(a[1], b[1], q) - Math.sin(q * Math.PI) * 60 + hov(s)]; }
+let LOGOP; function logoAt() { if (LOGOP) return LOGOP; const r = document.getElementById("sig").getBoundingClientRect(), pr = document.querySelector(".post").getBoundingClientRect();
+  if (!r.width) return [720, 1100]; return (LOGOP = [r.right - pr.left + 56, r.top - pr.top + r.height / 2 - 4]); }
+function show(id, o) { document.getElementById(id).style.opacity = o; }
+function lines(id, s, ts, b) {
+  const e = document.getElementById(id), out = clamp((s - b + .18) / .18), on = s >= ts[0] - .001 && s < b;
+  e.style.opacity = on ? 1 - out : 0; e.style.transform = `translateY(${-14 * ease(out)}px)`;
+  [...e.children].forEach((ln, k) => { const t0 = ts[Math.min(k, ts.length - 1)], p = t0 <= 0 ? 1 : ease((s - t0 + .08) / .35); ln.style.opacity = p; ln.style.transform = `translateY(${(1 - p) * 22}px)`; }); }
+window.setT = (t) => draw(t * DUR);
+window.TIMES = { W, DUR };
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+Promise.all(Object.values(SP).map((im) => im.decode()).concat(["400 30px \"IBM Plex Mono\"", "600 30px \"IBM Plex Mono\"", "400 74px \"Instrument Serif\"", "italic 400 74px \"Instrument Serif\"", "700 34px \"Pixelify Sans\""].map((f) => document.fonts.load(f)))).then(() => document.fonts.ready).then(() => { const e = document.getElementById("e3"); e.style.opacity = 1; LOGOP = null; logoAt(); e.style.opacity = 0; draw(+(q.get("s") ?? 0)); });
+</script>
+</body>
+</html>

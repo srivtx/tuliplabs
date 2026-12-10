@@ -85,3 +85,25 @@ The man who wrote the bible of algorithms has rewarded the first finder of every
 ## Script v2 (for the voice)
 
 "The man whose books taught generations of programmers just posted: help, I'm drowning. For fifty years, Donald Knuth has rewarded the first person to find each error. Today: two dollars fifty-six. Finding one was a badge of honour. Then readers got AI. One email: ninety-one errors. Another: over two hundred. Faster than he can read. So he sampled the pile. Most were repeats: errors others had already sent. So he stopped reading new reports. Yet this year, Claude cracked part of a problem he'd worked on for weeks. Don't be the thousandth repeat. Be the first new idea."
+
+## v2 pass (owner: "the initial frames were too boring… camera moments, director pass, recursive improvement")
+
+Three ChatGPT director rounds on 2-fps contact sheets. Scores: v1 6.5, v2 ~8 for the first second, v3 8.7 ("nearly ship-ready; don't polish into oblivion").
+
+- **The camera:** a rig with eased keys plus shakes, keyed to the voice. Captions stay fixed; the stage moves.
+- **The opening:**
+  - frame 0 is the sign at 1.95x with a jolt at 0.12 s and one out-of-focus letter;
+  - a fast pull-out reveals the buried desk;
+  - one continuous drift, then back up to the sign on "help, I'm drowning";
+  - on "For fifty years" the pile **rewinds** up and away, top letters first and big ones last.
+- **The reward:** the first letter lands on the book; "$2.56" gets a punch-in with a big pink figure. On "badge of honour" the report sinks into the book and a page turns.
+- **The flood:**
+  - follow the 17 down, whip to the 91 (its own 7 px impact), then pull back for the volume and the 200+;
+  - three out-of-focus letters near the lens;
+  - landings bounce and slide;
+  - 1 in 6 is an opened report;
+  - the lamp's warm light falls on the book.
+- **The match cut:** one ruled report lifts off the pile and grows into the toy page. Labels now live on the paper.
+- **The loop:** the page stays locked with a slow 1.08x→1.15x push, and only the line moves (camera-follow rejected as sick-making on a phone). When it closes, a pink ring pulses at the start: "one loop · all 27 points".
+- **The end:** a faster fade to dark. The bee picks up the pink letter and carries it under the logo.
+- **Rejected:** "match cut to overhead angle" (no overhead art); a full shot list of 18 moves (too busy; the voice keys are enough).
