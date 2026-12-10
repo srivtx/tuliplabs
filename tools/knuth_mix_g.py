@@ -191,7 +191,7 @@ def aha_gmaj9(v=1.0):
 
 # ---------- Timeline Foley Cues (Real Veo 3.1 Oak-Desk Foley + Studio Instruments) ----------
 # Act 1: Real physical cotton-envelope slap on Frame 0 + subtle pile rustle + voice-synced marker underline
-place_peak(STEM_ENV1, PK_ENV1, 0.08, gain=0.42, pan=0.10)
+place_peak(STEM_ENV1, PK_ENV1, 0.32, gain=0.46, pan=0.10)   # v6: the first letter lands on the pile at 0.32 s
 place(rustle(2.2, 0.24), 0.15, -0.15)
 for k in range(7):
     place(tick(740 + rng.uniform(0, 360), 0.075), 0.65 + k * 0.62, rng.uniform(-0.4, 0.4))
@@ -215,13 +215,19 @@ for k, nm in enumerate(("G6", "B6", "D7")):
     place(glock(NOTE[nm], 0.9, 0.22), W["money"] + 0.24 + k * 0.18, -0.25 + k * 0.25)
 
 # Act 3: 3 collector cheques pinned ("a badge of honour")
-for k, (t, pan, nm) in enumerate((
-    (W["badge"] + 0.08, 0.0, "G5"),
-    (W["badge"] + 0.42, -0.45, "B5"),
-    (W["badge"] + 0.70, 0.45, "D6"),
+for k, (t, pan, nm) in enumerate((                    # v6: the hero cheque settles into its frame, then two framed cheques land on their nails
+    (W["badge"] + 0.30, 0.0, "G5"),
+    (W["badge"] + 0.70, -0.45, "B5"),
+    (W["badge"] + 0.95, 0.45, "D6"),
 )):
     place(tick(1380 + 140 * k, 0.30), t, pan)
     place(marimba(NOTE[nm], 0.85, 0.22), t, pan)
+
+place(glock(NOTE["D7"], 0.7, 0.16), W["badge"] + 1.36, -0.1)   # v6: the frame's glint
+
+# v6: AI-written letters carry a sparkle stamp; three soft high twinkles as the first ones fly in
+for k, t in enumerate((0.25, 0.55, 0.85)):
+    place(glock(NOTE[("A6", "B6", "D7")[k]], 0.45, 0.10), W["ai"] + t, (-0.4, 0.3, -0.1)[k])
 
 # Act 4: Escalating real Veo 3.1 physical envelope slaps + warm low thumps synced dead-on to 17 / 91 / 200+ / callback!
 F0, F1 = T["FLOOD"]
@@ -234,6 +240,9 @@ for t in np.linspace(F0 + 0.35, F1 + 0.2, 88):
 place_peak(STEM_ENV2, PK_ENV2, W["email"] + 0.84, gain=0.56, pan=-0.04)
 place(thump(112, 42, 0.24, 0.56), W["email"] + 0.84, -0.04)
 
+place(rustle(0.30, 0.42), W["another"] + 0.10, -0.35)            # v6: the fat envelope bursts open
+for k, t in enumerate((0.30, 0.52, 0.80, 1.10)):                   # v6: the printout unrolls in four pulls
+    place(swoosh(0.16, 0.10, 1600, 5200), W["another"] + t - 0.04, 0.38)
 place_peak(STEM_ENV3, PK_ENV3, W["another"] + 0.52, gain=0.66, pan=0.38)
 place(thump(102, 36, 0.26, 0.68), W["another"] + 0.52, 0.38)
 
@@ -268,7 +277,8 @@ fail_start, fail_end, fail_pow = float(T["FAIL_START"]), float(T["FAIL_END"]), f
 for k in range(1, 31):
     # Exact concave match to failTryIndexAt(s): t_k = fail_start + dur * (1 - (1 - k/30)^p)
     tk = fail_start + (fail_end - fail_start) * (1.0 - (1.0 - k / 30.0) ** fail_pow)
-    place(tick(940 - 9 * k, 0.13), tk, 0.20 * np.sin(k))
+    place(tick(940 - 9 * k, 0.10), tk, 0.20 * np.sin(k))
+    place(thump(260 - 2 * k, 150, 0.09, 0.16), tk + 0.06, 0.20 * np.sin(k))   # v6: a soft knock as each dead end lands on its red x
 
 pent = [440 * 2 ** ((m - 69) / 12) for m in (67, 69, 71, 74, 76, 79, 81, 83, 86)]
 for k in range(27):
