@@ -72,3 +72,69 @@ R('''  paperMount(-w / 2, -h / 2, w, h, "#ffffff", "rgba(29,27,23,0.15)", 1.0);
 R('''  g.fillText("Help, I'm drowning!", 0, 34);''', '''  g.fillText("Help, I'm drowning!", 0, 26);''')
 R('''drawHandUnderline(-275, 275, 50, DEEP, ulProgress, 4.4, 0.88);''', '''drawHandUnderline(-275, 275, 44, DEEP, ulProgress, 4.4, 0.88);''')
 R('''  mono("temporary moratorium · error reports", 0, 82, MUTED, 20, "center", 500);''', '''  mono("Don Knuth · his Stanford news page", 0, 80, MUTED, 21, "center", 500);''')
+
+# ---------- round 3: Claude's Cycles, cooler and cleaner ----------
+# no paper box or rule; a bigger cube that slowly turns; dead ends linger as fading ghosts;
+# when the loop closes a spark runs it once and a soft glow blooms; one label, plain words
+R("const ISO_YAW = (s) => 0.64 + 0.14 * Math.sin((s - W.yet) * 0.58);", "const ISO_YAW = (s) => 0.50 + 0.21 * (s - W.yet);   // a slow, steady turn")
+R("    : `rgba(29,27,23,${lerp(0.14, 0.08, darkMix)})`;", "    : `rgba(29,27,23,${opts.gridA ?? lerp(0.14, 0.08, darkMix)})`;")
+R("  const [hx, hy] = headOfCycle3D(C1, u, 540, 1118, 162, ISO_YAW(s), ISO_PITCH, 0.54);", "  const [hx, hy] = headOfCycle3D(C1, u, PC.x, PC.y, PC.sc, ISO_YAW(s), ISO_PITCH, 0.54);")
+_a = s.index("function drawProofPlate(s) {"); _b = s.index("// ---------- ACT 8")
+s = s[:_a] + r'''const PC = { x: 540, y: 1100, sc: 196 };
+function drawProofPlate(s) {
+  const g = ctx();
+  const yaw = ISO_YAW(s);
+  g.save();
+  g.translate(0, SHEET_Y(s) - 512);                      // the beat rises in from below
+
+  g.font = 'bold 58px "Times New Roman", Times, Georgia, serif';   // set like the paper's own title
+  g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  g.fillText("Claude’s Cycles", 540, 566);
+  mono("Don Knuth · Feb 2026", 540, 608, MUTED, 23, "center", 400);
+
+  const inBreath = s >= FAIL_END && s < LOOP[0];
+  const tryIdx = s < FAIL_END ? failTryIndexAt(s) : (inBreath ? 30 : 31);
+  const cycleP = s >= LOOP[0] ? clamp((s - LOOP[0]) / LOOP[1]) : 0;
+  const doneTime = LOOP[0] + LOOP[1];
+  const done = clamp((s - doneTime) / 0.30);
+  const flashBoost = s >= doneTime ? clamp(1 - (s - doneTime) / 0.48) : 0;
+
+  if (done > 0) {                                         // a soft bloom once the loop closes
+    const gl = g.createRadialGradient(PC.x, PC.y, 20, PC.x, PC.y, 430);
+    gl.addColorStop(0, `rgba(255,111,181,${0.17 * done})`); gl.addColorStop(1, "rgba(255,111,181,0)");
+    g.fillStyle = gl; g.fillRect(0, PC.y - 470, 1080, 940);
+  }
+
+  const ghostA = s >= FAIL_START ? 1 - clamp((s - (LOOP[0] + 0.05)) / 0.35) : 0;
+  if (ghostA > 0) {                                       // the search leaves faint trails of its dead ends
+    for (let k = Math.max(1, tryIdx - 6); k < Math.min(tryIdx, 31); k++) {
+      const age = tryIdx - k;
+      drawCleanCycle3D(FAILS[k - 1], 1, PC.x, PC.y, PC.sc, yaw, ISO_PITCH, "rgba(29,27,23,1)", 3.0, 0.15 * (1 - age / 7) * ghostA, 0.54, false);
+    }
+  }
+  const searching = s >= FAIL_START && tryIdx < 31 && !inBreath;
+  drawCubeLattice3D(PC.x, PC.y, PC.sc, yaw, ISO_PITCH, {
+    failPath: searching ? FAILS[tryIdx - 1] : null,
+    cycleP, bowAmt: 0.54, onPaper: false, arrows: true, popRings: true, flashBoost, gridA: 0.08,
+    sparkU: (s >= doneTime && s < doneTime + 1.25) ? (s - doneTime) / 1.25 : undefined
+  });
+
+  const sh = clamp((s - (doneTime - 0.08)) / 0.24);
+  if (sh > 0) {
+    g.save(); g.globalAlpha *= sh;
+    g.translate(540, 714); g.scale(backOut(sh, 1.35), backOut(sh, 1.35));
+    serif("“Shock! Shock!”", 0, 0, DEEP, 86, "center", true);
+    g.restore();
+  }
+
+  let lbl = null, col = MUTED;
+  if (s < FAIL_START) lbl = null;
+  else if (inBreath) { lbl = "exploration 31"; col = DEEP; }
+  else if (tryIdx < 31) lbl = `exploration ${tryIdx}  ·  dead end`;
+  else if (done > 0.3) { lbl = "all 27 points, one loop"; col = DEEP; }
+  else { lbl = `exploration 31  ·  ${Math.min(27, Math.floor(cycleP * 27) + 1)} / 27`; col = DEEP; }
+  if (lbl) mono(lbl, 540, 1446, col, 30, "center", 600);
+  g.restore();
+}
+
+''' + s[_b:]

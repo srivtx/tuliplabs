@@ -788,7 +788,7 @@ const LOOP = [32.43, 1.62]; // 32.43s -> 34.05s ("Shock! Shock!" lands dead-cent
 const FAIL_START = W.yet + 0.64; // 30.56s
 const FAIL_END = LOOP[0] - 0.12; // 32.31s (120ms crisp breath before exploration 31!)
 const FAIL_POW = 1.75;           // Concave acceleration: early tries legible -> late tries rapid blur!
-const ISO_YAW = (s) => 0.64 + 0.14 * Math.sin((s - W.yet) * 0.58);
+const ISO_YAW = (s) => 0.50 + 0.21 * (s - W.yet);   // a slow, steady turn
 const ISO_PITCH = 0.44;
 
 function failTryIndexAt(s) {
@@ -909,7 +909,7 @@ function drawCubeLattice3D(cx, cy, scale, yaw, pitch, opts = {}) {
 
   const gridCol = darkMix > 0.5
     ? `rgba(242,237,226,${lerp(0.14, 0.17, darkMix)})`
-    : `rgba(29,27,23,${lerp(0.14, 0.08, darkMix)})`;
+    : `rgba(29,27,23,${opts.gridA ?? lerp(0.14, 0.08, darkMix)})`;
 
   if (!(opts.bareMix > 0.99)) {
   g.save();
@@ -1021,116 +1021,60 @@ function drawCubeLattice3D(cx, cy, scale, yaw, pitch, opts = {}) {
 
 const SHEET_Y = (s) => lerp(1920, 512, easeOut((s - W.yet - 0.04) / 0.62));
 
+const PC = { x: 540, y: 1100, sc: 196 };
 function drawProofPlate(s) {
   const g = ctx();
-  const sy = SHEET_Y(s);
   const yaw = ISO_YAW(s);
-
   g.save();
-  g.translate(0, sy - 512);
+  g.translate(0, SHEET_Y(s) - 512);                      // the beat rises in from below
 
-  paperMount(96, 506, 888, 1004, PAPER, "rgba(29,27,23,0.16)", 1.05);
-  g.font = 'bold 52px "Times New Roman", Times, Georgia, serif';
-  g.fillStyle = INK;
-  g.textAlign = "center";
-  g.textBaseline = "alphabetic";
-  g.fillText("Claude’s Cycles", 540, 586);
-  mono("Don Knuth · Stanford · Feb 2026", 540, 626, MUTED, 23, "center", 400);
-  g.fillStyle = "#e6dfd0";
-  g.fillRect(148, 646, 784, 2);
+  g.font = 'bold 58px "Times New Roman", Times, Georgia, serif';   // set like the paper's own title
+  g.fillStyle = INK; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  g.fillText("Claude’s Cycles", 540, 566);
+  mono("Don Knuth · Feb 2026", 540, 608, MUTED, 23, "center", 400);
 
   const inBreath = s >= FAIL_END && s < LOOP[0];
   const tryIdx = s < FAIL_END ? failTryIndexAt(s) : (inBreath ? 30 : 31);
   const cycleP = s >= LOOP[0] ? clamp((s - LOOP[0]) / LOOP[1]) : 0;
-
   const doneTime = LOOP[0] + LOOP[1];
-  const done = clamp((s - doneTime) / 0.22);
+  const done = clamp((s - doneTime) / 0.30);
   const flashBoost = s >= doneTime ? clamp(1 - (s - doneTime) / 0.48) : 0;
 
-  drawCubeLattice3D(540, 1118, 162, yaw, ISO_PITCH, {
-    failPath: (tryIdx < 31 && !inBreath && s >= FAIL_START) ? FAILS[tryIdx - 1] : null,
-    cycleP,
-    bowAmt: 0.54,
-    onPaper: true,
-    arrows: true,
-    popRings: true,
-    flashBoost
-  });
-
-  if (false) {
-    const p0 = proj3D([0, 0, 0], 540, 1118, 162, yaw, ISO_PITCH);
-    const u = (s - doneTime) % 1.05;
-    g.save();
-    g.strokeStyle = PINK;
-    g.lineWidth = 4.2;
-    g.globalAlpha *= (1 - u / 1.05) * done;
-    g.beginPath(); g.arc(p0.x, p0.y, 14 + u * 52, 0, Math.PI * 2); g.stroke();
-    g.restore();
-    const u2 = (u + 0.42) % 1.05;
-    g.save();
-    g.strokeStyle = DEEP;
-    g.lineWidth = 2.6;
-    g.globalAlpha *= (1 - u2 / 1.05) * done * 0.72;
-    g.beginPath(); g.arc(p0.x, p0.y, 14 + u2 * 52, 0, Math.PI * 2); g.stroke();
-    g.restore();
+  if (done > 0) {                                         // a soft bloom once the loop closes
+    const gl = g.createRadialGradient(PC.x, PC.y, 20, PC.x, PC.y, 430);
+    gl.addColorStop(0, `rgba(255,111,181,${0.17 * done})`); gl.addColorStop(1, "rgba(255,111,181,0)");
+    g.fillStyle = gl; g.fillRect(0, PC.y - 470, 1080, 940);
   }
+
+  const ghostA = s >= FAIL_START ? 1 - clamp((s - (LOOP[0] + 0.05)) / 0.35) : 0;
+  if (ghostA > 0) {                                       // the search leaves faint trails of its dead ends
+    for (let k = Math.max(1, tryIdx - 6); k < Math.min(tryIdx, 31); k++) {
+      const age = tryIdx - k;
+      drawCleanCycle3D(FAILS[k - 1], 1, PC.x, PC.y, PC.sc, yaw, ISO_PITCH, "rgba(29,27,23,1)", 3.0, 0.15 * (1 - age / 7) * ghostA, 0.54, false);
+    }
+  }
+  const searching = s >= FAIL_START && tryIdx < 31 && !inBreath;
+  drawCubeLattice3D(PC.x, PC.y, PC.sc, yaw, ISO_PITCH, {
+    failPath: searching ? FAILS[tryIdx - 1] : null,
+    cycleP, bowAmt: 0.54, onPaper: false, arrows: true, popRings: true, flashBoost, gridA: 0.08,
+    sparkU: (s >= doneTime && s < doneTime + 1.25) ? (s - doneTime) / 1.25 : undefined
+  });
 
   const sh = clamp((s - (doneTime - 0.08)) / 0.24);
   if (sh > 0) {
-    g.save();
-    g.globalAlpha *= sh;
-    const sc = backOut(sh, 1.35);
-    g.translate(540, 734);
-    g.scale(sc, sc);
-    serif("“Shock! Shock!”", 0, 0, DEEP, 76, "center", true);
-    drawHandUnderline(-178, 178, 16, PINK, easeOut(clamp((s - (doneTime - 0.04)) / 0.22)), 4.4, 0.92);
-    g.restore();
-  } else {
-    const subA = clamp((s - (W.yet + 0.40)) / 0.35) * (1 - sh);
-    if (subA > 0) {
-      g.save();
-      g.globalAlpha *= subA;
-      mono("3 × 3 × 3 directed torus · 27 vertices", 540, 710, MUTED, 22, "center", 500);
-      g.restore();
-    }
-  }
-
-  const dotY = 1424;
-  const dotStartX = 540 - 15 * 22;
-  for (let i = 1; i <= 0; i++) {     // no progress-dot row
-    const dx = dotStartX + (i - 1) * 22;
-    const is31 = i === 31;
-    const tried = (s >= FAIL_START && i <= tryIdx && !is31) || (is31 && s >= LOOP[0]);
-    g.save();
-    if (is31 && s >= LOOP[0]) {
-      g.fillStyle = DEEP;
-      g.beginPath(); g.arc(dx, dotY, 6.2 + flashBoost * 2.5, 0, Math.PI * 2); g.fill();
-    } else if (is31 && inBreath) {
-      g.fillStyle = PINK;
-      g.beginPath(); g.arc(dx, dotY, 5.5, 0, Math.PI * 2); g.fill();
-    } else if (tried) {
-      g.fillStyle = "rgba(201,59,43,0.46)";
-      g.beginPath(); g.arc(dx, dotY, 3.6, 0, Math.PI * 2); g.fill();
-    } else {
-      g.fillStyle = "rgba(29,27,23,0.14)";
-      g.beginPath(); g.arc(dx, dotY, 3.0, 0, Math.PI * 2); g.fill();
-    }
+    g.save(); g.globalAlpha *= sh;
+    g.translate(540, 714); g.scale(backOut(sh, 1.35), backOut(sh, 1.35));
+    serif("“Shock! Shock!”", 0, 0, DEEP, 86, "center", true);
     g.restore();
   }
 
-  if (s < FAIL_START) {
-    mono("searching 3 × 3 × 3 torus…", 540, 1474, MUTED, 26, "center", 500);
-  } else if (inBreath) {
-    mono("exploration 31  ·  …", 540, 1474, DEEP, 28, "center", 600);
-  } else if (tryIdx < 31) {
-    mono(`exploration ${tryIdx}  ·  dead end`, 540, 1474, MUTED, 28, "center", 600);
-  } else if (done > 0.3) {
-    mono("✓  27 / 27  ·  ONE CLOSED LOOP", 540, 1474, DEEP, 29, "center", 700);
-  } else {
-    const visited = Math.min(27, Math.max(1, Math.floor(cycleP * 27) + 1));
-    mono(`exploration 31  ·  ${visited} / 27 vertices`, 540, 1474, DEEP, 29, "center", 700);
-  }
-
+  let lbl = null, col = MUTED;
+  if (s < FAIL_START) lbl = null;
+  else if (inBreath) { lbl = "exploration 31"; col = DEEP; }
+  else if (tryIdx < 31) lbl = `exploration ${tryIdx}  ·  dead end`;
+  else if (done > 0.3) { lbl = "all 27 points, one loop"; col = DEEP; }
+  else { lbl = `exploration 31  ·  ${Math.min(27, Math.floor(cycleP * 27) + 1)} / 27`; col = DEEP; }
+  if (lbl) mono(lbl, 540, 1446, col, 30, "center", 600);
   g.restore();
 }
 
@@ -1337,7 +1281,7 @@ const hov = (s) => Math.sin(s * 3.4) * 5;
 
 function proofLoopPt(s, u) {
   const sy = SHEET_Y(s) - 512;
-  const [hx, hy] = headOfCycle3D(C1, u, 540, 1118, 162, ISO_YAW(s), ISO_PITCH, 0.54);
+  const [hx, hy] = headOfCycle3D(C1, u, PC.x, PC.y, PC.sc, ISO_YAW(s), ISO_PITCH, 0.54);
   return [hx + 4, hy - 32 + sy];
 }
 
