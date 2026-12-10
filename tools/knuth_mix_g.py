@@ -215,15 +215,12 @@ for k, nm in enumerate(("G6", "B6", "D7")):
     place(glock(NOTE[nm], 0.9, 0.22), W["money"] + 0.24 + k * 0.18, -0.25 + k * 0.25)
 
 # Act 3: 3 collector cheques pinned ("a badge of honour")
-for k, (t, pan, nm) in enumerate((                    # v6: the hero cheque settles into its frame, then two framed cheques land on their nails
-    (W["badge"] + 0.30, 0.0, "G5"),
-    (W["badge"] + 0.70, -0.45, "B5"),
-    (W["badge"] + 0.95, 0.45, "D6"),
-)):
-    place(tick(1380 + 140 * k, 0.30), t, pan)
-    place(marimba(NOTE[nm], 0.85, 0.22), t, pan)
-
-place(glock(NOTE["D7"], 0.7, 0.16), W["badge"] + 1.36, -0.1)   # v6: the frame's glint
+# v6: the rosette pins onto the cheque on "a badge of honour", and the cheque gleams once
+place(tick(1500, 0.30), W["b2"] + 0.05, 0.25)
+place(thump(300, 180, 0.08, 0.22), W["b2"] + 0.05, 0.25)
+place(marimba(NOTE["G5"], 0.85, 0.22), W["b2"] + 0.05, 0.2)
+place(marimba(NOTE["D6"], 0.85, 0.20), W["b2"] + 0.20, 0.3)
+place(glock(NOTE["D7"], 0.7, 0.14), W["b2"] + 0.30, 0.0)
 
 # v6: AI-written letters carry a sparkle stamp; three soft high twinkles as the first ones fly in
 for k, t in enumerate((0.25, 0.55, 0.85)):

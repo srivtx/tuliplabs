@@ -1,9 +1,11 @@
-# round 5, item 2: "a badge of honour" = the cheques framed and hung on the wall (people frame his cheques rather than
-# cash them). A new GPT strip, art/knuth/frame0-3 (cut by tools/sheet_frames.py ... frame 4 1 sheet): a gold frame on a
-# pink nail; still, swung left, swung right, glint. Inner opening centre is at (268, 262) in the 540x438 canvas; base (266, 432).
+# round 5, item 2: "a badge of honour", made literal and calm.
+# (v6 first tried three gold picture frames from a new GPT strip, art/knuth/frame0-3; the owner found them odd: loud yellow,
+# hanging on no wall, three things at once. Kept in art/ but unused.)
+# Now: one big cheque; on the words "a badge of honour" a pink prize rosette (our v4 strip, art/knuth/chq3) drops and pins
+# onto its corner with a pop, and the cheque gleams once. chq canvas 603x447, base (248, 441); rosette centre ~ (245, 230).
 
 R("const SB = { env: [194, 559], stamp: [228, 528], fat: [212, 563], scroll: [253, 552] };",
-  "const SB = { env: [194, 559], stamp: [228, 528], fat: [212, 563], scroll: [253, 552], frame: [266, 432] };")
+  "const SB = { env: [194, 559], stamp: [228, 528], fat: [212, 563], scroll: [253, 552], chq: [248, 441] };")
 
 R("""      if (bd > 0.01) {
         [[186, -0.045, 0.36, "1978"], [894, 0.045, 0.64, "2011"]].forEach(([tx, rot, delay, yr]) => {
@@ -24,24 +26,17 @@ R("""      if (bd > 0.01) {
       }
 
       drawCelCentered(CHEQUE_CELS[cqIdx], 540, cy, cw, 0, (1 - cqOut), unfoldSx, 1);
-""", """      const swing = (t0) => {                    // a frame that lands on its nail swings left, right, left, right, then settles
-        const u = s - t0; if (u < 0 || u > 0.62) return [0, 0];
-        const k = [1, 2, 1, 2, 0][Math.min(4, Math.floor(u / 0.125))]; return [k, k === 1 ? -0.09 : k === 2 ? 0.09 : 0];
-      };
-      if (bd > 0.01) {                            // two more framed cheques drop onto their nails, left then right
-        [[176, 0.70], [904, 0.95]].forEach(([tx, delay]) => {
-          const t0 = W.badge + delay, p = easeOut(clamp((s - (t0 - 0.30)) / 0.30));
-          if (p <= 0) return;
-          const S = 0.66, yy = lerp(640, 812, p) - cqOut * 360, a = clamp(p * 2) * (1 - cqOut), [k, r] = swing(t0);
-          drawCelCentered(CHEQUE_CELS[3], tx, yy, 186, r, a);
-          spr("frame", k, tx - 2 * S, yy + 170 * S, S, 0, a);
-        });
-      }
-
-      drawCelCentered(CHEQUE_CELS[cqIdx], 540, cy, cw, 0, (1 - cqOut), unfoldSx, 1);
-      if (bd > 0.01) {                            // the hero cheque settles into a gold frame, which catches the light once
-        const S = lerp(1.22, 1.08, easeOut(bd)), hk = (s > W.badge + 1.35 && s < W.badge + 1.65) ? 3 : 0;
-        spr("frame", hk, 540 - 2 * S, cy + 170 * S, S, 0, bd * bd * (1 - cqOut));
+""", """      const pinT = W.b2 + 0.05;                   // the rosette lands on the words "a badge of honour"
+      const reT = s - (pinT + 0.02), regleam = reT >= 0 && reT < 0.6;
+      const cqIdx2 = regleam ? (reT < 0.16 ? 1 : reT < 0.36 ? 2 : 3) : cqIdx;
+      drawCelCentered(CHEQUE_CELS[cqIdx2], 540, cy, cw, 0, (1 - cqOut), unfoldSx, 1);
+      { const p = clamp((s - (pinT - 0.30)) / 0.30);
+        if (p > 0 && cqOut < 0.995) {
+          const rx = 540 - cw * 0.40, ry = cy - cw * 0.19;           // the cheque's empty top-left corner (the stamp is top-right)
+          const S = 0.44 * (s < pinT ? 1.15 : lerp(1.18, 1, backOut(clamp((s - pinT) / 0.22), 1.6)));
+          const yy = lerp(ry - 260, ry, p * p), rot = lerp(0.35, -0.12, p);
+          g.save(); g.translate(rx, yy); g.rotate(rot); spr("chq", 3, 3 * S, 211 * S, S, 0, clamp(p * 3) * (1 - cqOut)); g.restore();
+        }
       }
 """)
 R("""      if (bd > 0.5) {
@@ -56,5 +51,5 @@ R("""      if (bd > 0.5) {
         g.restore();
       }
 """, "")
-R("      const cw = lerp(heroW, 408, bd);", "      const cw = lerp(heroW, 302, bd);")
-R("      [W.badge + 0.5, [760, 626]],", "      [W.badge + 0.5, [985, 545]],")   # the bee perches clear of the frames
+R("      const cw = lerp(heroW, 408, bd);", "      const cw = lerp(heroW, 620, bd);")   # the cheque stays big: it is the only thing on stage
+R("      [W.badge + 0.5, [760, 626]],", "      [W.badge + 0.5, [985, 545]],")       # the bee perches clear of the rosette
