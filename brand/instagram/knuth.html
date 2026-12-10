@@ -65,12 +65,12 @@ const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.",
 const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
 const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
 
-// ---------- the clock (placeholder until the voice; then the voice's phrase starts) ----------
-const DUR = 41.0;
-const W = { hook: 0, fifty: 5.2, badge: 11.4, ai: 13.8, email: 15.2, another: 16.9, faster: 18.8, sampled: 20.6, most: 22.2,
-  stopped: 25.6, yet: 28.2, stuck: 30.4, same: 33.0, bring: 34.6, end: 36.4 };
-const CAPS = [["k0", [0, 0, 0]], ["k1", [W.fifty, 7.3, 9.4]], ["k2", [W.badge, 12.2]], ["k3", [W.ai]], ["k4", [W.email, W.another]],
-  ["k5", [W.faster]], ["k6", [W.sampled]], ["k7", [W.most, 23.6]], ["k8", [W.stopped, 26.6]], ["k9", [W.yet, W.stuck, 31.4]]];
+// ---------- the clock: the voice's phrase starts (voice/knuth-edit.wav, take 1 polished, breaths added in its silences) ----------
+const DUR = 43.0;
+const W = { hook: 0, fifty: 5.7, f2: 7.75, f3: 9.27, money: 11.07, badge: 12.81, b2: 13.88, ai: 15.01, email: 16.72, another: 19.05, faster: 20.99,
+  sampled: 22.82, most: 24.41, others: 25.62, stopped: 27.61, newr: 28.78, yet: 29.92, stuck: 32.39, weeks: 33.15, same: 34.75, bring: 36.72, end: 38.4 };
+const CAPS = [["k0", [0, 0, 0]], ["k1", [W.fifty, W.f2, W.f3]], ["k2", [W.badge, W.b2]], ["k3", [W.ai]], ["k4", [W.email, W.another]],
+  ["k5", [W.faster]], ["k6", [W.sampled]], ["k7", [W.most, W.others]], ["k8", [W.stopped, W.newr]], ["k9", [W.yet, W.stuck, W.weeks]]];
 
 const x = document.getElementById("cv").getContext("2d");
 const OFF = document.createElement("canvas"); OFF.width = 1080; OFF.height = 1920; const OX = OFF.getContext("2d");
@@ -173,7 +173,7 @@ function toy(s) {
   // the letters land on the line they report, stacking to the right of the page text
   const cnt = {}; const t0 = W.most - .4, t1 = W.stopped - .2;
   TOYL.forEach((L, k) => { const tl = lerp(t0, t1, Math.pow(L.t, .8)), p = (s - tl) / .4; if (p <= 0) return; const n = (cnt[L.line] = (cnt[L.line] || 0) + 1) - 1;
-    const yy = PG.y + 73 + L.line * 56, tx = PG.x + 540 + n * 18 + L.dx, rare = L.line === RARE;
+    const yy = PG.y + 73 + L.line * 56, tx = PG.x + 515 + n * 10 + L.dx, rare = L.line === RARE;
     const px = lerp(540 + (k % 5 - 2) * 120, tx, ease(p)), py = lerp(1900, yy, ease(p));
     envelope(px, py, 58, L.rot * (1 - ease(p)), { glow: rare ? .9 : 0 });
     if (rare && p >= 1) { g.strokeStyle = "#ff6fb5"; g.lineWidth = 5; g.beginPath(); g.ellipse(PG.x + 220, yy, 190, 24, 0, 0, 7); g.stroke(); } });
@@ -224,8 +224,8 @@ function draw(s) {
     const L1 = W.fifty + .6, op = clamp((s - L1 - .9) / .5);
     if (s >= L1 && s < W.ai + 1.2) { const fly = ease((s - L1) / .9), px = lerp(1180, 700, fly), py = lerp(700, DT - 110, fly) - Math.sin(fly * Math.PI) * 120;
       envelope(px, py, 150, (1 - fly) * .5, { open: op, mark: op > .6 }); }
-    const ca = clamp((s - 8.9) / .4) * (1 - clamp((s - W.badge + .3) / .3));
-    if (ca > 0) { cert(540, 760, 420 * back((s - 8.9) / .5), -.03, ca, false); x.globalAlpha = ca; mono("= $2.56", 540, 950, "#d23f87", 48, "center", 600); mono("at his Bank of San Serriffe", 540, 996, "#6b665b", 26); x.globalAlpha = 1; }
+    const ca = clamp((s - W.money + .1) / .4) * (1 - clamp((s - W.badge + .3) / .3));
+    if (ca > 0) { cert(540, 760, 420 * back((s - W.money + .1) / .5), -.03, ca, false); x.globalAlpha = ca; mono("= $2.56", 540, 950, "#d23f87", 48, "center", 600); mono("at his Bank of San Serriffe", 540, 996, "#6b665b", 26); x.globalAlpha = 1; }
     // the flood
     if (s > FLOOD[0] - .1 || s < W.fifty) drawPile(s < W.fifty ? -1 : s, s < W.fifty ? 1 : clamp((s - FLOOD[0]) / (FLOOD[1] - FLOOD[0])) ** (1 / .7) + .001);
     // the three numbered emails land on top
@@ -251,15 +251,16 @@ function draw(s) {
   document.getElementById("kick").style.opacity = 1 - clamp((s - W.fifty + .3) / .25);
   CAPS.forEach(([id, ts], k) => lines(id, s, ts, k < CAPS.length - 1 ? CAPS[k + 1][1][0] : W.same));
   show("toy", win(s, W.most, W.yet, .4, .3)); show("lect", win(s, W.email + .3, W.sampled, .4, .3)); show("odd", win(s, W.stuck + .8, W.end, .4, .3));
-  lines("e1", s, [W.same, W.bring], DUR + 1); document.getElementById("e1").style.top = s < W.end ? "196px" : "740px";
-  document.getElementById("e1").className = s < W.end ? "L end" : "L end night";
+  lines("e1", s, [W.same, W.bring], DUR + 1); const E1 = document.getElementById("e1"), sw = W.end + .3;   // fade out at the top, come back on the night
+  E1.style.top = s < sw ? "196px" : "740px"; E1.className = s < sw ? "L end" : "L end night";
+  E1.style.opacity = +E1.style.opacity * (s < sw ? 1 - clamp((s - W.end + .05) / .3) : clamp((s - sw - .1) / .4));
   show("e2", clamp((s - W.end - 1.0) / .4)); show("e3", clamp((s - W.end - 1.3) / .4)); show("e4", .8 * clamp((s - W.end - 1.5) / .5));
 }
 const hov = (s) => Math.sin(s * 3) * 4;
 function beeAt(s) {
   const onSign = [560, 900], logo = logoAt();
   if (s >= LOOP[0] && s < LOOP[0] + LOOP[1] + .6) { const [px, py] = pathAt(CYC[0], (s - LOOP[0]) / LOOP[1]); return [px + 4, py - 34 + SHEET(s) - 560]; }
-  const K_ = [[0, onSign], [W.fifty + .4, [1100, 640]], [W.fifty + .7, [1060, 660]], [8.9, [790, 960]], [W.badge, [880, 700]], [W.ai, [900, 560]],
+  const K_ = [[0, onSign], [W.fifty + .4, [1100, 640]], [W.fifty + .7, [1060, 660]], [W.money - .1, [790, 960]], [W.badge, [880, 700]], [W.ai, [900, 560]],
     [W.faster - .1, [960, 560]], [W.faster + .5, [600, 840]], [W.sampled + .2, [980, 520]], [W.most + 1.6, [PG.x + 560, PG.y + 73 + RARE * 56 - 60]],
     [W.stopped, [960, 520]], [W.yet + .3, [900, 700]], [LOOP[0] - .05, (() => { const [px, py] = CP(0, 0, 0); return [px + 4, py - 34]; })()], [W.end + .4, [540, 1400]], [W.end + 2.2, logo]];
   let k = 0; while (k < K_.length - 1 && s >= K_[k + 1][0]) k++;
