@@ -1588,18 +1588,7 @@ function draw(s) {
       const glT = s - (W.money + 0.08);
       const cqIdx = bd > 0.35 ? 3 : (glT < 0.16 ? 0 : glT < 0.42 ? 1 : glT < 0.72 ? 2 : 0);
 
-      const pinT = W.b2 + 0.05;                   // the rosette lands on the words "a badge of honour"
-      const reT = s - (pinT + 0.02), regleam = reT >= 0 && reT < 0.6;
-      const cqIdx2 = regleam ? (reT < 0.16 ? 1 : reT < 0.36 ? 2 : 3) : cqIdx;
-      drawCelCentered(CHEQUE_CELS[cqIdx2], 540, cy, cw, 0, (1 - cqOut), unfoldSx, 1);
-      { const p = clamp((s - (pinT - 0.30)) / 0.30);
-        if (p > 0 && cqOut < 0.995) {
-          const rx = 540 - cw * 0.40, ry = cy - cw * 0.19;           // the cheque's empty top-left corner (the stamp is top-right)
-          const S = 0.44 * (s < pinT ? 1.15 : lerp(1.18, 1, backOut(clamp((s - pinT) / 0.22), 1.6)));
-          const yy = lerp(ry - 260, ry, p * p), rot = lerp(0.35, -0.12, p);
-          g.save(); g.translate(rx, yy); g.rotate(rot); spr("chq", 3, 3 * S, 211 * S, S, 0, clamp(p * 3) * (1 - cqOut)); g.restore();
-        }
-      }
+      drawCelCentered(CHEQUE_CELS[cqIdx], 540, cy, cw, 0, (1 - cqOut), unfoldSx, 1);   // one cheque: it already flips and gleams
 
 
       const da = clamp((s - (W.money + 0.04)) / 0.22) * (1 - bd);
