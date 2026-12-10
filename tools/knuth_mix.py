@@ -79,33 +79,38 @@ def clank(v=.5):                                                                
     ring = sum(np.sin(2 * np.pi * f * t) * a for f, a in ((310, 1), (523, .5), (847, .3))) * np.clip(t / .002, 0, 1) * np.exp(-t / .18)
     return ring * v * .1 + np.pad(thump(120, 50, .22, v), (0, n - int(.22 * SR)))
 
-# frame 0: the pile breathes; the sign wobbles
-place(rustle(1.0, .2), .0, -.2)   # a letter hits the sign; two fly past the lens
-place(swoosh(1.3, .16, 400, 2400), .3, 0)                                              # the pull-out
-for k, t in enumerate(x for x in T["PILE"] if x > 0): place(thump(150 - 6 * k, 60, .16, .34 + .02 * k), t, -.5 + .1 * k); place(rustle(.25, .14), t, -.5 + .1 * k)   # each letter lands on the page
-rw = swoosh(1.1, .3, 300, 4200)[::-1].copy(); place(rw, W['fifty'] - .3, 0); place(rustle(.9, .45)[::-1].copy(), W['fifty'] - .15, .2)   # the rewind: the pile flies back up (sounds played backwards)
-# fifty years: the first letter flies in, opens; the reward prints
-L1 = W["fifty"] + .6
-place(swoosh(.8, .16, 600, 2800), L1 - .1, .4); place(tick(820, .3), L1 + .9, .15); place(rustle(.4, .25), L1 + .95, .15)
+# the hook: the heap grows a frame at a time under his page; letters tossed onto it
+place(rustle(1.0, .2), .0, -.2); place(swoosh(1.3, .16, 400, 2400), .3, 0)             # the pull-out
+for k, t in enumerate(T["HEAPT"][1:]): place(thump(120 - 10 * k, 50, .22, .4 + .06 * k), t, 0); place(rustle(.5, .3 + .05 * k), t, 0)   # each growth spurt
+for k, t in enumerate(T["DROPS"]): place(rustle(.25, .16), t, -.5 if k % 2 == 0 else .5); place(tick(700 + 30 * k, .1), t, -.5 if k % 2 == 0 else .5)
+rw = swoosh(1.1, .3, 300, 4200)[::-1].copy(); place(rw, W['fifty'] - .3, 0); place(rustle(.9, .45)[::-1].copy(), W['fifty'] - .15, .2)   # the clock runs back
+# one letter flies in, lands; the seal pops; the letter slides out; the error is circled; the cheque; $2.56
+O = T["OPENT"]
+place(swoosh(.8, .16, 600, 2800), O[0] + .2, .4); place(thump(160, 70, .14, .3), O[0] + 1.0, 0)
+place(tick(1500, .32), O[1], .1); place(rustle(.35, .3), O[2], 0); place(pencil(.35, .3), O[3], .1)
+place(swoosh(.6, .14, 500, 2600), W["money"] - .6, 0)
 place(aha_g(.7), W["money"] - .1)                                                    # $2.56: the series ding, in G
-# a badge of honour: a rosette, then two more cheques slide in
-for k, (t, pan) in enumerate(((W["badge"] + .3, 0), (W["badge"] + .85, -.5), (W["badge"] + 1.15, .5))): place(tick(1300 + 120 * k, .3), t, pan); place(marimba(NOTE[("G5", "B5", "D6")[k]], .9, .22), t, pan)   # the rosette, then two more cheques
-# the flood: a storm of letters that grows, one tick per envelope that lands
-# the reports: a letter lands, then its strip prints, one tick per error (the 200+ strip runs off the page)
-for (t, n), pan in zip(T["STRIPS"], (-.45, 0, .45)):
-    place(thump(120, 50, .2, .5), t - .02, pan); dur = max(.9, n / 110)
-    for k in range(n): place(tick(1100 + rng.uniform(-80, 80), .06 + .03 * (n == 91)), t + dur * k / n, pan)
-place(swell(W["sampled"] - W["faster"] + .3, .22), W["faster"] - .3, 0)                 # faster than he can read
-for t in T["MORE"]: place(thump(150, 60, .1, .22), t, rng.uniform(-.7, .7)); [place(tick(900 + rng.uniform(0, 400), .04), t + q * .03, rng.uniform(-.7, .7)) for q in range(25)]
-# sampled: the desk fades, one page; the three errors circled
-place(swoosh(.9, .16, 300, 1600), W["sampled"] - .05); place(pencil(.35, .3), W["sampled"] + .3, -.3); place(pencil(.35, .26), W["sampled"] + .45, -.25); place(pencil(.35, .22), W["sampled"] + .6, -.2)
+# a badge of honour: pinned with a rosette, then two more cheques slide in
+for k, (t, pan) in enumerate(((W["badge"] + .25, 0), (W["badge"] + .7, -.5), (W["badge"] + 1.0, .5))): place(tick(1300 + 120 * k, .3), t, pan); place(marimba(NOTE[("G5", "B5", "D6")[k]], .9, .22), t, pan)
+place(swoosh(.6, .14, 300, 1800), W["ai"] - .35, 0)                                   # they drop away
+# the reports: one letter swells and bursts (91); another unrolls past 200
+F = T["FATT"]; place(thump(150, 60, .16, .4), F[0], -.2)
+place(rustle(.4, .3), F[1], -.2); place(rustle(.5, .4), F[2], -.2); place(thump(90, 40, .3, .6), F[3], -.2); place(rustle(1.0, .55), F[3], -.2)
+for t in T["SCROLLT"]: place(rustle(.35, .32), t, .4); place(tick(1100, .1), t, .4)
+# faster than he can read: the heap comes back, letters raining in
+place(swell(W["sampled"] - W["faster"] + .3, .22), W["faster"] - .3, 0)
+for k, t in enumerate(T["HEAP2T"][1:]): place(thump(110 - 10 * k, 45, .2, .45), t, 0); place(rustle(.5, .35), t, 0)
+for t in T["RAIN"]: place(tick(700 + rng.uniform(0, 500), .08), t, rng.uniform(-.7, .7))
+# sampled: one page lifts off the heap; the red pen circles the three errors
+place(swoosh(.9, .16, 300, 1600), W["sampled"] - .05)
+for i in range(3): place(pencil(.38, .3), W["sampled"] + .55 + i * .42, -.25 + .25 * i)
 # repeats: each letter lands on its line; the same three notes again and again; the rare one, a new note
 pitch = {3: NOTE["D5"], 7: NOTE["G4"] * 1.0, 11: NOTE["B4"]}
 for t, line in T["toy"]:
     if line == T["RARE"]: place(glock(NOTE["A6"], 1.2, .32), t, .3)
     else: place(marimba(pitch[line], .5, .2), t, .3); place(tick(1500, .1), t, .35)
 # the notice
-place(clank(.55), W["stopped"] + .75, 0)
+S_ = T["STAMPT"]; place(swoosh(.4, .18, 300, 1500), S_[1] - .1, 0); place(clank(.6), S_[2], 0); place(thump(80, 40, .3, .7), S_[2], 0)   # the stamp slams
 # the turn: the clean sheet rises; thirty failed tries click by; then one loop, a rising scale through all 27 points
 place(swoosh(1.0, .14, 250, 1400), W["yet"] + .05, 0)
 for k in range(1, 31): t = W["yet"] + .9 + (k / 30) * (T["LOOP"][0] - W["yet"] - 1.0); place(tick(900 - 8 * k, .12), t, .2 * np.sin(k))
