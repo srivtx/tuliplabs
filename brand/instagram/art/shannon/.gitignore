@@ -1,0 +1,6 @@
+# Large or not ours to publish: kept on disk only.
+# archive/: public-domain films from the Internet Archive (~900 MB). seq/: graded 24 fps frames cut from archive/ and veo/ (ffmpeg, see PLAN-shannon.md).
+# clips/: Interstellar frames from Netflix, not cleared.
+archive/
+seq/
+clips/

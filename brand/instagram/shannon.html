@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The next word · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* The Shannon reel, v1 (2026-12-11). A cinematic story reel: a black-and-white 1940s world where pink is the next word.
+   Plan, facts and sources: PLAN-shannon.md. The voice is the owner's clone (voice/shannon-take1.mp3, Eleven v4 s50 sim75),
+   and the picture is cut to its words (Whisper timings, R below, shifted by V0).
+   Pictures: the 1948 paper itself (art/shannon/paper, rendered from the BSTJ reprint); public-domain film (Bell Labs'
+   "Theseus" 1952 with the real Shannon, Prelinger: Safeguarding Military Information 1941, The Librarian 1947, operator
+   1949); ChatGPT stills (hands and objects only, no faces) moved by Veo 3.1 Lite in Flow, cropped so the Veo mark is gone;
+   two Interstellar (2014) frames from Netflix (NOT for posting until the owner clears it with Netflix).
+   setT(0…1) scrubs it for tools/instagram.py (async: it loads the frames it needs); ?s=<seconds> shows one moment. */
+:root{--pink:#ff6fb5;--cream:#f2ede2;--f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0b0b0a;color:var(--cream)}
+canvas{position:absolute;inset:0}
+.L{position:absolute;left:60px;right:60px;text-align:center;transform-origin:50% 0;opacity:0}
+.ln{display:block}
+.cap{font:400 72px/1.16 var(--f-serif);letter-spacing:0;color:var(--cream);text-shadow:0 2px 22px rgba(0,0,0,.7)}
+.cap i{color:var(--pink)}
+.mono{font:400 28px/1.5 var(--f-mono);color:#b9b2a4}
+.end{font:400 86px/1.12 var(--f-serif);letter-spacing:0}
+.end i{color:var(--pink)}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display);color:var(--cream)}
+.sig svg{width:42px;height:42px}
+</style>
+</head>
+<body>
+<section class="post" data-post="shannon">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div id="caps"></div>
+  <div class="L end" id="e1" style="top:720px"><span class="ln">The idea fit on paper.</span><span class="ln"><i>The labor didn't.</i></span></div>
+  <div class="L mono" id="e2" style="top:980px">send this to the friend who thinks<br>AI started with ChatGPT</div>
+  <div class="L" id="e3" style="top:1110px"><span class="sig" id="sig"></span></div>
+  <div class="L mono" id="e4" style="top:1730px;font-size:21px;color:#77716a">sources: C. E. Shannon, A Mathematical Theory of Communication, 1948 ·<br>J. Gleick, The Information · NYT, 2023 (the name, reportedly) ·<br>film: Bell Labs, 1952 · Prelinger Archives · Interstellar (2014)</div>
+</section>
+<script>
+// ---------- the clock: the voice's words (Whisper, take 1), in seconds ----------
+const V0 = 0.4;
+const R = { this: 0, made: .84, with: 1.16, book: 2.0, y48: 2.96, pick: 4.48, find: 5.54, copy: 7.46, repeat: 9.08, almost: 10.3,
+  english: 11.34, man: 12.34, shannon: 13.5, five: 14.84, over: 16.08, bell: 16.84, he: 17.88, turing: 18.3, their: 19.3, secret: 19.94,
+  talked: 20.66, machine: 21.82, think: 22.5, his: 23.34, founded: 24.92, info: 25.36, andput: 26.36, print: 27.8, bit: 28.84,
+  but: 29.52, wall: 30.22, going: 31.06, wrote: 32.04, labor: 32.76, enormous: 34.0, seventy: 35.4, machines: 36.96, didlabor: 37.68,
+  billions: 38.76, same: 40.34, what: 41.54, next: 41.74, one: 42.86, called: 43.52, claude: 43.76, reportedly: 45.24, after: 45.9, vend: 46.7 };
+const W = Object.fromEntries(Object.entries(R).map(([k, v]) => [k, v + V0]));
+const E = W.vend + .55;                 // the end card
+const DUR = 53.0;
+
+const CAPS = [
+  ["This sentence was made…", "<i>with a book.</i> In 1948.", [0, W.with]],
+  ["Pick <i>a word.</i>", [W.pick]],
+  ["Find it on <i>another page.</i>", [W.find]],
+  ["Copy <i>the word after it.</i>", [W.copy]],
+  ["<i>Repeat.</i>", [W.repeat]],
+  ["It almost sounds", "like <i>English.</i>", [W.almost, W.english - .3]],
+  ["The man behind it was", "<i>Claude Shannon.</i>", [W.man, W.shannon]],
+  ["Five years earlier,", "over tea at <i>Bell Labs,</i>", [W.five, W.over]],
+  ["he and <i>Alan Turing,</i>", "their war work secret,", [W.he, W.their]],
+  ["talked about whether", "<i>a machine could think.</i>", [W.talked, W.machine - .5]],
+  ["His 1948 paper founded", "<i>information theory,</i>", [W.his, W.founded]],
+  ["and put a new word in print:", "<i>bit.</i>", [W.andput, W.bit]],
+  ["But he <i>hit a wall.</i>", [W.but]],
+  ["Going further, he wrote:", "<i>“the labor involved</i>", "<i>becomes enormous.”</i>", [W.going, W.labor, W.labor + .55]],
+  ["Seventy-five years later,", "<i>machines did the labor.</i>", [W.seventy, W.machines]],
+  ["<i>Billions</i> of pages.", [W.billions]],
+  ["Same question:", "<i>what comes next?</i>", [W.same, W.what]],
+  ["One of them", "is called <i>Claude.</i>", [W.one, W.called]],
+  ["Reportedly,", "<i>after him.</i>", [W.reportedly, W.after]]];
+document.getElementById("caps").innerHTML = CAPS.map((c, k) => `<div class="L cap" id="k${k}" style="top:190px">${c.slice(0, -1).map((l) => `<span class="ln">${l}</span>`).join("")}</div>`).join("");
+
+// ---------- the sentence Shannon's book wrote (BSTJ 1948, §3, item 6), verbatim ----------
+const SENT = "THE HEAD AND IN FRONTAL ATTACK ON AN ENGLISH WRITER THAT THE CHARACTER OF THIS POINT IS THEREFORE ANOTHER METHOD FOR THE LETTERS THAT THE TIME OF WHO EVER TOLD THE PROBLEM FOR AN UNEXPECTED.".split(" ");
+const NA = 15, C0 = W.repeat + .62, CSTEP = .066;
+const TYPE = SENT.map((_, i) => i < 3 ? -1 : i < NA ? .25 + (i - 3) * .34 : C0 + .08 + (i - NA) * CSTEP);   // when each word lands
+const CL_T = [...Array(6)].map((_, i) => W.claude + .02 + i * .07);                                        // "Claude", letter by letter
+// the river: the paper's own prose, as if it were billions of pages
+const PROSE = "the fundamental problem of communication is that of reproducing at one point either exactly or approximately a message selected at another point frequently the messages have meaning that is they refer to or are correlated according to some system with certain physical or conceptual entities these semantic aspects of communication are irrelevant to the engineering problem the significant aspect is that the actual message is one selected from a set of possible messages the system must be designed to operate for each possible selection not just the one which will actually be chosen since this is unknown at the time of design ".split(" ").filter(Boolean);
+
+// ---------- assets ----------
+const N = { "bell-card": 96, shannon: 192, relays: 240, "secret-card": 120, writing: 192, "veo-coin": 190, "veo-flip": 190, "veo-pile": 190, "veo-tea": 190 };
+const STILL = { finger: "art/shannon/gen/sh-finger.png", page0: "art/shannon/paper/page0.png", page7: "art/shannon/paper/page7.png",
+  tessA: "art/shannon/clips/interstellar-tesseract-a-clean.jpg", tessB: "art/shannon/clips/interstellar-tesseract-b-clean.jpg" };
+const CACHE = new Map(); let COLLECT = null;
+function entry(url) { let e = CACHE.get(url); if (!e) { const im = new Image(); im.src = url; e = { im, ready: im.decode().catch(() => {}) }; CACHE.set(url, e);
+  if (CACHE.size > 260) for (const [k] of CACHE) { if (!Object.values(STILL).includes(k)) { CACHE.delete(k); break; } } } return e; }
+function F(url) { const e = entry(url); if (COLLECT) { COLLECT.push(e.ready); return null; } return e.im; }
+const SQ = (n, f) => F(`art/shannon/seq/${n}/${String(Math.max(0, Math.min(N[n] - 1, Math.floor(f))) + 1).padStart(4, "0")}.jpg`);
+
+// ---------- helpers ----------
+let x; const MAIN = document.getElementById("cv").getContext("2d"); x = MAIN;
+const OFF = document.createElement("canvas"); OFF.width = 1080; OFF.height = 1920; const OX = OFF.getContext("2d");
+const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - clamp(v)) ** 3, lerp = (a, b, t) => a + (b - a) * t;
+const ein = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; };
+const smooth = (v) => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
+const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+function cover(im, sc = 1, fx = .5, fy = .5, a = 1) {                                   // full-bleed, scaled about a focus
+  if (!im) return; const k = Math.max(1080 / im.naturalWidth, 1920 / im.naturalHeight) * sc, w = im.naturalWidth * k, h = im.naturalHeight * k;
+  x.globalAlpha = a; x.drawImage(im, (1080 - w) * fx, (1920 - h) * fy, w, h); x.globalAlpha = 1; }
+function windowed(im, top = 600, h = 810, sc = 1, a = 1) {                              // archival 4:3, full width, cropped by a gate
+  if (!im) return; x.save(); x.globalAlpha = a; x.beginPath(); x.rect(0, top, 1080, h); x.clip();
+  const w = 1080 * sc, hh = w * im.naturalHeight / im.naturalWidth; x.drawImage(im, 540 - w / 2, top + h / 2 - hh / 2, w, hh); x.restore(); }
+function mono(text, px, py, ink = "#b9b2a4", size = 28, align = "center", weight = 400, a = 1) { if (a <= 0) return;
+  x.globalAlpha = a; x.font = `${weight} ${size}px "IBM Plex Mono"`; x.fillStyle = ink; x.textAlign = align; x.textBaseline = "alphabetic"; x.fillText(text, px, py); x.textAlign = "left"; x.globalAlpha = 1; }
+const GRAINS = [...Array(6)].map((_, n) => { const c = document.createElement("canvas"); c.width = 540; c.height = 960; const g = c.getContext("2d"), d = g.createImageData(540, 960);
+  let sd = 11 + n * 977; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (r() + r() + r() - 1.5) * 70; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); return c; });
+const VIG = (() => { const c = document.createElement("canvas"); c.width = 1080; c.height = 1920; const g = c.getContext("2d");
+  const gr = g.createRadialGradient(540, 980, 380, 540, 980, 1220); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.62)"); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  const tp = g.createLinearGradient(0, 0, 0, 640); tp.addColorStop(0, "rgba(0,0,0,.78)"); tp.addColorStop(.55, "rgba(0,0,0,.42)"); tp.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = tp; g.fillRect(0, 0, 1080, 640);
+  return c; })();
+
+// ---------- the typed sentence ----------
+let LAY = null;
+function layout() { if (LAY) return LAY; x.font = '600 52px "IBM Plex Mono"'; const sp = x.measureText(" ").width, maxW = 900; let cx = 0, cy = 0; LAY = [];
+  for (const w of SENT) { const ww = x.measureText(w).width; if (cx > 0 && cx + ww > maxW) { cx = 0; cy += 80; } LAY.push([cx, cy, ww]); cx += ww + sp; }
+  LAY.h = cy + 80; return LAY; }
+function sentence(s, oy = 0, a = 1) {
+  const L = layout(), ox = 90, top = 990 - L.h / 2 + oy; let last = -1;
+  x.font = '600 52px "IBM Plex Mono"'; x.textBaseline = "alphabetic";
+  SENT.forEach((w, i) => { if (s < TYPE[i]) return; last = i; });
+  SENT.forEach((w, i) => { if (i > last) return; const [wx, wy] = L[i]; x.globalAlpha = a * (i === last ? 1 : .9); x.fillStyle = i === last ? "#ff6fb5" : "#f2ede2"; x.fillText(w, ox + wx, top + wy + 52); });
+  if (last >= 0) { const [wx, wy, ww] = L[last]; const blink = Math.floor(s * 2.4) % 2 === 0 || s - TYPE[last] < .4; if (blink) { x.globalAlpha = a; x.fillStyle = "#f2ede2"; x.fillRect(ox + wx + ww + 12, top + wy + 10, 27, 48); } }
+  x.globalAlpha = 1; }
+
+// ---------- the paper ----------
+const BOX = { title: [724, 451, 1721, 528], bits: [1656, 2353, 1724, 2402], tukey: [368, 2397, 561, 2450], labor: [1154, 549, 1759, 602] };
+function paper(im, cx, cy, k, sy = 1000, marks = []) {           // the page, with the camera on (cx, cy) at k screen px per page px
+  if (!im) return; const tx = (px) => 540 + (px - cx) * k, ty = (py) => sy + (py - cy) * k;
+  OX.setTransform(1, 0, 0, 1, 0, 0); OX.globalCompositeOperation = "source-over"; OX.fillStyle = "#0b0b0a"; OX.fillRect(0, 0, 1080, 1920);
+  OX.fillStyle = "#e6e1d6"; OX.fillRect(tx(0), ty(0), 2448 * k, 3168 * k);
+  OX.globalCompositeOperation = "multiply"; OX.drawImage(im, tx(0), ty(0), 2448 * k, 3168 * k);
+  for (const [b, p] of marks) { if (p <= 0) continue; OX.fillStyle = "rgba(255,111,181,.62)"; OX.fillRect(tx(b[0]) - 6, ty(b[1]) - 2, (tx(b[2]) - tx(b[0]) + 12) * clamp(p), ty(b[3]) - ty(b[1]) + 4); }
+  OX.globalCompositeOperation = "source-over";
+  x.filter = "blur(7px)"; x.drawImage(OFF, 0, 0); x.filter = "none";                     // shallow focus: only the line we read is sharp
+  for (const [d, al] of [[260, 1], [330, .55], [400, .25]]) { x.save(); x.globalAlpha = al; x.beginPath(); x.rect(0, sy - d, 1080, 2 * d); x.clip(); x.drawImage(OFF, 0, 0); x.restore(); }
+  const g = x.createLinearGradient(0, 0, 0, sy - 300); g.addColorStop(0, "rgba(8,8,7,.94)"); g.addColorStop(.6, "rgba(8,8,7,.7)"); g.addColorStop(1, "rgba(8,8,7,0)"); x.fillStyle = g; x.fillRect(0, 0, 1080, sy - 300);
+  return [tx, ty]; }
+
+// ---------- the river ----------
+function river(s, a) { if (a <= 0) return; const t = s - W.billions, v = 1500 * Math.exp(-Math.max(0, t) * .55) + 60, off = 900 * t - (1 - Math.exp(-.55 * Math.max(0, t))) / .55 * 0;
+  const scroll = (1500 / .55) * (1 - Math.exp(-.55 * Math.max(0, t))) + 60 * t; x.font = '400 30px "IBM Plex Mono"'; x.textBaseline = "alphabetic";
+  const LH = 50, first = Math.floor(scroll / LH);
+  for (let r = -1; r < 1920 / LH + 2; r++) { const li = first + r, y = r * LH - (scroll % LH) + 40; let cx = 40, wi = Math.floor(hash(li) * PROSE.length);
+    const hot = Math.floor(hash(li * 7.3 + Math.floor(s * 9)) * 9);
+    for (let k = 0; cx < 1060; k++) { const w = PROSE[(wi + k) % PROSE.length]; x.globalAlpha = a * (k === hot && li % 3 === 0 ? 1 : .34); x.fillStyle = k === hot && li % 3 === 0 ? "#ff6fb5" : "#f2ede2"; x.fillText(w, cx, y); cx += x.measureText(w + " ").width; } }
+  x.globalAlpha = 1; }
+
+// ---------- the shots ----------
+const CUTS = [];
+function shot(a, b, fn) { CUTS.push([a, b, fn]); }
+const fb = (s, a, b, s0 = 1, s1 = 1.06) => lerp(s0, s1, smooth((s - a) / (b - a)));
+shot(-1, W.pick, (s) => sentence(s));                                                                   // A: the hook
+shot(W.pick, W.find, (s) => cover(F(STILL.finger), fb(s, W.pick, W.find, 1.04, 1.12), .55, .45));     // pick a word
+shot(W.find, W.copy, (s) => cover(SQ("veo-flip", 20 + (s - W.find) * 24 * 1.25), 1.02));              // find it on another page
+shot(W.copy, W.repeat, (s) => cover(SQ("writing", 86 + (s - W.copy) * 24), fb(s, W.copy, W.repeat, 1, 1.05), .5, .55));   // copy the word after it
+shot(W.repeat, W.repeat + .3, (s) => cover(SQ("veo-flip", 120 + (s - W.repeat) * 40), 1.08));          // repeat
+shot(W.repeat + .3, C0, (s) => cover(SQ("writing", 140 + (s - W.repeat) * 30), 1.12, .5, .55));
+shot(C0, W.man, (s) => sentence(s, -10 * smooth((s - C0) / 2.5)));                                     // the sentence, finished
+shot(W.man, W.shannon, (s) => { windowed(SQ("shannon", 8 + (s - W.man) * 24)); label("Claude Shannon · Bell Labs film, 1952", s, W.man); });
+shot(W.shannon, W.five, (s) => { windowed(SQ("shannon", 102 + (s - W.shannon) * 24), 600, 810, fb(s, W.shannon, W.five, 1, 1.05)); label("Claude Shannon · Bell Labs film, 1952", s, W.man); });
+shot(W.five, W.over, (s) => { windowed(SQ("bell-card", 30 + (s - W.five) * 24)); label("Bell Labs, New York", s, W.five); });
+shot(W.over, W.their, (s) => {                                                                          // tea for two
+  const k = fb(s, W.over, W.their, 1, 1.04); x.save(); x.translate(540, 1060); x.scale(k, k); x.translate(-540, -1060);
+  cover(SQ("veo-tea", 10 + (s - W.over) * 24)); x.restore();
+  const p = (px) => 540 + (px - 540) * k, q = (py) => 1060 + (py - 1060) * k;
+  mono("Shannon", p(190), q(1232), "#f2ede2", 28, "center", 600, clamp((s - W.he) / .3) * .9);
+  mono("Turing", p(970), q(1232), "#f2ede2", 28, "center", 600, clamp((s - W.turing - .15) / .3) * .9);
+  mono("a reconstruction", 540, 1840, "#8d877d", 22, "center", 400, .8); });
+shot(W.their, W.talked, (s) => windowed(SQ("secret-card", 26 + (s - W.their) * 24), 223, 1474, fb(s, W.their, W.talked, 1.0, 1.05)));
+shot(W.talked, W.his, (s) => { windowed(SQ("relays", 50 + (s - W.talked) * 18), 600, 810, fb(s, W.talked, W.his, 1.02, 1.1)); label("Bell Labs, 1952", s, W.talked); });
+shot(W.his, W.andput, (s) => {                                                                          // the paper
+  const k = lerp(.86, .95, smooth((s - W.his) / 3)); paper(F(STILL.page0), 1222, 560, k, 960);
+  label("Bell System Technical Journal · July 1948", s, W.his, 1640, "#3a3630"); });
+shot(W.andput, W.bit, (s) => cover(SQ("veo-coin", 38 + (s - W.andput) * 24 * 1.45), 1.03));            // a coin: two sides
+shot(W.bit, W.but + .45, (s) => { const k = lerp(1.06, 1.12, smooth((s - W.bit) / 1.5));
+  paper(F(STILL.page0), 1500, 2378, k, 980, [[BOX.bits, (s - W.bit) / .25]]);
+  mono("binary digits → bits", 540, 1640, "#3a3630", 28, "center", 400, clamp((s - W.bit - .2) / .3)); });
+shot(W.but + .45, W.going, (s) => cover(SQ("veo-pile", 46 + (s - W.but) * 24), fb(s, W.but, W.going, 1.02, 1.07), .5, .5));
+shot(W.going, W.seventy, (s) => { const k = lerp(1.18, 1.32, smooth((s - W.going) / 4.3));
+  paper(F(STILL.page7), 1456, 560, k, 1060, [[BOX.labor, (s - W.labor) / (W.enormous + .45 - W.labor)]]);
+  label("Shannon, 1948 · §3", s, W.going, 1640, "#3a3630"); });
+shot(W.seventy, W.machines, (s) => { x.filter = "grayscale(1) contrast(1.15) brightness(1.1)"; cover(F(STILL.tessA), fb(s, W.seventy, W.machines, 1.0, 1.06), .5, .5); x.filter = "none"; });
+shot(W.machines, W.billions, (s) => { x.filter = "grayscale(1) contrast(1.15) brightness(1.1)"; cover(F(STILL.tessB), fb(s, W.machines, W.billions, 1.06, 1.0), .52, .5); x.filter = "none"; });
+shot(W.billions, W.reportedly + 4, (s) => {                                                               // the river, then one question
+  river(s, 1 - clamp((s - W.same) / .6));
+  const q = clamp((s - W.same + .1) / .45) * (1 - clamp((s - W.reportedly) / .4));
+  mono("…TOLD THE PROBLEM FOR AN", 540, 820, "#f2ede2", 44, "center", 600, q);
+  const typed = CL_T.filter((t) => s >= t).length, cw = 66, sx0 = 540 - 3 * cw;
+  if (s > W.same) { x.font = '600 110px "IBM Plex Mono"'; x.fillStyle = "#ff6fb5"; x.textBaseline = "alphabetic"; x.textAlign = "left";
+    "Claude".slice(0, typed).split("").forEach((ch, i) => { x.fillText(ch, sx0 + i * cw, 1000 + lerp(0, -40, smooth((s - W.reportedly) / .8))); });
+    const blink = Math.floor(s * 2.2) % 2 === 0 && typed < 6 ? 1 : 0, ca = clamp((s - W.same - .2) / .3) * blink;
+    if (ca > 0) { x.globalAlpha = ca; x.fillRect(sx0 + typed * cw + 4, 1000 - 82, 46, 92); x.globalAlpha = 1; } }
+  const fr = clamp((s - W.reportedly - .1) / .7); if (fr > 0) { windowed(SQ("shannon", 121), 1080, 600, lerp(1.04, 1, fr), fr); mono("Claude Shannon, 1916–2001", 540, 1740, "#b9b2a4", 26, "center", 400, fr); } });
+function label(t, s, a, y = 1478, ink = "#b9b2a4") { mono(t, 540, y, ink, 26, "center", 400, clamp((s - a - .25) / .3)); }
+
+// ---------- draw ----------
+let LOGOP;
+function draw(s) {
+  x = MAIN; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.fillStyle = "#0b0b0a"; x.fillRect(0, 0, 1080, 1920);
+  const fi = Math.floor(s * 24), wx = (hash(fi) - .5) * 2.4, wy = (hash(fi + .5) - .5) * 2.4;       // gate weave
+  x.save(); x.translate(wx, wy);
+  for (const [a, b, fn] of CUTS) if (s >= a && s < b) { fn(s); break; }
+  x.restore();
+  // the film: grain, a little flicker, the lens
+  if (!COLLECT) { x.globalCompositeOperation = "overlay"; x.globalAlpha = .55; x.drawImage(GRAINS[Math.floor(s * 12) % 6], 0, 0, 1080, 1920); x.globalCompositeOperation = "source-over";
+    x.globalAlpha = .025 + .035 * hash(Math.floor(s * 12) * 3.1); x.fillStyle = "#000"; x.fillRect(0, 0, 1080, 1920); x.globalAlpha = 1; x.drawImage(VIG, 0, 0); }
+  // the end
+  const nt = smooth((s - E) / .7);
+  if (nt > 0) { x.globalAlpha = nt; x.fillStyle = "#0d0c0b"; x.fillRect(0, 0, 1080, 1920); x.globalAlpha = 1; }
+  const [bx, by] = beeAt(s); if (bx > -100) bee(bx, by, 7, s);
+  // the words
+  CAPS.forEach((c, k) => lines(`k${k}`, s, c[c.length - 1], k < CAPS.length - 1 ? CAPS[k + 1][CAPS[k + 1].length - 1][0] : E + .1));
+  lines("e1", s, [E + .45, E + .95], DUR + 1); show("e2", clamp((s - E - 1.8) / .4)); show("e3", clamp((s - E - 2.1) / .4)); show("e4", .85 * clamp((s - E - 2.3) / .5));
+}
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO.map((r, y) => [...r].map((c, xx) => c === "." ? "" : `<rect x="${xx}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
+function rows(Rr, pal, px, py, Pp) { Rr.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c]; x.fillRect(Math.round(px + i * Pp), Math.round(py + j * Pp), Pp, Pp); })); }
+const bee = (bx, by, Pp, s) => rows(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bx - 4.5 * Pp, by - 3.5 * Pp, Pp);
+function beeAt(s) { const t0 = E + 1.9, t1 = E + 3.1; if (s < t0) return [-200, 0]; const [lx, ly] = logoAt(), q = ein((s - t0) / (t1 - t0));
+  return [lerp(-60, lx, q), lerp(1380, ly, q) - Math.sin(q * Math.PI) * 140 + Math.sin(s * 3) * 4 * (q >= 1 ? .5 : 1)]; }
+function logoAt() { const r = document.getElementById("sig").getBoundingClientRect(), pr = document.querySelector(".post").getBoundingClientRect();
+  if (!r.width) return [720, 1140]; return [r.right - pr.left + 56, r.top - pr.top + r.height / 2 - 4]; }
+function show(id, o) { document.getElementById(id).style.opacity = o; }
+function lines(id, s, ts, b) {                                                          // each line arrives as it's said; together out
+  const e = document.getElementById(id), out = clamp((s - b + .16) / .16), on = s >= ts[0] - .001 && s < b;
+  e.style.opacity = on ? 1 - out : 0; e.style.transform = `translateY(${-12 * ease(out)}px)`;
+  [...e.children].forEach((ln, k) => { const t0 = ts[Math.min(k, ts.length - 1)], p = t0 <= 0 ? 1 : ease((s - t0 + .08) / .32); ln.style.opacity = p; ln.style.transform = `translateY(${(1 - p) * 18}px)`; });
+}
+async function render(s) { COLLECT = []; draw(s); const ps = COLLECT; COLLECT = null; await Promise.all(ps); draw(s); }
+window.setT = (t) => render(t * DUR);
+window.TIMES = { W, E, DUR, TYPE: TYPE.filter((t) => t > 0), CLAUDE: CL_T, CUTS: CUTS.map((c) => c[0]).filter((t) => t > 0) };
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+Promise.all(["400 30px \"IBM Plex Mono\"", "600 30px \"IBM Plex Mono\"", "400 72px \"Instrument Serif\"", "italic 400 72px \"Instrument Serif\"", "700 34px \"Pixelify Sans\""].map((f) => document.fonts.load(f))
+  .concat(Object.values(STILL).map((u) => entry(u).ready))).then(() => document.fonts.ready)
+  .then(() => { const e = document.getElementById("e3"); e.style.opacity = 1; LOGOP = null; logoAt(); e.style.opacity = 0; return render(+(q.get("s") ?? 0)); })
+  .then(() => { window.__READY = true; });
+</script>
+</body>
+</html>
