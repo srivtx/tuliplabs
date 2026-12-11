@@ -1,0 +1,72 @@
+# Day 6 / 455: money, how it all started (a fun one)
+
+## 1. The owner's brief (2026-12-12)
+Money and crypto, "how it all started". We've been getting too serious: this one needs FUN and a fun beat. Study
+Kon Abhinav's money reel (Da2tCdfxI-r, ~32k likes) and his Dhan reel (Db3ZZCERLpY), beat them. Keep last round's
+lessons: not too fast (the Day 5 v2 voice was 219 wpm), breaths at every sentence, music over effects.
+
+## 2. The references, measured
+| reel | format | pace | look | sound |
+|---|---|---|---|---|
+| Da2tCdfxI-r "money's glow-up" (31,954 likes, 187 comments) | 4:3 landscape 1440x1080, 44.8 s, 60 cuts (0.75 s/shot) | ~155 wpm, first person, conversational | pale mint paper; real objects cut out and dropped on the paper (a coin, a note, a card, a QR code), one at a time on the beat; flat-lay collage of things money buys; small one-word captions low centre; ONE big bold punch word per beat ("Ridiculous" yellow over blurred metro, "TRUST" red on black, "that's it" red on paper) | a steady upbeat bed ~136 bpm, only 8 dB under the voice, all the way through (demucs split) |
+| Db3ZZCERLpY "Dhan ki bhasha" (3,618 likes) | 4:3, 56 s, 97 cuts (0.58 s/shot) | ~150 wpm | yellow/red retro poster frames, sunburst cutouts, photos in white borders, huge words over footage ("Hero cut", "Mumbai", "Every wedding") | music 22 dB under: voice only |
+What makes the first one fun: relatable first-person jokes ("that's it", "Ridiculous"), objects landing on the beat,
+and a beat that never stops. The second is pretty but quieter: it got a tenth of the likes.
+
+## 3. The story (true; sources below)
+- 22 May 2010: Laszlo Hanyecz (Florida) paid 10,000 BTC for two pizzas (Bitcointalk; Jeremy Sturdivant took the deal).
+- Bitcoin first passed $100,000 in early December 2024: 10,000 BTC ≈ $1 billion.
+- 2018, Cointelegraph: "You know, I don't regret it."
+- Yap (Micronesia): rai, stone wheels (some taller than a person) quarried on Palau; too heavy to move, so ownership
+  changes by agreement and the stone stays put. A stone lost at sea in transport was still credited to its owners
+  (NPR Planet Money "Stone money under the sea", 2011; Smithsonian; Penn Museum).
+- 3 Jan 2009: Bitcoin's first block quotes The Times: "Chancellor on brink of second bailout for banks".
+- A blockchain: each block carries the hash of the block before it; thousands of nodes keep a copy (a linked list
+  of hashes). Satoshi Nakamoto: identity unknown.
+
+## 4. v1 rejected (2026-12-12): "looks like AI, nothing like on level"
+One cream page for 60 s, drawn cards and handwriting as stand-ins, flat blue water, too few real pictures, every object
+big and centred. The references change WORLD every sentence; v1 never did.
+
+## 5. The grammar, measured frame by frame (Kon Da2tCdfxI-r, Dhan Db3ZZCERLpY)
+Backgrounds rotate: pale paper -> full-bleed footage -> black -> yellow -> red -> paper. Never two sentences on one.
+- Paper + ONE small hero object (a coin, a note, a card), ~15 % of the frame, dead centre, a soft real shadow, lots of
+  air; the caption sits low, small bold sans, one word in serif italic ("money has had the *craziest* glow up").
+- Full-bleed real footage, graded muted/filmic, a tiny white caption low; or ONE huge word in cream across it
+  (crowd + "Because", "Count"), or retro 3D lettering in yellow with a script line under it ("Bollywood / sold us love").
+- Black + real objects falling/tumbling in 3D (coins, cards), half off the edges.
+- Black + one huge red word ("TRUST"), or a phone/object small in the middle.
+- Yellow + a cut-out photo of people in front of a red sunburst.
+- Red + a 3x3 grid of tiny video tiles popping in one by one, which merge into one picture cut by the grid lines.
+- Split screen: a photo on one half, a red panel with stacked big type ("tution / *teacher* / sold fear.") and
+  hand-drawn red stars stuck around the subject.
+- Paper with small video thumbnails scattered like a constellation, popping in ("we have been surrounded").
+- A dense flat-lay of cut-out products that slides; one card gets swapped in ("Trust me I'll pay you later").
+- An object travelling across paper (a plane) with soft clouds.
+Cuts ~0.75 s; one word on screen at a time in the low caption; music continuous.
+
+## 6. v2 shot list (one world per sentence)
+1  May 2010.                       FOOTAGE  pizza cheese pull, slow, warm grade; tiny caption
+2  A guy in Florida buys two pizzas YELLOW  red sunburst, two pizza cut-outs pop in front of it
+3  for 10,000 bitcoin.             BLACK    real coins tumbling/falling in 3D, motion blur, off the edges
+4  December 2024? ...billion       SPLIT    pizza footage top, red panel below: the counter in stacked type; then
+                                   FOOTAGE  "BILLION" retro 3D yellow over pizza footage, script "for two pizzas"
+5  So what even is money?          PAPER    one small old coin, centred, air; "*money?*" italic
+6  Meet Yap. Their money?          FOOTAGE  island aerial, huge cream "Yap." left aligned
+7  Giant stone wheels... people.   RED      3x3 grid of real rai photos popping in -> merge into the 1932 photo
+8  Too heavy to move.              PAPER    the stone cut-out alone, it shudders, doesn't move; red "nope."
+9  So when you paid... owned it.   SPLIT    photo of a house with stones | yellow panel "the stone / *just* / stayed."
+                                   PAPER    tiny video tiles of people scattered, popping in: "everyone remembered"
+10 One even sank at sea.           FOOTAGE  underwater, the stone cut-out sinking with real bubbles
+   Still counted.                  BLACK    huge red "STILL COUNTED."
+11 Imagine your bank... underwater FOOTAGE  bank columns, b&w, huge cream words one at a time
+12 Money was never the stone...    PAPER    a real ledger photo, small; "the *list*"
+13 2009. Satoshi... into code.     BLACK    "2009" -> YELLOW sunburst with a "?" silhouette -> FOOTAGE code on a screen
+14 Each page... everything breaks  PAPER    three real paper slips with real ink thumbprints linked; one changes, red
+                                   BLACK    "BREAKS."
+15 Thousands of computers...       RED      grid of server/computer video tiles filling in -> "BLOCKCHAIN"
+16 Basically a linked list...      PAPER    the three slips small; BLACK red "TRUST ISSUES."
+17 And page one?... Subtle.        FOOTAGE  newspaper press; PAPER the headline typed on a newsprint strip; "subtle."
+18 The pizza guy? No regrets.      FOOTAGE  someone enjoying pizza, retro 3D yellow "No regrets."
+19 Honestly? Fair. He got pizza.   YELLOW   sunburst + the pizza with a slice missing (echo of shot 2)
+20 end card                        PAPER
