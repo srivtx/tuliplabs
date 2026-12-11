@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The next word, v3 · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* The Shannon reel, v3 (2026-12-11): v2 plus the goosebump pass. v2 (shannon-v2.html) and v1 stay as they are.
+   The owner on v2: "still its not giving the goose bump or camera thing". So v3 adds:
+   - the voice is opened up in three places (moved, not regenerated) so the music can speak: a breath and a DROP before
+     "Seventy-five years later", a longer white-out, and room for Claude's mark;
+   - the rush is cut on the Oppenheimer climax's beat (half a beat = 0.691 s, counted from the drop);
+   - "Billions of pages" is a pull-back: from one word on Shannon's page out into a sea of pages (powers of ten);
+   - real motion blur (sub-frames averaged across a 180° shutter) on every fast move, speed ramps, light sweeps and a
+     flare at the world changes;
+   - Claude's mark is claude.ai's own spark path (art/shannon/claude-mark.json), measured as a silhouette and animated
+     ray by ray: the rays grow out clockwise with a spring, ripple while it "thinks", and settle into the exact mark.
+   v2's notes follow.
+   The Shannon reel, v2 (2026-12-11). v1 is shannon.html and stays as it is.
+   The owner's notes on v1, and on Gemini's v5 (gemini/shannon/shannon-v5.html, whose footage and real sound effects we
+   copied into art/shannon/seq/g-*, comp/ and sfx/):
+   - it must feel like a big director: a blast at frame 0, an edit that speeds up into a dead stop, the world
+     changing act by act, real camera moves;
+   - more cuts, and compositing: one object stays while the background changes;
+   - blur blended properly;
+   - captions arrive word by word, with key words on a yellow marker;
+   - Claude in Claude's own orange, with its spark animating the way Claude's does;
+   - no labels by the teacups;
+   - the "…TOLD THE PROBLEM FOR AN" line must not look AI;
+   - the "pick a word" highlighter sits exactly on the word.
+   So: the typewriter sheet is the stage (typed by the hook, the method, the payoff); archive fills the frame over a
+   blurred copy of itself; Claude Code's spinner turns into Claude's spark.
+   The clock: Whisper word times (voice/shannon-take1-words.json) + V0; "Reportedly"/"after" are re-timed from the
+   waveform (Whisper had them 0.4 s late). setT(0…1) is async; ?s=<seconds> shows one moment. */
+:root{--pink:#ff6fb5;--claude:#D97757;--cream:#f2ede2;--mark:#FFD84D;--f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0a0a09;color:var(--cream)}
+canvas{position:absolute;inset:0}
+.L{position:absolute;left:70px;right:70px;text-align:center;opacity:0}
+.cap{top:196px;font:400 74px/1.18 var(--f-serif);letter-spacing:0;color:var(--cream)}
+.cap .ln{display:block}
+.cap .w{display:inline-block;opacity:0;text-shadow:0 2px 20px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.6)}
+.cap .mk{display:inline;padding:0 .14em;margin:0 -.06em;border-radius:.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 58%/0% 76%}
+.cap .mk .w{text-shadow:none}
+.cap .cl{color:var(--claude)}
+.mono{font:400 28px/1.5 var(--f-mono);color:#b9b2a4}
+.end{font:400 86px/1.12 var(--f-serif);letter-spacing:0}
+.end i{color:var(--pink)}
+.end .ln{display:block}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display);color:var(--cream)}
+.sig svg{width:42px;height:42px}
+</style>
+</head>
+<body>
+<section class="post" data-post="shannon-v3">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div id="caps"></div>
+  <div class="L end" id="e1" style="top:720px"><span class="ln">The idea fit on paper.</span><span class="ln"><i>The labor didn't.</i></span></div>
+  <div class="L mono" id="e2" style="top:980px">send this to the friend who thinks<br>AI started with ChatGPT</div>
+  <div class="L" id="e3" style="top:1110px"><span class="sig" id="sig"></span></div>
+  <div class="L mono" id="e4" style="top:1730px;font-size:21px;color:#77716a">sources: C. E. Shannon, A Mathematical Theory of Communication, 1948 ·<br>J. Gleick, The Information · NYT, 2023 (the name, reportedly) ·<br>film: Bell Labs 1952 · Prelinger Archives · Interstellar (2014)</div>
+</section>
+<script>
+const V0 = 0.4;
+let WT = [];                                   // word start times (s), filled from the Whisper JSON at load
+const FIX = { 107: 45.23, 108: 46.35, 109: 46.56 };   // re-timed from the waveform (voice time)
+// named moments (absolute seconds); the same numbers as the word list, kept here so the shot list reads
+const T = { this: .4, made: 1.24, with: 1.56, book: 2.4, y48: 3.36, pick: 4.88, find: 5.94, another: 6.64, copy: 7.86, after: 8.5,
+  repeat: 9.48, almost: 10.7, english: 11.74, man: 12.74, shannon: 13.9, five: 15.24, over: 16.48, bell: 17.24, he: 18.28, alan: 18.7,
+  their: 19.7, secret: 20.34, talked: 21.06, machine: 22.0, think: 22.9, his: 23.74, founded: 25.32, info: 25.76, andput: 26.76,
+  print: 28.2, bit: 29.24, but: 29.92, wall: 30.62, going: 31.46, labor: 33.16, becomes: 33.96, enormous: 34.4, seventy: 35.8,
+  machines: 37.36, billions: 39.16, same: 40.74, what: 41.94, next: 42.14, one: 43.26, called: 43.92, claude: 44.16,
+  reportedly: 45.23, after2: 46.35, vend: 46.95 };
+// v3: room in the voice take, at silences measured in the waveform: [voice time, seconds]
+const GAPS = [[35.5, 1.7], [42.82, 1.0], [44.85, 0.8]];
+const R = (u) => u + GAPS.reduce((a, [g, L]) => a + (u > g ? L : 0), 0);   // voice time -> reel time
+for (const k in T) T[k] = R(T[k]);
+const DUR = R(53.0), CUT = R(43.22), E = R(47.4);       // the music's dead stop; the end card
+const DROP = 35.5 + .43, WHITE = R(42.62), SHEET_T = R(43.50), LOCK = R(44.62);
+const HB = .691;                                         // half a beat of the Oppenheimer climax
+const HIDE = [[DROP, T.seventy - .02], [LOCK, T.reportedly - .02]];   // no captions on the drop or on Claude's mark
+
+// ---------- captions: lines of word indices; mk = phrases on the yellow marker ----------
+const SHOW = { 3: "made…", 8: "1948.", 11: "word.", 16: "page.", 21: "it.", 22: "Repeat.", 59: "1948", 63: "theory,", 70: "print:",
+  81: "“the", 85: "enormous.”", 86: "Seventy-five", 97: "question:", 98: "what", 106: "Claude.", 107: "Reportedly,", 12: "Find", 17: "Copy" };
+const CAPS = [
+  { L: [[0, 1, 2, 3], [4, 5, 6, 7, 8]], mk: [[4, 5, 6], [8]] },
+  { L: [[9, 10, 11]], mk: [[10, 11]] },
+  { L: [[12, 13, 14, 15, 16]], mk: [[15, 16]] },
+  { L: [[17, 18, 19, 20, 21]], mk: [[18, 19, 20, 21]] },
+  { L: [[22]], mk: [[22]] },
+  { L: [[23, 24, 25], [26, 27]], mk: [[27]] },
+  { L: [[28, 29, 30, 31, 32], [33, 34]], mk: [[33, 34]] },
+  { L: [[35, 36, 37], [38, 39, 40, 41, 42]], mk: [[41, 42]] },
+  { L: [[43, 44, 45, 46], [47, 48, 49, 50]], mk: [[45, 46], [50]] },
+  { L: [[51, 52, 53], [54, 55, 56, 57]], mk: [[55, 56, 57]] },
+  { L: [[58, 59, 60, 61], [62, 63]], mk: [[62, 63]] },
+  { L: [[64, 65, 66, 67, 68, 69, 70], [71]], mk: [[71]] },
+  { L: [[72, 73, 74, 75, 76]], mk: [[74, 75, 76]] },
+  { L: [[77, 78, 79, 80], [81, 82, 83], [84, 85]], mk: [[84, 85]] },
+  { L: [[86, 87, 88], [89, 90, 91, 92]], mk: [[89]] },
+  { L: [[93, 94, 95]], mk: [[93]] },
+  { L: [[96, 97], [98, 99, 100]], mk: [[98, 99, 100]] },
+  { L: [[101, 102, 103], [104, 105, 106]], mk: [], cl: [106] },
+  { L: [[107], [108, 109]], mk: [[108, 109]] }];
+let WORDS = [];
+function buildCaps() {
+  document.getElementById("caps").innerHTML = CAPS.map((c, k) => `<div class="L cap" id="k${k}">${c.L.map((ln) => {
+    let h = "", i = 0;
+    while (i < ln.length) { const g = c.mk.find((m) => m[0] === ln[i]);
+      if (g) { const run = ln.slice(i, i + g.length); h += `<span class="mk" data-g="${run.join(",")}">${run.map((j) => wd(j, c)).join(" ")}</span> `; i += g.length; }
+      else { h += wd(ln[i], c) + " "; i++; } }
+    return `<span class="ln">${h.trim()}</span>`; }).join("")}</div>`).join("");
+}
+function wd(j, c) { return `<span class="w${c.cl && c.cl.includes(j) ? " cl" : ""}" data-i="${j}">${SHOW[j] ?? WORDS[j]}</span>`; }
+
+// ---------- assets ----------
+const N = {};
+const STILL = { finger: "art/shannon/gen/sh-finger.png", tw: "art/shannon/gen/sh-typewriter.png", book: "art/shannon/gen/sh-book.png",
+  page0: "art/shannon/paper/page0.png", page7: "art/shannon/paper/page7.png", fgBook: "art/shannon/comp/fg-book-open.png",
+  fgMouse: "art/shannon/comp/fg-mouse-hand.png" };
+const SEQN = { "bell-card": 96, shannon: 192, relays: 240, dial: 120, relays2: 192, "secret-card": 120, doorway: 192, writing: 192, "veo-coin": 190,
+  "veo-pile": 190, "veo-tea": 190, "g-ibm-hall": 109, "g-ibm-printer": 108, "g-ibm-racks": 96, "g-ibm-switches": 97, "g-mouse-hand": 109,
+  "g-mouse-maze": 192, "g-pages-fan": 108, "g-pages-fly": 121, "g-press-rollers": 109, "g-press-run": 72, "g-tesseract-live": 60,
+  "g-type-hands": 132, "g-yt-bookflip": 120, "g-yt-bookglow": 144, "g-yt-typebars": 192 };
+const CACHE = new Map(); let COLLECT = null;
+function entry(url) { let e = CACHE.get(url); if (!e) { const im = new Image(); im.src = url; e = { im, ready: im.decode().catch(() => {}) }; CACHE.set(url, e);
+  if (CACHE.size > 320) for (const [k] of CACHE) { if (!Object.values(STILL).includes(k)) { CACHE.delete(k); break; } } } return e; }
+function F(url) { const e = entry(url); if (COLLECT) { COLLECT.push(e.ready); return null; } return e.im; }
+const SQ = (n, f) => F(`art/shannon/seq/${n}/${String(Math.max(0, Math.min(SEQN[n] - 1, Math.floor(f))) + 1).padStart(4, "0")}.jpg`);
+
+// ---------- canvases and helpers ----------
+const mk = () => { const c = document.createElement("canvas"); c.width = 1080; c.height = 1920; return c; };
+const MAINC = document.getElementById("cv"), MAIN = MAINC.getContext("2d");
+const POOL = []; let used = 0;
+let x = MAIN;
+function layer(fn) {                                   // draw fn into a fresh offscreen canvas (one per call, per frame); returns it
+  if (used >= POOL.length) POOL.push(mk()); const c = POOL[used++], g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.filter = "none";
+  g.clearRect(0, 0, 1080, 1920); const keep = x; x = g; fn(); x = keep; return c; }
+const clamp = (v) => Math.min(1, Math.max(0, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (v) => 1 - (1 - clamp(v)) ** 3;
+const ein = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; };
+const smooth = (v) => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
+const expo = (v) => { v = clamp(v); return v >= 1 ? 1 : 1 - 2 ** (-10 * v); };
+const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const prog = (s, a, b) => clamp((s - a) / (b - a));
+
+// a picture, either covering the frame or fitted over a blurred copy of itself (no dead black around archive)
+function plate(im, o = {}) {
+  if (!im) return; const iw = im.naturalWidth, ih = im.naturalHeight, sc = o.sc ?? 1, fx = o.fx ?? .5, fy = o.fy ?? .5, cy = o.cy ?? 980;
+  if (o.cover) { const k = Math.max(1080 / iw, 1920 / ih) * sc, w = iw * k, h = ih * k;
+    const X = Math.min(0, Math.max(1080 - w, 540 - fx * w)), Y = Math.min(0, Math.max(1920 - h, cy - fy * h)); x.drawImage(im, X, Y, w, h); return; }
+  const kc = Math.max(1080 / iw, 1920 / ih) * 1.12;
+  if (!o.nofill) { x.save(); x.filter = `blur(${o.fb ?? 30}px) brightness(${o.fbb ?? .42})`; x.drawImage(im, 540 - iw * kc / 2, 960 - ih * kc / 2, iw * kc, ih * kc); x.restore(); }
+  const k = 1080 / iw * sc, w = iw * k, h = ih * k; const X = w >= 1080 ? Math.min(0, Math.max(1080 - w, 540 - fx * w)) : 540 - w / 2, Y = cy - fy * h, f = o.feather ?? 140;
+  const c = layer(() => { x.drawImage(im, X, Y, w, h); x.globalCompositeOperation = "destination-in";
+    const g = x.createLinearGradient(0, Y, 0, Y + h); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(Math.min(.45, f / h), "#000"); g.addColorStop(Math.max(.55, 1 - f / h), "#000"); g.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = g; x.fillRect(0, 0, 1080, 1920); });
+  x.drawImage(c, 0, 0); }
+// depth of field: the whole shot blurred, then the sharp shot through a soft mask (radial, or a horizontal band)
+function dof(fn, m) {
+  const c = layer(fn); x.save(); x.filter = `blur(${m.r ?? 14}px)`; x.drawImage(c, 0, 0); x.restore();
+  const sh = layer(() => { x.drawImage(c, 0, 0); x.globalCompositeOperation = "destination-in"; let g;
+    if (m.band) { const [y0, y1, f] = m.band; g = x.createLinearGradient(0, y0 - f, 0, y1 + f); const H = y1 - y0 + 2 * f;
+      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(f / H, "#000"); g.addColorStop(1 - f / H, "#000"); g.addColorStop(1, "rgba(0,0,0,0)"); }
+    else { g = x.createRadialGradient(m.x, m.y, m.r0 ?? 60, m.x, m.y, m.r1 ?? 420); g.addColorStop(0, "#000"); g.addColorStop(1, "rgba(0,0,0,0)"); }
+    x.fillStyle = g; x.fillRect(0, 0, 1080, 1920); });
+  x.drawImage(sh, 0, 0); }
+// a camera over "still space" (the 1080×1920 frame of a generated still)
+function cam(fx, fy, sc, fn) { if (sc >= 1) { fx = Math.min(1080 - 540 / sc, Math.max(540 / sc, fx)); fy = Math.min(1919 - 960 / sc, Math.max(960 / sc, fy)); }
+  x.save(); x.translate(540, 960); x.scale(sc, sc); x.translate(-fx, -fy); fn(); x.restore(); return [(px) => 540 + (px - fx) * sc, (py) => 960 + (py - fy) * sc]; }
+function mono(text, px, py, ink = "#b9b2a4", size = 26, align = "center", weight = 400, a = 1) { if (a <= 0) return;
+  x.globalAlpha = a; x.font = `${weight} ${size}px "IBM Plex Mono"`; x.fillStyle = ink; x.textAlign = align; x.textBaseline = "alphabetic"; x.fillText(text, px, py); x.textAlign = "left"; x.globalAlpha = 1; }
+const GRAINS = [...Array(6)].map((_, n) => { const c = document.createElement("canvas"); c.width = 540; c.height = 960; const g = c.getContext("2d"), d = g.createImageData(540, 960);
+  let sd = 11 + n * 977; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (r() + r() + r() - 1.5) * 70; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); return c; });
+const VIG = (() => { const c = mk(), g = c.getContext("2d");
+  const gr = g.createRadialGradient(540, 980, 360, 540, 980, 1240); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.66)"); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  const tp = g.createLinearGradient(0, 0, 0, 660); tp.addColorStop(0, "rgba(0,0,0,.8)"); tp.addColorStop(.5, "rgba(0,0,0,.45)"); tp.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = tp; g.fillRect(0, 0, 1080, 660);
+  return c; })();
+
+// ---------- the typewriter sheet: Shannon's sentence, typed onto real paper ----------
+const SENT = "THE HEAD AND IN FRONTAL ATTACK ON AN ENGLISH WRITER THAT THE CHARACTER OF THIS POINT IS THEREFORE ANOTHER METHOD FOR THE LETTERS THAT THE TIME OF WHO EVER TOLD THE PROBLEM FOR AN UNEXPECTED.".split(" ");
+const TYPE = SENT.map((_, i) => i < 6 ? 1.30 + i * .18 : i < 15 ? 3.56 + (i - 6) * .135 : i < 18 ? 8.76 + (i - 15) * .24 : 10.44 + (i - 18) * .056);
+const CL = [...Array(6)].map((_, i) => T.claude + .03 + i * .075);     // "Claude", key by key
+const SHEET = { x0: 262, y0: 470, lh: 41, size: 27, maxW: 560 };
+let SLAY = null;
+function sheetLayout() { if (SLAY) return SLAY; x.font = `600 ${SHEET.size}px "IBM Plex Mono"`; const sp = x.measureText(" ").width; let cx = 0, cy = 0; SLAY = [];
+  for (const w of SENT) { const ww = x.measureText(w).width; if (cx > 0 && cx + ww > SHEET.maxW) { cx = 0; cy += SHEET.lh; } SLAY.push([SHEET.x0 + cx, SHEET.y0 + cy, ww]); cx += ww + sp; }
+  SLAY.sp = sp; return SLAY; }
+// ink on paper: each letter a little uneven, as a real typebar leaves it; the newest word in the ribbon's pink
+function sheetText(s, upto, o = {}) {
+  const L = sheetLayout(); let last = -1; SENT.forEach((w, i) => { if (i < upto && s >= TYPE[i]) last = i; }); if (o.all) last = upto - 1;
+  x.save(); x.globalCompositeOperation = "multiply"; x.font = `600 ${SHEET.size}px "IBM Plex Mono"`; x.textBaseline = "alphabetic";
+  const cw = x.measureText("M").width;
+  for (let i = 0; i <= last; i++) { const [wx, wy] = L[i], newest = i === last && !o.all && !o.noPink;
+    [...SENT[i]].forEach((ch, k) => { const hh = hash(i * 31 + k * 7.7); x.globalAlpha = .78 + .22 * hh; x.fillStyle = newest ? "#e2559c" : "#1d1a17";
+      x.fillText(ch, wx + k * cw + (hh - .5) * .8, wy + (hash(i * 13 + k) - .5) * 1.4); }); }
+  x.restore(); x.globalAlpha = 1;
+  const [lx, ly, lw] = last >= 0 ? L[last] : [SHEET.x0 - L.sp, SHEET.y0, 0];
+  return { cx: lx + lw + L.sp, cy: ly, last }; }
+function caret(px, py, s, col = "#1d1a17", a = 1) { if (Math.floor(s * 2.4) % 2 || a <= 0) return; x.globalAlpha = a * .85; x.fillStyle = col; x.fillRect(px, py - SHEET.size * .78, SHEET.size * .55, SHEET.size * .95); x.globalAlpha = 1; }
+// a shot of the typewriter: the still, the typed sheet, the camera on the line being typed
+function typewriter(s, upto, o = {}) {
+  const im = F(STILL.tw); const L = sheetLayout(); const live = (() => { let last = -1; SENT.forEach((w, i) => { if (i < upto && s >= TYPE[i]) last = i; }); return last; })();
+  const [lx, ly, lw] = live >= 0 ? L[live] : [SHEET.x0, SHEET.y0, 0];
+  const jolt = o.jolt === false ? 0 : (() => { let j = 0; TYPE.forEach((t, i) => { if (i < upto) j += Math.max(0, 1 - (s - t) / .06) * (s >= t ? 1 : 0); }); return j; })();
+  const sc = o.sc ?? 2.4, vw = 1080 / sc, fx = o.fx ?? Math.max(SHEET.x0 - 34 + vw / 2, lx + lw + L.sp + 60 - vw / 2), fy = (o.fy ?? ly - 30) + jolt * 1.6;
+  const draw = () => cam(fx, fy, sc, () => { if (im) x.drawImage(im, 0, 0, 1080, 1919); const r = sheetText(s, upto, o); if (o.caret !== false) caret(r.cx, r.cy, s); if (o.extra) o.extra(r); });
+  const [tx, ty] = [(px) => 540 + (px - Math.min(1080 - 540 / sc, Math.max(540 / sc, fx))) * sc, (py) => 960 + (py - Math.min(1919 - 960 / sc, Math.max(960 / sc, fy))) * sc];
+  if (o.dof === false) { draw(); return; }
+  dof(draw, { band: [ty(410), ty(890), 60 * sc], r: 9 + sc * 2 });
+}
+
+// ---------- the paper: the 1948 journal page, shallow focus ----------
+const BOX = { title: [724, 451, 1721, 528], bits: [1656, 2353, 1724, 2402], labor: [1154, 549, 1759, 602] };
+function paper(im, cx, cy, k, sy, marks = [], bgk = null) {
+  if (!im) return;
+  const put = (kk) => { const tx = (px) => 540 + (px - cx) * kk, ty = (py) => sy + (py - cy) * kk;
+    x.fillStyle = "#e7e2d7"; x.fillRect(tx(0), ty(0), 2448 * kk, 3168 * kk);
+    x.save(); x.globalCompositeOperation = "multiply"; x.drawImage(im, tx(0), ty(0), 2448 * kk, 3168 * kk);
+    for (const [b, p] of marks) if (p > 0) { x.fillStyle = "rgba(255,111,181,.6)"; x.beginPath(); x.roundRect(tx(b[0]) - 8, ty(b[1]) - 3, (tx(b[2]) - tx(b[0]) + 16) * clamp(p), ty(b[3]) - ty(b[1]) + 6, 6); x.fill(); }
+    x.restore(); };
+  const bg = layer(() => { x.fillStyle = "#0a0a09"; x.fillRect(0, 0, 1080, 1920); put(bgk ?? k); });
+  x.save(); x.filter = "blur(9px)"; x.drawImage(bg, 0, 0); x.restore();
+  const fg = layer(() => { put(k); x.globalCompositeOperation = "destination-in"; const g = x.createLinearGradient(0, sy - 420, 0, sy + 420);
+    g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(.32, "#000"); g.addColorStop(.68, "#000"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920); });
+  x.drawImage(fg, 0, 0);
+  const g = x.createLinearGradient(0, 0, 0, sy - 330); g.addColorStop(0, "rgba(8,8,7,.95)"); g.addColorStop(.6, "rgba(8,8,7,.65)"); g.addColorStop(1, "rgba(8,8,7,0)"); x.fillStyle = g; x.fillRect(0, 0, 1080, sy - 330);
+}
+
+// ---------- Claude: the spinner, then the spark ----------
+const SPIN = ["·", "✢", "✳", "✶", "✻", "✽", "✻", "✶", "✳", "✢"];      // Claude Code's thinking glyphs, back and forth
+// claude.ai's own spark (viewBox 100) and claude.com's wordmark letters (viewBox 573×125): art/shannon/claude-mark.json
+const MARK = { spark: null, word: null };
+let PROF = null;
+function sparkProfile() {                                  // the silhouette's radius at 1440 angles round the hub, and its ray tips
+  if (PROF || !MARK.spark) return PROF;
+  const N = 1440, c = document.createElement("canvas"); c.width = c.height = 1000; const g = c.getContext("2d", { willReadFrequently: true });
+  g.scale(10, 10); g.fill(MARK.spark); const d = g.getImageData(0, 0, 1000, 1000).data;
+  const A = (px, py) => px >= 0 && py >= 0 && px < 1000 && py < 1000 && d[((py | 0) * 1000 + (px | 0)) * 4 + 3] > 127;
+  let cx = 500, cy = 500;
+  for (let it = 0; it < 7; it++) { let sx = 0, sy = 0, n = 0; const rr = it ? 120 : 450;          // the hub: centre of the solid core
+    for (let py = cy - rr; py < cy + rr; py += 2) for (let px = cx - rr; px < cx + rr; px += 2) if ((px - cx) ** 2 + (py - cy) ** 2 < rr * rr && A(px, py)) { sx += px; sy += py; n++; }
+    cx = sx / n; cy = sy / n; }
+  const r = new Float32Array(N);
+  for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a); let last = 0; for (let q = 0; q < 720; q++) if (A(cx + ca * q, cy + sa * q)) last = q; r[i] = last / 10; }
+  const tips = []; for (let i = 0; i < N; i++) { let mx = true; for (let j = -36; j <= 36; j++) if (r[(i + j + N) % N] > r[i]) { mx = false; break; }
+    if (mx && r[i] > 22 && !tips.some((t) => Math.min(Math.abs(t - i), N - Math.abs(t - i)) < 30)) tips.push(i); }
+  tips.sort((a, b) => a - b); let rc = Infinity; for (let i = 0; i < N; i++) rc = Math.min(rc, r[i]);
+  PROF = { r, tips, rc, cx: cx / 10, cy: cy / 10, N }; return PROF; }
+function sparkAt(cx, cy, R, gains, rot = 0, core = 1, bold = 0) {   // R: px per 50 units; gains: one per ray (1 = the official length)
+  const P = sparkProfile(); if (!P) return; const k = R / 50, TP = P.tips, n = TP.length;
+  x.beginPath();
+  for (let i = 0; i < P.N; i += 2) {
+    let j = 0; while (j < n && TP[j] <= i) j++; const a0 = (j - 1 + n) % n, a1 = j % n;
+    const t0 = TP[a0] - (j === 0 ? P.N : 0), t1 = TP[a1] + (j === n ? P.N : 0), gg = lerp(gains[a0], gains[a1], smooth((i - t0) / (t1 - t0)));
+    const rr = P.rc * core + Math.max(0, P.r[i] - P.rc) * gg, a = i / P.N * Math.PI * 2 + rot;
+    const px = cx + Math.cos(a) * rr * k, py = cy + Math.sin(a) * rr * k; i ? x.lineTo(px, py) : x.moveTo(px, py); }
+  x.closePath(); x.fill(); if (bold > 0) { x.lineJoin = "round"; x.lineWidth = R * bold; x.strokeStyle = x.fillStyle; x.stroke(); } }
+const backOut = (v, o = 1.9) => { v = clamp(v); const c = o + 1; return 1 + c * (v - 1) ** 3 + o * (v - 1) ** 2; };
+// the lockup: the spark grows ray by ray (clockwise from the top, on a spring), ripples while it thinks, and settles;
+// the word wipes out of it. calm = 1 is the resting mark, breathing a little.
+function claudeLockup(t, cx, cy, H, calm = 0) {
+  const P = sparkProfile(); if (!P || !MARK.word) return;
+  const sc = H / 125, left = cx - 573 * sc / 2, top = cy - H / 2, k = 1.25 * sc, R = 50 * k, hx = left + P.cx * k, hy = top + 62.5 * sc + (P.cy - 50) * k;
+  const n = P.tips.length; let st = 0; P.tips.forEach((tp, i) => { if (Math.abs(tp - P.N * .75) < Math.abs(P.tips[st] - P.N * .75)) st = i; });
+  const gains = P.tips.map((tp, i) => { const o = (i - st + n) % n;
+    const grow = calm ? 1 : backOut((t - .06 - o * .032) / .27, 2.1);
+    const amp = calm ? .03 : .16 * clamp((t - .4) / .25) * (1 - clamp((t - 1.0) / .38));
+    return Math.max(0, grow + amp * Math.sin(t * Math.PI * 2 * 1.6 - o / n * Math.PI * 4)); });
+  const core = calm ? 1 : backOut(t / .16, 1.5), rot = calm ? .025 * Math.sin(t * 1.1) : -1.05 * (1 - ease(t / .85));
+  const gx = calm ? 1 : smooth((t - .4) / .34), sx = lerp(cx, hx, gx), sy = lerp(cy, hy, gx), Rs = R * (calm ? 1 : lerp(1.32, 1, gx));   // grows in the centre, then glides into the lockup
+  const gl = calm ? .1 : .26 * clamp(t / .25) * (1 - .7 * clamp((t - .7) / .5)), gr = x.createRadialGradient(sx, sy, Rs * .2, sx, sy, Rs * 2.1);
+  gr.addColorStop(0, `rgba(240,140,105,${gl})`); gr.addColorStop(1, "rgba(217,119,87,0)");
+  x.save(); x.globalCompositeOperation = "screen"; x.fillStyle = gr; x.fillRect(sx - Rs * 2.1, sy - Rs * 2.1, Rs * 4.2, Rs * 4.2); x.restore();
+  x.fillStyle = "#D97757"; sparkAt(sx, sy, Rs, gains, rot, core, .085);
+  const wp = calm ? 1 : ease((t - .7) / .45); if (wp <= 0) return;
+  const L = layer(() => { x.save(); x.translate(left - (1 - wp) * 16 * sc, top); x.scale(sc, sc); x.fillStyle = "#D97757"; x.fill(MARK.word); x.restore();
+    x.globalCompositeOperation = "destination-in"; const e = lerp(left + 140 * sc, left + 600 * sc, wp), g = x.createLinearGradient(e - 70 * sc, 0, e + 2, 0);
+    g.addColorStop(0, "#000"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920); });
+  x.drawImage(L, 0, 0); }
+
+// ---------- the sea of pages: powers of ten, out from one word ----------
+let MIPS = null;
+function pageMips() {
+  if (MIPS) return MIPS; const ims = [F(STILL.page0), F(STILL.page7)]; if (ims.some((im) => !im || !im.naturalWidth)) return null;
+  const mips = ims.map((im) => { const out = [im]; let src = im;
+    for (const w of [1224, 612, 306, 153, 76, 38, 19]) { const c = document.createElement("canvas"); c.width = w; c.height = Math.round(w * 3168 / 2448); const g = c.getContext("2d");
+      g.imageSmoothingQuality = "high"; g.fillStyle = "#e7e2d7"; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = "multiply"; g.drawImage(src, 0, 0, c.width, c.height); out.push(c); src = c; }
+    return out; });
+  const cell = 22, B = document.createElement("canvas"); B.width = cell * 16; B.height = Math.round(cell * 3468 / 2748) * 16; const bg = B.getContext("2d"), ch = B.height / 16;
+  bg.fillStyle = "#0b0b0a"; bg.fillRect(0, 0, B.width, B.height);
+  for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { const w = cell * 2448 / 2748, h = ch * 3168 / 3468;
+    bg.drawImage(mips[hash(i * 7.1 + j * 13.3) > .5 ? 1 : 0][7], i * cell, j * ch, w, h); bg.fillStyle = `rgba(0,0,0,${.22 * hash(i * 3.7 + j * 5.9)})`; bg.fillRect(i * cell, j * ch, w, h); }
+  MIPS = { mips, B, cell }; return MIPS; }
+function sea(s) {                                     // a camera over a floor of pages: straight up off the word, then it tilts to the horizon
+  const M = pageMips(); x.fillStyle = "#070707"; x.fillRect(0, 0, 1080, 1920); if (!M) return;
+  const p = prog(s, T.billions, T.same), fl = 1000;
+  const up = smooth(clamp(p / .62)), H = fl / Math.exp(lerp(Math.log(1.2), Math.log(.03), up)) * (1 + .7 * smooth(clamp((p - .5) / .5)));
+  const phi = lerp(Math.PI / 2, .40, smooth(clamp((p - .42) / .58))), sf = Math.sin(phi), cf = Math.cos(phi);
+  const fc = smooth(clamp(up * 1.6)), tx = lerp(1690, 1224, fc), tz = -lerp(2377, 1584, fc);   // the point the camera looks at (world z = -page y)
+  const camZ = tz - H * cf / sf;
+  const proj = (X, Z) => { const dz = Z - camZ, depth = H * sf + dz * cf, vert = -H * cf + dz * sf; return [540 + fl * (X - tx) / depth, 960 - fl * vert / depth, depth]; };
+  const yh = 960 - fl * Math.tan(Math.PI / 2 - phi) * 0;                       // (top-down: no horizon)
+  const CW = 2748, CHh = 3468, fog0 = H * 1.6, fog1 = H * 9;
+  // rows of pages, near to far: row j covers page-y [j*CHh, j*CHh+3168], i.e. world z [-(j*CHh+3168), -j*CHh]
+  const jNear = Math.floor(Math.max(-camZ, -tz + 1150 * H / fl) / CHh) + 2;
+  let drawn = 0;
+  for (let j = jNear; j > jNear - 400 && drawn < 9000; j--) {
+    const zTop = -(j * CHh), zBot = -(j * CHh + 3168); const [, yT, dT] = proj(tx, zTop), [, yB, dB] = proj(tx, zBot);
+    if (dB <= 1 || dT <= 1) continue; if (yT > 1960) continue;                  // behind or below the frame
+    const hgt = yB - yT; if (hgt < .6) break;                                   // too far to see
+    if (yB < -40) continue;
+    const depth = (dT + dB) / 2, sc = fl / depth, w = 2448 * sc, fog = clamp((depth - fog0) / (fog1 - fog0));
+    if (fog >= .985) break;
+    const half = (540 + w) / sc, i0 = Math.floor((tx - half) / CW) - 1, i1 = Math.ceil((tx + half) / CW) + 1;
+    for (let i = i0; i <= i1; i++) {
+      const X = i * CW, xc = 540 + (X + 1224 - tx) * sc; if (xc + w < -10 || xc - w > 1090) continue;
+      const set = M.mips[i === 0 && j === 0 ? 0 : hash(i * 7.1 + j * 13.3) > .5 ? 1 : 0]; let m = set[0]; for (const c of set) if (c.width >= w * .9) m = c;
+      x.drawImage(m, xc - w / 2, yT, w, hgt); drawn++;
+      const sh = (i === 0 && j === 0 ? 0 : .2 * hash(i * 3.7 + j * 5.9)) + (1 - (1 - fog) ** 1.4) * .96;
+      if (sh > .02) { x.fillStyle = `rgba(7,7,7,${Math.min(1, sh)})`; x.fillRect(xc - w / 2, yT, w, hgt); } } }
+  const b = BOX.bits, [bx0, by0] = proj(b[0] - 8, -(b[1] - 3)), [bx1, by1] = proj(b[2] + 8, -(b[3] + 3));
+  x.save(); x.globalCompositeOperation = "multiply"; x.fillStyle = "rgba(255,111,181,.62)"; x.fillRect(bx0, by0, bx1 - bx0, by1 - by0); x.restore();
+  const tilt = clamp((p - .42) / .58);
+  if (tilt > 0) { const hy = 960 - fl * Math.tan(Math.PI / 2 - phi), g = x.createRadialGradient(540, hy, 10, 540, hy, 760);   // light on the horizon
+    g.addColorStop(0, `rgba(255,236,205,${.38 * tilt})`); g.addColorStop(1, "rgba(255,236,205,0)"); x.save(); x.globalCompositeOperation = "screen"; x.fillStyle = g; x.fillRect(0, hy - 760, 1080, 1520); x.restore(); }
+  const g = x.createRadialGradient(540, 960, 260, 540, 960, 1200); g.addColorStop(0, "rgba(7,7,7,0)"); g.addColorStop(1, `rgba(7,7,7,${.45 * up})`); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920); }
+
+// ---------- light: sweeps and flares where the world changes ----------
+const LIGHTS = [[T.his, .9, 0], [DROP, .55, 1], [T.seventy, .8, 0], [T.billions + .5, .95, 0]];
+function light(s) {
+  for (const [t0, d, kind] of LIGHTS) { if (s < t0 || s > t0 + d) continue; const q = (s - t0) / d; x.save(); x.globalCompositeOperation = "screen";
+    if (!kind) { const cx = lerp(-520, 1600, ein(q)), a = .3 * Math.sin(Math.PI * q), g = x.createLinearGradient(cx - 280, 0, cx + 280, 0);
+      g.addColorStop(0, "rgba(255,236,205,0)"); g.addColorStop(.5, `rgba(255,236,205,${a})`); g.addColorStop(1, "rgba(255,236,205,0)");
+      x.translate(540, 960); x.rotate(-.35); x.translate(-540, -960); x.fillStyle = g; x.fillRect(-700, -700, 2480, 3320); }
+    else { const a = (1 - q) ** 1.5, y = 1000; let g = x.createRadialGradient(540, y, 0, 540, y, 300); g.addColorStop(0, `rgba(255,242,224,${.75 * a})`); g.addColorStop(1, "rgba(255,242,224,0)");
+      x.fillStyle = g; x.fillRect(0, y - 320, 1080, 640); x.translate(540, y); x.scale(1, .03); g = x.createRadialGradient(0, 0, 0, 0, 0, 1000);
+      g.addColorStop(0, `rgba(255,212,176,${.9 * a})`); g.addColorStop(1, "rgba(255,212,176,0)"); x.fillStyle = g; x.fillRect(-1000, -1000, 2000, 2000); }
+    x.restore(); } }
+
+// ---------- the river: the paper's own prose ----------
+const PROSE = "the fundamental problem of communication is that of reproducing at one point either exactly or approximately a message selected at another point frequently the messages have meaning that is they refer to or are correlated according to some system with certain physical or conceptual entities the significant aspect is that the actual message is one selected from a set of possible messages".split(" ");
+function river(s, a, t0) { if (a <= 0) return; const t = Math.max(0, s - t0), scroll = 2800 * (1 - Math.exp(-.6 * t)) + 90 * t;
+  x.font = '400 30px "IBM Plex Mono"'; x.textBaseline = "alphabetic"; const LH = 48, first = Math.floor(scroll / LH);
+  for (let r = -1; r < 42; r++) { const li = first + r, y = r * LH - (scroll % LH) + 40; let cx = 30, wi = Math.floor(hash(li) * PROSE.length); const hot = Math.floor(hash(li * 7.3 + Math.floor(s * 10)) * 8);
+    for (let k = 0; cx < 1070; k++) { const w = PROSE[(wi + k) % PROSE.length], on = k === hot && li % 3 === 0; x.globalAlpha = a * (on ? 1 : .32); x.fillStyle = on ? "#ff6fb5" : "#f2ede2"; x.fillText(w, cx, y); cx += x.measureText(w + " ").width; } }
+  x.globalAlpha = 1; }
+
+// ---------- the shots ----------
+const SHOTS = []; const shot = (a, fn, tr) => SHOTS.push({ a, fn, tr });
+const ramp = (s, a, b, f0, f1) => lerp(f0, f1, prog(s, a, b));
+// A · the blast and the hook
+shot(0, (s) => { const k = 1.0 + .14 * expo(s / .5) + .04 * smooth(s / 1.2); plate(SQ("g-yt-typebars", 30 + s * 30), { sc: 1.62 * k, cy: 1010, feather: 160 }); }, { mb: 5 });
+shot(1.20, (s) => typewriter(s, 6, { sc: lerp(2.7, 2.45, prog(s, 1.2, 2.32)) }));
+shot(2.32, (s) => cam(lerp(300, 330, prog(s, 2.32, 3.3)), 1380, lerp(1.34, 1.42, prog(s, 2.32, 3.3)), () => { const im = F(STILL.book); if (im) x.drawImage(im, 0, 0, 1080, 1919); }), { whip: .16 });
+shot(3.30, (s) => typewriter(s, 15, { sc: lerp(1.04, 2.35, expo(prog(s, 3.3, 3.62))), fy: s < 3.62 ? lerp(980, 470, expo(prog(s, 3.3, 3.62))) : undefined, fx: s < 3.62 ? lerp(540, 460, expo(prog(s, 3.3, 3.62))) : undefined }), { mb: 5 });
+// B · the method
+shot(T.pick, (s) => { const k = lerp(1.0, 1.12, smooth(prog(s, T.pick, T.find)));
+  dof(() => cam(520, 1100, k, () => { const im = F(STILL.finger); if (im) x.drawImage(im, 0, 0, 1080, 1919); highlighter(s, T.pick + .14, .3, 498, 1158, 128, 44, -21.5); }), { x: 540, y: 960 + (1158 - 1100) * k, r0: 140, r1: 560, r: 8 }); });
+shot(T.find, (s) => plate(SQ("g-yt-bookflip", 10 + (s - T.find) * 34), { sc: 1.9, cy: 1010, feather: 170 }));
+shot(T.another, (s) => { plate(SQ("g-pages-fan", 66 + (s - T.another) * 24), { sc: 1.55, fx: .5, cy: 1000 }); });
+shot(7.30, (s) => plate(SQ("g-yt-bookglow", 20 + (s - 7.3) * 24), { sc: 1.9, cy: 1000, feather: 170 }));
+shot(T.copy, (s) => plate(SQ("writing", 88 + (s - T.copy) * 24), { cover: true, sc: lerp(1.0, 1.08, prog(s, T.copy, 8.7)), fx: .5, fy: .58 }));
+shot(8.70, (s) => typewriter(s, 18, { sc: 2.9 }));
+const LOOP = [[T.repeat, "finger"], [9.68, "flip"], [9.85, "write"], [9.99, "hands"], [10.11, "bars"], [10.21, "flip"], [10.29, "finger"], [10.36, "bars"]];
+LOOP.forEach(([t0, what]) => shot(t0, (s) => {
+  if (what === "finger") cam(500, 1150, 1.5, () => { const im = F(STILL.finger); if (im) x.drawImage(im, 0, 0, 1080, 1919); highlighter(s, -1, .01, 498, 1158, 128, 44, -21.5); });
+  if (what === "flip") plate(SQ("g-yt-bookflip", 60 + (s - t0) * 40), { sc: 2.2, cy: 1000 });
+  if (what === "write") plate(SQ("writing", 120 + (s - t0) * 30), { cover: true, sc: 1.15, fy: .58 });
+  if (what === "hands") plate(SQ("g-type-hands", 60 + (s - t0) * 30), { sc: 1.8, cy: 1000 });
+  if (what === "bars") plate(SQ("g-yt-typebars", 90 + (s - t0) * 40), { sc: 2.0, cy: 1000 }); }));
+shot(10.42, (s) => { const p = smooth(prog(s, 10.9, 12.7)); typewriter(s, 35, { sc: lerp(1.82, 1.1, p), fx: lerp(548, 540, p), fy: lerp(560, 880, p) }); });
+// C · the man, the tea, the secret
+shot(T.man, (s) => plate(SQ("shannon", 6 + (s - T.man) * 22), { sc: lerp(1.28, 1.36, prog(s, T.man, T.shannon)), fx: .42, fy: .5, cy: 1000 }));
+shot(T.shannon, (s) => plate(SQ("g-mouse-hand", 4 + (s - T.shannon) * 20), { sc: lerp(1.3, 1.4, prog(s, T.shannon, T.five)), fx: .62, fy: .55, cy: 1040 }));
+shot(T.five, (s) => plate(SQ("bell-card", 34 + (s - T.five) * 24), { sc: lerp(1.15, 1.22, prog(s, T.five, T.over)), cy: 1000 }), { burn: .32 });
+function tea(s, k0, k1, fx0, fy0, fxp, fyp) {                                                   // tea for two: focus moves, nothing written
+  const k = lerp(k0, k1, smooth(prog(s, T.over, T.their))), f = (px) => 540 + (px - fx0) * k, g = (py) => 1060 + (py - fy0) * k;
+  dof(() => { x.save(); x.translate(540, 1060); x.scale(k, k); x.translate(-fx0, -fy0); plate(SQ("veo-tea", 8 + (s - T.over) * 24), { cover: true }); x.restore(); },
+    { x: f(fxp), y: g(fyp), r0: 90 * k, r1: 430 * k, r: 11 }); }
+shot(T.over, (s) => tea(s, 1.5, 1.66, 372, 1050, 205, 1040));                                      // Shannon's cup, close
+shot(T.alan, (s) => { const p2 = smooth(prog(s, T.their - .55, T.their - .1)); tea(s, 1.0, 1.14, 540, 1060, lerp(935, 540, p2), lerp(1040, 985, p2)); });   // wide: Turing's cup, then the codebook
+shot(T.their, (s) => plate(SQ("doorway", 2 + (s - T.their) * 24), { cover: true, sc: lerp(1.05, 1.12, prog(s, T.their, T.secret)), fx: .55, fy: .5 }));
+shot(T.secret, (s) => plate(SQ("secret-card", 28 + (s - T.secret) * 24), { sc: lerp(1.0, 1.05, prog(s, T.secret, T.talked)), cy: 980, feather: 120 }));
+const BGS = [["relays", 60], ["relays2", 40], ["g-ibm-racks", 20], ["relays", 150]];
+shot(T.talked, (s) => {                                                                         // one hand, the machines change behind it
+  const i = Math.min(BGS.length - 1, Math.floor((s - T.talked) / .235)), [n, f0] = BGS[i], o = { sc: 1.34, fx: .6, fy: .55, cy: 1040 };
+  const bg = layer(() => plate(SQ(n, f0 + (s - T.talked) * 24), o)); x.save(); x.filter = "blur(6px) brightness(.95)"; x.drawImage(bg, 0, 0); x.restore();
+  plate(F(STILL.fgMouse), { ...o, nofill: true, feather: 0 }); }, null);
+shot(T.machine, (s) => plate(SQ("g-mouse-maze", 20 + (s - T.machine) * 24), { sc: lerp(1.3, 1.45, prog(s, T.machine, T.his)), cy: 1010 }));
+// D · the paper
+shot(T.his, (s) => { const p = ein(prog(s, T.his, 24.38)); paper(F(STILL.page0), 1222, lerp(1500, 700, p), .8, 1000); });
+shot(24.38, (s) => { const p = smooth(prog(s, 24.38, T.founded)); paper(F(STILL.page0), lerp(1050, 1300, p), 560, 1.55, 1000); });
+shot(T.founded, (s) => { const p = expo(prog(s, T.founded + .06, T.founded + .42)); paper(F(STILL.page0), 1222, 490, lerp(.7, 1.62, p), 1000); }, { mb: 6 });
+shot(T.andput, (s) => { const u = s - T.andput, f = u < .5 ? 34 + u * 24 * 1.2 : u < 1.0 ? 48 + (u - .5) * 24 * .35 : 52 + (u - 1.0) * 24 * 1.9;   // slow at the top of the toss
+  plate(SQ("veo-coin", f), { cover: true, sc: 1.04 }); }, { mb: 4 });
+shot(T.print, (s) => plate(SQ("g-press-rollers", 8 + (s - T.print) * 30), { sc: 1.6, cy: 1000 }));
+shot(28.80, (s) => { const p = expo(prog(s, 28.8, 29.1)); paper(F(STILL.page0), 1560, 2378, lerp(.9, 1.28, p), 990, [[BOX.bits, prog(s, T.bit - .05, T.bit + .22)]]);
+  mono("a word suggested by J. W. Tukey", 540, 1620, "#3a3630", 28, "center", 400, clamp((s - T.bit - .15) / .3)); }, { mb: 5 });
+// E · the wall
+shot(T.but, () => {});                                                                            // two frames of nothing: the stop
+shot(T.but + .09, (s) => { const fl = s > T.wall - .1 && s < T.wall + .5 ? .55 + .45 * (hash(Math.floor(s * 18)) > .4 ? 1 : 0) : 1;
+  x.save(); x.filter = `brightness(${fl})`; plate(SQ("veo-pile", 40 + (s - T.but) * 24), { cover: true, sc: lerp(1.03, 1.1, prog(s, T.but, T.going)) }); x.restore(); });
+// the labor: Shannon at the machine, the line, the vertigo, then a breath where everything stops
+shot(T.going, (s) => plate(SQ("g-type-hands", 20 + (s - T.going) * 24), { sc: lerp(1.7, 1.86, prog(s, T.going, 32.36)), cy: 1000 }));
+shot(32.36, (s) => { const p = smooth(prog(s, 32.36, T.labor)); paper(F(STILL.page7), lerp(1060, 1330, p), lerp(470, 560, p), 1.5, 1020); });
+shot(T.labor, (s) => { const v = smooth(prog(s, T.becomes - .2, 35.5)), base = lerp(1.24, 1.34, smooth(prog(s, T.labor, T.becomes))), br = ein(prog(s, 35.5, DROP));
+  x.save(); if (br > 0) x.filter = `brightness(${1 - .8 * br})`;
+  paper(F(STILL.page7), 1456, 575, base * (1 + .26 * v) * (1 + .06 * br), 1020, [[BOX.labor, prog(s, T.labor, T.enormous + .45)]], base * (1 - .42 * v)); x.restore(); });
+// F · the drop, and the rush cut on the climax's beat
+shot(DROP, (s) => { const k = lerp(1.15, 2.05, expo(prog(s, DROP, DROP + .42))); plate(SQ("g-press-run", 6 + (s - DROP) * 24), { sc: k, fx: .42, fy: .55, cy: 1000 }); }, { mb: 6 });
+shot(DROP + HB, (s) => plate(SQ("g-press-rollers", 50 + (s - DROP) * 44), { sc: lerp(1.9, 2.25, prog(s, DROP + HB, DROP + 1.5 * HB)), cy: 1000 }), { mb: 5 });
+shot(DROP + 1.5 * HB, (s) => plate(SQ("g-ibm-printer", 10 + (s - DROP) * 40), { sc: lerp(1.7, 1.98, prog(s, DROP + 1.5 * HB, T.seventy)), cy: 1000 }), { mb: 4 });
+shot(T.seventy, (s) => plate(SQ("g-ibm-hall", 2 + (s - T.seventy) * 18), { sc: lerp(1.45, 1.95, smooth(prog(s, T.seventy, T.seventy + HB))), cy: 1000, feather: 170 }), { mb: 3 });
+shot(T.seventy + HB, (s) => plate(SQ("g-ibm-switches", 44 + (s - T.seventy) * 24), { sc: lerp(1.75, 1.98, prog(s, T.seventy + HB, T.machines)), cy: 1000 }));
+const ERAS = [["g-ibm-switches", 46], ["g-ibm-printer", 40], ["g-ibm-racks", 20], ["g-ibm-hall", 30], ["g-press-rollers", 70], ["g-tesseract-live", 10], ["g-ibm-racks", 60], ["g-ibm-printer", 80]];
+const SW = [0, .345, .69, 1.035, 1.265, 1.44, 1.6, 1.72];                       // background swaps: quarter beats, then faster
+shot(T.machines, (s) => {                                                        // the book stays; the machines change around it
+  const u = s - T.machines; let i = 0; while (i < SW.length - 1 && u >= SW[i + 1]) i++; const [n, f0] = ERAS[i];
+  const bg = layer(() => plate(SQ(n, f0 + u * 30), { cover: true, sc: 1.1 + .03 * (u - SW[i]), cy: 700, fy: .5 }));
+  x.save(); x.filter = "blur(4px) brightness(1.02)"; x.drawImage(bg, 0, 0); x.restore();
+  const k = lerp(1.0, 1.08, prog(s, T.machines, T.billions)); x.save(); x.translate(540, 1500); x.scale(k, k); x.translate(-540, -1500); const im = F(STILL.fgBook); if (im) x.drawImage(im, 0, 0, 1080, 1919); x.restore(); });
+shot(T.billions, (s) => sea(s), { mb: 6 });                                    // one page, then billions
+shot(T.same, (s) => { const k = lerp(1.3, 1.62, prog(s, T.same, WHITE)) * (1 + 1.1 * ein(prog(s, WHITE, CUT)));
+  x.save(); x.filter = "brightness(1.4) contrast(1.15)"; plate(SQ("g-tesseract-live", (s - T.same) * 22), { sc: k, cy: 1000, feather: 170 }); x.restore();
+  x.save(); x.globalCompositeOperation = "screen"; river(s, .38 * (1 - prog(s, T.same, T.same + 1.2)), T.billions); x.restore(); }, { mb: 4 });
+// G · the stop, and the next word
+shot(CUT, () => {});
+shot(SHEET_T, (s) => {                                                                          // the same sheet, one word short; the caret thinks
+  const lay = sheetLayout(), [lx, ly, lw] = lay[33], cx0 = lx + lw + lay.sp;
+  const lit = clamp((s - SHEET_T) / .35);
+  x.save(); x.globalAlpha = lit;
+  typewriter(s, 34, { all: true, caret: false, jolt: false, sc: lerp(1.72, 1.86, prog(s, SHEET_T, LOCK)), fx: 548, fy: ly - 60,
+    extra: () => {
+      const typed = CL.filter((t) => s >= t).length;
+      if (s < T.called) caret(cx0, ly, s);
+      else if (typed === 0) { x.font = `600 ${SHEET.size * 1.15}px "IBM Plex Mono", "Apple Symbols", sans-serif`; x.fillStyle = "#D97757"; x.textBaseline = "alphabetic";
+        x.fillText(SPIN[Math.floor((s - T.called) * 22) % SPIN.length], cx0 + 1, ly + 1); }
+      if (typed) { x.save(); x.globalCompositeOperation = "multiply"; x.font = `600 ${SHEET.size}px "IBM Plex Mono"`; x.fillStyle = "#D97757"; const cw = x.measureText("M").width;
+        "Claude".slice(0, typed).split("").forEach((ch, k) => x.fillText(ch, cx0 + k * cw + (hash(k) - .5), ly + (hash(k + 9) - .5) * 1.2)); x.restore(); }
+    } });
+  x.restore();
+  const g = x.createRadialGradient(540, 960, 220, 540, 960, 900); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.82)"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920); });
+shot(LOCK, (s) => claudeLockup(s - LOCK, 540, 1010, 178, 0));                    // Claude's mark: grows, thinks, settles
+// H · him
+shot(T.reportedly, (s) => {
+  const p = smooth(prog(s, T.reportedly, E)), u = s - T.reportedly;
+  plate(SQ("shannon", 104 + u * 24 * .62), { sc: lerp(2.05, 2.2, p), fx: .4, fy: .36, cy: 900, feather: 220, fbb: .32 });
+  const g = x.createLinearGradient(0, 1380, 0, 1920); g.addColorStop(0, "rgba(10,10,9,0)"); g.addColorStop(.5, "rgba(10,10,9,.85)"); g.addColorStop(1, "rgba(10,10,9,.95)"); x.fillStyle = g; x.fillRect(0, 1380, 1080, 540);
+  claudeLockup(s - LOCK, 540, 1660, 66, 1);
+  mono("Claude Shannon, 1916–2001 · Bell Labs film, 1952", 540, 1790, "#8f897e", 22, "center", 400, clamp((u - .5) / .4)); });
+shot(E, () => {});
+// the pink highlighter, drawn across a word in still space
+function highlighter(s, t0, d, cx, cy, w, h, deg) { const p = t0 < 0 ? 1 : ease((s - t0) / d); if (p <= 0) return;
+  x.save(); x.translate(cx, cy); x.rotate(deg * Math.PI / 180); x.globalCompositeOperation = "multiply"; x.fillStyle = "rgba(255,111,181,.72)";
+  x.beginPath(); x.roundRect(-w / 2, -h / 2, w * p, h, h * .3); x.fill(); x.restore(); }
+
+// ---------- draw ----------
+const FLASH = [[0, .1, 1], [DROP, .12, 1], [T.seventy, .08, .35], [T.what, .07, .45], [T.next, .07, .5]];
+const SHAKE = [[0, 9, .7], [T.secret, 6, .4], [T.but + .09, 7, .45], [DROP, 13, .8], [T.seventy, 4, .35]];
+function shotAt(s) { let k = 0; while (k < SHOTS.length - 1 && s >= SHOTS[k + 1].a) k++; return k; }
+function draw(s) {
+  used = 0; x = MAIN; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = "none"; x.globalCompositeOperation = "source-over"; x.fillStyle = "#0a0a09"; x.fillRect(0, 0, 1080, 1920);
+  const fi = Math.floor(s * 24); let ox = (hash(fi) - .5) * 2.2, oy = (hash(fi + .5) - .5) * 2.2;
+  for (const [t0, amp, d] of SHAKE) if (s >= t0 && s < t0 + d) { const q = 1 - (s - t0) / d, a = amp * q * q; ox += (hash(fi * 3.3) - .5) * 2 * a; oy += (hash(fi * 7.1) - .5) * 2 * a; }
+  if (s > T.same && s < CUT) { const a = 2 + 8 * prog(s, T.same, CUT); ox += (hash(fi * 1.7) - .5) * a; oy += (hash(fi * 2.9) - .5) * a; }
+  const k = shotAt(s), S = SHOTS[k], N2 = SHOTS[k + 1];
+  x.save(); x.translate(ox, oy);
+  if (N2 && N2.tr && N2.tr.whip && s > N2.a - N2.tr.whip / 2) {                                // a whip-pan into the next shot
+    const q = ein((s - (N2.a - N2.tr.whip / 2)) / N2.tr.whip), A = layer(() => S.fn(s)), B = layer(() => N2.fn(N2.a + .001));
+    for (let j = 0; j < 6; j++) { x.globalAlpha = .2; x.drawImage(A, -q * 1180 - j * 34, 0); x.drawImage(B, (1 - q) * 1180 - j * 34, 0); } x.globalAlpha = 1;
+  } else if (S.tr && S.tr.whip && s < S.a + S.tr.whip / 2) {
+    const q = ein((s - (S.a - S.tr.whip / 2)) / S.tr.whip), A = layer(() => SHOTS[k - 1].fn(S.a - .001)), B = layer(() => S.fn(s));
+    for (let j = 0; j < 6; j++) { x.globalAlpha = .2; x.drawImage(A, -q * 1180 - j * 34, 0); x.drawImage(B, (1 - q) * 1180 - j * 34, 0); } x.globalAlpha = 1;
+  } else if (S.tr && S.tr.mb) {                                                                   // motion blur: sub-frames across a 180° shutter
+    const acc = layer(() => {}), ag = acc.getContext("2d"), mark = used;
+    for (let j = 0; j < S.tr.mb; j++) { const L = layer(() => S.fn(s + (j / S.tr.mb - .5) * (.5 / 24))); ag.globalAlpha = 1 / (j + 1); ag.drawImage(L, 0, 0); used = mark; }
+    x.drawImage(acc, 0, 0);
+  } else S.fn(s);
+  x.restore();
+  light(s);
+  if (S.tr && S.tr.burn && s < S.a + S.tr.burn) {                                                  // a film burn: the time jump
+    const q = (s - S.a) / S.tr.burn, a = Math.sin(Math.PI * clamp(q)) * .95, g = x.createRadialGradient(760, 820, 40, 760, 820, 1300);
+    g.addColorStop(0, `rgba(255,250,235,${a})`); g.addColorStop(.45, `rgba(240,225,200,${a * .7})`); g.addColorStop(1, `rgba(255,255,255,${a * .15})`); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920); }
+  if (s > WHITE && s < CUT) { x.fillStyle = `rgba(255,255,255,${.96 * ein(prog(s, WHITE, CUT - .04))})`; x.fillRect(0, 0, 1080, 1920); }      // the white-out
+  for (const [t0, d, a] of FLASH) if (s >= t0 && s < t0 + d) { x.fillStyle = `rgba(255,255,255,${a * (1 - (s - t0) / d)})`; x.fillRect(0, 0, 1080, 1920); }
+  if (!COLLECT) { x.globalCompositeOperation = "overlay"; x.globalAlpha = .55; x.drawImage(GRAINS[Math.floor(s * 12) % 6], 0, 0, 1080, 1920); x.globalCompositeOperation = "source-over";
+    x.globalAlpha = .02 + .03 * hash(Math.floor(s * 12) * 3.1); x.fillStyle = "#000"; x.fillRect(0, 0, 1080, 1920); x.globalAlpha = 1; x.drawImage(VIG, 0, 0); }
+  const nt = smooth((s - E) / .7); if (nt > 0) { x.globalAlpha = nt; x.fillStyle = "#0d0c0b"; x.fillRect(0, 0, 1080, 1920); x.globalAlpha = 1; }
+  const [bx, by] = beeAt(s); if (bx > -100) bee(bx, by, 7, s);
+  if (WORDS.length) captions(s);
+  lines("e1", s, [E + .45, E + .95], DUR + 1); show("e2", clamp((s - E - 1.8) / .4)); show("e3", clamp((s - E - 2.1) / .4)); show("e4", .85 * clamp((s - E - 2.3) / .5));
+}
+function captions(s) {
+  const hid = HIDE.some(([a, b]) => s >= a && s < b);
+  CAPS.forEach((c, k) => {
+    const first = c.L[0][0], t0 = WT[first], nxt = CAPS[k + 1], t1 = nxt ? WT[nxt.L[0][0]] : E + .05, el = document.getElementById(`k${k}`);
+    const on = !hid && s >= t0 - .02 && s < t1, out = clamp((s - t1 + .14) / .14); el.style.opacity = on ? 1 - out : 0; if (!on) return;
+    el.querySelectorAll(".w").forEach((w) => { const t = WT[+w.dataset.i], p = clamp((s - t + .02) / .12); w.style.opacity = p; w.style.transform = `translateY(${(1 - ease(p)) * 14}px) scale(${1 + .06 * (1 - ease(p))})`; });
+    el.querySelectorAll(".mk").forEach((m) => { const mr = m.getBoundingClientRect(); let px = 0;      // the marker runs to the end of the word being said
+      m.querySelectorAll(".w").forEach((w) => { const t = WT[+w.dataset.i]; if (s < t + .02) return; const r = w.getBoundingClientRect(), x0 = px, x1 = r.right - mr.left + 10;
+        px = lerp(Math.max(x0, r.left - mr.left - 6), x1, ease((s - t - .02) / .2)); });
+      m.style.backgroundSize = `${px.toFixed(1)}px 76%`;
+      m.querySelectorAll(".w").forEach((w, j) => { const passed = s >= WT[+w.dataset.i] + .06; w.style.color = passed ? "#15120d" : ""; }); }); });
+}
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO.map((r, y) => [...r].map((c, xx) => c === "." ? "" : `<rect x="${xx}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
+function rows(Rr, pal, px, py, Pp) { Rr.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c]; x.fillRect(Math.round(px + i * Pp), Math.round(py + j * Pp), Pp, Pp); })); }
+const bee = (bx, by, Pp, s) => rows(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bx - 4.5 * Pp, by - 3.5 * Pp, Pp);
+function beeAt(s) { const t0 = E + 1.9, t1 = E + 3.1; if (s < t0) return [-200, 0]; const [lx, ly] = logoAt(), q = ein((s - t0) / (t1 - t0));
+  return [lerp(-60, lx, q), lerp(1380, ly, q) - Math.sin(q * Math.PI) * 140 + Math.sin(s * 3) * 4 * (q >= 1 ? .5 : 1)]; }
+function logoAt() { const r = document.getElementById("sig").getBoundingClientRect(), pr = document.querySelector(".post").getBoundingClientRect();
+  if (!r.width) return [720, 1140]; return [r.right - pr.left + 56, r.top - pr.top + r.height / 2 - 4]; }
+function show(id, o) { document.getElementById(id).style.opacity = o; }
+function lines(id, s, ts, b) { const e = document.getElementById(id), out = clamp((s - b + .16) / .16), on = s >= ts[0] - .001 && s < b;
+  e.style.opacity = on ? 1 - out : 0; [...e.children].forEach((ln, k) => { const t0 = ts[Math.min(k, ts.length - 1)], p = ease((s - t0 + .08) / .32); ln.style.opacity = p; ln.style.transform = `translateY(${(1 - p) * 18}px)`; }); }
+async function render(s) { COLLECT = []; draw(s); const ps = COLLECT; COLLECT = null; await Promise.all(ps); draw(s); }
+window.setT = (t) => render(t * DUR);
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+fetch("voice/shannon-take1-words.json").then((r) => r.json()).then((ws) => {
+  WORDS = ws.map((w) => w[0]); WT = ws.map((w, i) => R(FIX[i] ?? w[1] + V0)); buildCaps();
+  window.TIMES = { T, WT, E, CUT, DUR, TYPE, CL, GAPS, DROP, WHITE, LOCK, HB, SHOTS: SHOTS.map((o) => o.a), LOOP: LOOP.map((l) => l[0]), SWAPS: SW.map((v) => T.machines + v), FLASH: FLASH.map((f) => f[0]),
+    WHOOSH: [2.32, 3.30, T.founded + .06, 28.80, DROP, T.seventy, T.billions + .2], CRASH: [3.30, T.founded + .06, 28.80, DROP], LIGHTS: LIGHTS.map((l) => l[0]),
+    MARKS: CAPS.flatMap((c) => c.mk.map((m) => WT[m[0]])) };
+  return fetch("art/shannon/claude-mark.json").then((r) => r.json()).then((m) => { MARK.spark = new Path2D(m.spark100); MARK.word = new Path2D(m.wordmark573x125); sparkProfile(); })
+  .then(() => Promise.all(["400 30px \"IBM Plex Mono\"", "600 30px \"IBM Plex Mono\"", "400 74px \"Instrument Serif\"", "italic 400 74px \"Instrument Serif\"", "700 34px \"Pixelify Sans\""].map((f) => document.fonts.load(f))
+    .concat(Object.values(STILL).map((u) => entry(u).ready))));
+}).then(() => document.fonts.ready).then(() => render(+(q.get("s") ?? 0))).then(() => { window.__READY = true; });
+</script>
+</body>
+</html>
