@@ -103,3 +103,12 @@ Fifty million people... about twenty-six rounds.
 - The pen on the footage's own surfaces: "again in 1890" on the census form; a loop round the hand-sorter's hands with "one card at a time"; "1 hole = 1 answer" with an arrow into a real hole; a black marker arrow drawn in perspective on the sorting box's lid (a homography onto the measured lid); the date "June 30, 1945" circled on the First Draft, then a tilt up to its underlined title; the empty hopper looped.
 - Light: a soft spill of every stroke's colour onto the picture; focus pulls while the light writes the census number, searches the pile and builds the computer.
 - Fixes: a sharp IBM 83 under "NO SEARCHING."; the film under split and merge brighter (0.42) and less blurred; the searching card nearer its pile; the empty hopper frozen on a clean frame; the printer's steady phrase (105 s) under the census.
+
+## 11. v3 (2026-12-12): make it human
+
+- `day5-v3.html`, `tools/day5_mix_v3.py`, `art/day5/times-v3.json`; 77.5 s. v1 and v2 stay as they were.
+- Measured first: v2's voice ran at 219 words a minute inside phrases (merge steps 270-430); effects 34 hits a minute, 8 dB under the voice; music 12 dB under and nearly absent in act 1; 3-4 layers per shot.
+- Pace: the take opened at 22 measured silences (below -70 dB); ~120 words a minute overall. The merge: one move per spoken instruction, then faster after "Repeat."
+- Sound: Part 1's warm G body under the census from the first word, handing to its rise into the Hollerith hit; music ~8 dB under the voice, effects ~14.5 dB under; no booms on START AGAIN. or NO SEARCHING. (the music holds its breath there); one dry card sound per merge move; the fizz down to a trace.
+- Picture: the orbit cut; "1890 · the next census" over Hollerith; round 26's number is the size of each sorted pile, landing on 50,189,209; the DAY 5 tag moved off the top-left onto the end card as "#KillTheSheet · Day 5 / 455 · sorting".
+- ChatGPT Thinking (3 min) agreed on restraint and the three peaks (START AGAIN, NO SEARCHING, compare/take the smaller). Not taken: rewording the voice ("tabulate", "ranked"), since the take is final.
