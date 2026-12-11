@@ -281,7 +281,8 @@ function setup() {
   T.gapA = R(15.95) - .02; T.gapM = R(37.3); T.climaxEnd = R(55.25); T.burn = T.then - .12;
   T.rounds26 = [...Array(26)].map((_, r) => lerp(T.fifty + .15, T.rounds + .4, ((r + 1) / 26) ** .62));     // 26 rounds: slow, then faster and faster
   T.checks = [0, 1, 2, 3].map((i) => T.search + i * .27);
-  T.moves = [T.take + .12, ...[...Array(7)].map((_, i) => T.repeat + .12 + [0, .34, .62, .86, 1.06, 1.22, 1.35][i])];   // the merge: the first at reading pace, then faster
+  T.moves = [T.take + .12, ...[0, .24, .45, .63, .78, .9, 1.0].map((v) => T.take + .48 + v)];   // the merge: the first at reading pace, then the other seven faster and faster, all home before "Fifty"
+  T.md = (m) => m ? .22 : .3;
   T.rush = [T.gapM, T.gapM + .41, T.gapM + .82, T.burn];
   SHOTS.length = 0;
   // 0. the flash-forward: five frames of where the story ends up, a thump on each, then black under the first word
@@ -362,19 +363,19 @@ const PA = [2, 4, 5, 7], PB = [1, 3, 6, 8];
 function merge(s) {
   const a = 1 - prog(s, T.fifty - .1, T.fifty + .2), aIn = ease((s - T.merge + .05) / .3), seq = [];
   let i = 0, j = 0; while (i < 4 || j < 4) { if (j >= 4 || (i < 4 && PA[i] < PB[j])) seq.push(["A", i++]); else seq.push(["B", j++]); }
-  const done = T.moves.filter((t) => s >= t + .3).length, moving = T.moves.findIndex((t) => s >= t && s < t + .3);
+  const done = T.moves.filter((t, m) => s >= t + T.md(m)).length, moving = T.moves.findIndex((t, m) => s >= t && s < t + T.md(m));
   const posA = (k) => [175 + k * 92, 760], posB = (k) => [630 + k * 92, 760], posO = (k) => [200 + k * 97, 1110];
   const fronts = new Set(); if (s >= T.compare - .05 && done < 8) { const fa = seq.slice(done).find((q) => q[0] === "A"), fb = seq.slice(done).find((q) => q[0] === "B"); if (fa) fronts.add("A" + fa[1]); if (fb) fronts.add("B" + fb[1]); }
   seq.forEach(([side, k], m) => { const v = side === "A" ? PA[k] : PB[k];
     const P0 = side === "A" ? posA(k) : posB(k), P1 = posO(m); let px = P0[0], py = P0[1], h = 0;
-    if (m < done) { px = P1[0]; py = P1[1]; } else if (m === moving) { const q = ein((s - T.moves[m]) / .3); px = lerp(P0[0], P1[0], q); py = lerp(P0[1], P1[1], q) - Math.sin(PI * q) * 60; h = 1 - q;
+    if (m < done) { px = P1[0]; py = P1[1]; } else if (m === moving) { const q = ein((s - T.moves[m]) / T.md(m)); px = lerp(P0[0], P1[0], q); py = lerp(P0[1], P1[1], q) - Math.sin(PI * q) * 60; h = 1 - q;
       lightLine([P0, [px, py]], 1, LC.cyan, 3, s, 800 + m, { a: a * .8, tail: 220, tip: true }); }
     const front = fronts.has(side + k) && m !== moving;
     cardL(px, py, v, a * aIn, LC.blue, s, 820 + m, Math.max(h, front ? .55 + .2 * Math.sin(s * 9) : 0)); });
   const nxt = seq[done]; if (nxt && s >= T.compare && done < 8) { const fa = seq.slice(done).find((q) => q[0] === "A"), fb = seq.slice(done).find((q) => q[0] === "B");   // the compare arc between the two front cards
-    if (fa && fb) { const A = posA(fa[1]), B = posB(fb[1]), q = ease((s - Math.max(T.compare, done ? T.moves[done - 1] + .3 : 0)) / .22); lightLine(bez([A[0], A[1] - 60], [(A[0] + B[0]) / 2, A[1] - 190], [B[0], B[1] - 60], 24), q, LC.white, 2.6, s, 880 + done, { a: a * .9, tip: q < 1 }); } }
+    if (fa && fb) { const A = posA(fa[1]), B = posB(fb[1]), q = ease((s - Math.max(T.compare, done ? T.moves[done - 1] + T.md(done - 1) : 0)) / .22); lightLine(bez([A[0], A[1] - 60], [(A[0] + B[0]) / 2, A[1] - 190], [B[0], B[1] - 60], 24), q, LC.white, 2.6, s, 880 + done, { a: a * .9, tip: q < 1 }); } }
   if (s >= T.two - .05) { mono("two sorted piles", 540, 640, rgba(LC.cyan, .85), 26, "center", 400, a * ease((s - T.two) / .3) * (1 - prog(s, T.compare - .25, T.compare))); }
-  mono("sorted", 540, 1215, rgba(LC.cyan, .85), 26, "center", 400, a * ease((s - T.moves[7] - .3) / .3));
+  mono("sorted", 540, 1215, rgba(LC.cyan, .85), 26, "center", 400, a * ease((s - T.moves[7] - .22) / .15));
 }
 // the climax: the sorted row doubles, round after round; 26 marks light in the bars; then one line, and the music dies
 function climax(s) {
