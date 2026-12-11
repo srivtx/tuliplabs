@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 5, sorting: the country that couldn't finish counting itself, v1 · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&family=Caveat:wght@600;700&display=swap">
+<style>
+/* Day 5 / 455, sorting (2026-12-11), v1. A cinematic story reel: the 1880 US census took eight years to publish, the
+   law says count every ten, so a country nearly drowned in its own paperwork. Hand sorting is slow (every card searches
+   the pile: twice the cards, up to four times the searching); Hollerith's cards drop straight into pockets; von Neumann
+   writes merge sort for a computer that didn't exist yet; fifty million people, about twenty-six rounds.
+   Format: a 9:16 file holding a 4:3 cinema band (1080x810, y 555-1365). The archive lives in the band, black and white;
+   the lesson is painted on it in LIGHT (long-exposure strokes with a white-hot core, bloom and a sparkler tip; 3D
+   orbits that pass behind the picture and show only in the bars), and big words and counters live in the black bars.
+   One light colour per act: red (the census), amber (why it's slow), gold (Hollerith), blue (von Neumann), pink (today).
+   Voice: the owner's clone, Eleven v4 with audio tags, take 1 (art/day5/voice, voice/day5-take1-words.json), opened up
+   at three measured silences (GAPS). Music: Johannsson, IBM 1401 A User's Manual (art/day5/music, gitignored).
+   Footage: art/day5/seq (gitignored; not for posting until the owner's team clears it). Plan: day5/PLAN.md. */
+:root{--pink:#ff6fb5;--cream:#f2ede2;--mark:#FFD84D;--f-display:"Pixelify Sans",monospace;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050504;color:var(--cream)}
+canvas{position:absolute;inset:0}
+.L{position:absolute;left:60px;right:60px;text-align:center;opacity:0}
+.cap{top:1408px;font:400 58px/1.16 var(--f-serif);letter-spacing:0;color:var(--cream)}
+.cap .ln{display:block}
+.cap .w{display:inline-block;opacity:0;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.cap .mk{display:inline;padding:0 .14em;margin:0 -.06em;border-radius:.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 58%/0% 76%}
+.cap .mk .w{text-shadow:none}
+.mono{font:400 28px/1.5 var(--f-mono);color:#b9b2a4}
+.end{font:400 84px/1.12 var(--f-serif);letter-spacing:0}
+.end i{color:var(--pink)}
+.end .ln{display:block}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px var(--f-display);color:var(--cream)}
+.sig svg{width:42px;height:42px}
+</style>
+</head>
+<body>
+<section class="post" data-post="day5-v1">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div id="caps"></div>
+  <div class="L end" id="e1" style="top:690px"><span class="ln">Every feed you scroll</span><span class="ln"><i>was sorted before you saw it.</i></span></div>
+  <div class="L mono" id="e2" style="top:960px">send this to someone who thinks<br>sorting is boring</div>
+  <div class="L" id="e3" style="top:1090px"><span class="sig" id="sig"></span></div>
+  <div class="L mono" id="e4" style="top:1700px;font-size:21px;color:#77716a">sources: US Census Bureau, 1880 and 1890 censuses ·<br>Smithsonian, the Hollerith tabulator ·<br>D. E. Knuth, Von Neumann's First Computer Program, 1970</div>
+</section>
+<script>
+// ---------- time: the voice take, opened up at measured silences ----------
+const V0 = 1.5;                                                  // the cold open runs before the first word
+const GAPS = [[15.95, .5], [37.45, 1.3], [55.45, 1.1]];          // silences in take 1 (< -80 dB) moved apart: an act turn, the music alone, the dead stop
+const R = (u) => u + V0 + GAPS.reduce((a, [g, L]) => a + (u > g ? L : 0), 0);
+const FIX = { 76: 28.85, 101: 37.63, 102: 37.9, 117: 44.69, 123: 46.83, 136: 52.33, 137: 52.62 };   // re-timed from the waveform (voice time)
+let WT = [], WORDS = [];
+const tw = (i) => WT[i];
+const E = R(58.6), DUR = E + 4.5;                                // the end card; 67.5 s
+const BY = 555, BH = 810, BB = BY + BH;                          // the cinema band
+
+// ---------- captions (under the picture) ----------
+const SHOW = { 1: "1880,", 4: "50", 21: "10", 102: "1945.", 136: "50", 140: "26" };
+const CAPS = [
+  { L: [[0, 1, 2, 3], [4, 5, 6]], mk: [[4, 5, 6]] },
+  { L: [[7, 8, 9, 10], [11, 12, 13, 14]], mk: [[9, 10]] },
+  { L: [[15, 16, 17], [18, 19, 20, 21, 22]], mk: [[20, 21, 22]] },
+  { L: [[23, 24, 25, 26, 27, 28], [29, 30, 31, 32, 33, 34, 35]], mk: [[34, 35]] },
+  { L: [[36, 37, 38, 39, 40]], mk: [[40]] },
+  { L: [[41, 42, 43, 44, 45, 46, 47], [48, 49, 50, 51, 52, 53, 54, 55]], mk: [[50, 51, 52]] },
+  { L: [[56, 57, 58], [59, 60, 61, 62, 63, 64]], mk: [[61, 62]] },
+  { L: [[65, 66, 67, 68, 69, 70], [71, 72, 73, 74, 75]], mk: [[72, 73, 74, 75]] },
+  { L: [[76, 77, 78, 79, 80], [81, 82, 83, 84, 85]], mk: [[82, 83]] },
+  { L: [[86, 87, 88, 89, 90], [91, 92]], mk: [[89, 90]] },
+  { L: [[93, 94, 95, 96, 97], [98, 99, 100]], mk: [[100]] },
+  { L: [[101, 102]], mk: [] },
+  { L: [[103, 104, 105, 106, 107, 108, 109], [110, 111, 112, 113, 114, 115, 116]], mk: [[114, 115, 116]] },
+  { L: [[117, 118, 119], [120, 121, 122]], mk: [[121, 122]] },
+  { L: [[123, 124], [125, 126, 127]], mk: [[124]] },
+  { L: [[128, 129, 130, 131], [132, 133, 134]], mk: [[134]] },
+  { L: [[135]], mk: [] },
+  { L: [[136, 137, 138], [139, 140, 141]], mk: [[140, 141]] },
+  { L: [[142, 143, 144, 145], [146, 147, 148, 149]], mk: [[148, 149]] }];
+function buildCaps() {
+  document.getElementById("caps").innerHTML = CAPS.map((c, k) => `<div class="L cap" id="k${k}">${c.L.map((ln) => {
+    let h = "", i = 0;
+    while (i < ln.length) { const g = c.mk.find((m) => m[0] === ln[i]);
+      if (g) { const run = ln.slice(i, i + g.length); h += `<span class="mk">${run.map((j) => wd(j)).join(" ")}</span> `; i += g.length; }
+      else { h += wd(ln[i]) + " "; i++; } }
+    return `<span class="ln">${h.trim()}</span>`; }).join("")}</div>`).join("");
+}
+function wd(j) { return `<span class="w" data-i="${j}">${SHOW[j] ?? WORDS[j]}</span>`; }
+
+// ---------- assets ----------
+const SEQN = { "ff-sorter": 29, ayo: 144, deskfilm: 96, handsort: 240, cardsfan: 96, card: 168, press: 192, dials: 192, box: 168, ibmsorter: 264, womensorter: 240, pockets83: 120, hopper: 336 };
+const CACHE = new Map(); let COLLECT = null;
+function entry(url) { let e = CACHE.get(url); if (!e) { const im = new Image(); im.src = url; e = { im, ready: im.decode().catch(() => {}) }; CACHE.set(url, e);
+  if (CACHE.size > 360) for (const [k] of CACHE) { if (!k.includes("0001.jpg") && !k.includes("pd-")) { CACHE.delete(k); break; } } } return e; }
+function F(url) { const e = entry(url); if (COLLECT) { COLLECT.push(e.ready); return null; } return e.im; }
+const SQ = (n, f) => F(`art/day5/seq/${n}/${String(Math.max(0, Math.min(SEQN[n] - 1, Math.floor(f))) + 1).padStart(4, "0")}.jpg`);
+const ST = (n) => F(`art/day5/seq/${n}/0001.jpg`);
+const PD = (n) => F(`art/day5/seq/pd-${n}.jpg`);
+
+// ---------- canvases and helpers ----------
+const mk = () => { const c = document.createElement("canvas"); c.width = 1080; c.height = 1920; return c; };
+const MAINC = document.getElementById("cv"), MAIN = MAINC.getContext("2d");
+const POOL = []; let used = 0;
+let x = MAIN;
+function layer(fn) { if (used >= POOL.length) POOL.push(mk()); const c = POOL[used++], g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.filter = "none";
+  g.clearRect(0, 0, 1080, 1920); const keep = x; x = g; fn(); x = keep; return c; }
+const clamp = (v) => Math.min(1, Math.max(0, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (v) => 1 - (1 - clamp(v)) ** 3;
+const ein = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; };
+const smooth = (v) => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
+const expo = (v) => { v = clamp(v); return v >= 1 ? 1 : 1 - 2 ** (-10 * v); };
+const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const prog = (s, a, b) => clamp((s - a) / (b - a));
+const vnoise = (seed, t) => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f); return lerp(hash(seed + i * 1.31), hash(seed + (i + 1) * 1.31), u); };
+const backOut = (v, o = 1.7) => { v = clamp(v); const c = o + 1; return 1 + c * (v - 1) ** 3 + o * (v - 1) ** 2; };
+
+// a picture in the band: cover, a focal point, a zoom, a grade. Returns image px -> screen px (for light that must land on things)
+function bandImg(im, o = {}) {
+  if (!im) return (ix, iy) => [ix, iy];
+  const iw = im.naturalWidth, ih = im.naturalHeight, z = o.z ?? 1, k = Math.max(1080 / iw, BH / ih) * z, w = iw * k, h = ih * k;
+  let X = 540 - (o.fx ?? .5) * w + (o.dx ?? 0), Y = BY + BH / 2 - (o.fy ?? .5) * h + (o.dy ?? 0);
+  X = Math.min(0, Math.max(1080 - w, X)); Y = Math.min(BY, Math.max(BB - h, Y));
+  x.save(); x.beginPath(); x.rect(0, BY, 1080, BH); x.clip(); x.globalAlpha = o.a ?? 1;
+  const g = o.g ?? "bw", b = o.b ?? 1;
+  x.filter = (g === "bw" ? `grayscale(1) sepia(.14) contrast(1.12) brightness(${b})` : `saturate(${o.sat ?? 1.05}) contrast(1.04) brightness(${b})`) + (o.blur ? ` blur(${o.blur}px)` : "");
+  x.drawImage(im, X, Y, w, h); x.restore();
+  return (ix, iy) => [X + ix * k, Y + iy * k];
+}
+const GRAINS = [...Array(6)].map((_, n) => { const c = document.createElement("canvas"); c.width = 540; c.height = 405; const g = c.getContext("2d"), d = g.createImageData(540, 405);
+  let sd = 11 + n * 977; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (r() + r() + r() - 1.5) * 80; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); return c; });
+const VIG = (() => { const c = mk(), g = c.getContext("2d");
+  const gr = g.createRadialGradient(540, 960, 260, 540, 960, 760); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.62)"); g.fillStyle = gr; g.fillRect(0, BY, 1080, BH); return c; })();
+function mono(text, px, py, ink = "#b9b2a4", size = 26, align = "center", weight = 400, a = 1) { if (a <= 0) return;
+  x.globalAlpha = a; x.font = `${weight} ${size}px "IBM Plex Mono"`; x.fillStyle = ink; x.textAlign = align; x.textBaseline = "alphabetic"; x.fillText(text, px, py); x.textAlign = "left"; x.globalAlpha = 1; }
+
+// ---------- LIGHT: long-exposure strokes (a white-hot core, coloured bloom, a sparkler tip) ----------
+const LC = { red: [255, 66, 44], amber: [255, 158, 46], gold: [255, 204, 84], blue: [70, 132, 255], cyan: [96, 214, 255], pink: [255, 96, 176], white: [255, 246, 228] };
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const hot = (c) => [lerp(c[0], 255, .72), lerp(c[1], 252, .72), lerp(c[2], 240, .72)];
+let LQ = [], LP = [];                                           // segments [x0,y0,x1,y1,w,col,a,behind] and glow points [x,y,r,col,a]
+function resampleL(P, step) { const out = [P[0]]; for (let i = 1; i < P.length; i++) { const A = P[i - 1], B = P[i], n = Math.max(1, Math.ceil(Math.hypot(B[0] - A[0], B[1] - A[1]) / step));
+  for (let k = 1; k <= n; k++) out.push([lerp(A[0], B[0], k / n), lerp(A[1], B[1], k / n), lerp(A[2] ?? 1, B[2] ?? 1, k / n), k / n < .5 ? A[3] : B[3]]); } return out; }
+function lightLine(P, p, col, w, s, seed = 1, o = {}) {
+  const a = o.a ?? 1; if (p <= 0 || a <= 0 || !P || P.length < 2) return null;
+  P = resampleL(P, 5); const amt = o.wob ?? w * .7;                                   // a hand-held light pen: a slow wander along the length (a long exposure doesn't boil)
+  P = P.map((q, i) => [q[0] + (vnoise(seed, i * .05) - .5) * amt, q[1] + (vnoise(seed + 40, i * .05) - .5) * amt, q[2] ?? 1, q[3]]);
+  const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const full = L[L.length - 1]; if (full < 1) return null; const tot = full * clamp(p), t0 = o.tail ? Math.max(0, tot - o.tail) : 0; let head = null;
+  for (let i = 1; i < P.length; i++) { if (L[i - 1] >= tot) break; if (L[i] <= t0) continue;
+    let [ax, ay, ak, ab] = P[i - 1], [bx, by, bk, bb] = P[i];
+    if (L[i] > tot) { const f = (tot - L[i - 1]) / (L[i] - L[i - 1]); bx = lerp(ax, bx, f); by = lerp(ay, by, f); bk = lerp(ak, bk, f); }
+    const sp = .75 + .5 * vnoise(seed * 3.3, L[i] / (w * 16));                          // the pen's speed: slower is brighter and fatter
+    const tf = o.tail ? clamp((L[i] - t0) / o.tail) ** 1.3 : 1;
+    LQ.push([ax, ay, bx, by, w * sp * (ak + bk) / 2, col, a * tf, !!(ab || bb)]); head = [bx, by, bk, bb]; }
+  if (head && (o.tip ?? p < 1)) tipSpark(head[0], head[1], col, s, seed, a * (o.tipA ?? 1), w * head[2], head[3]);
+  return head;
+}
+function glowPt(px, py, r, col, a = 1, behind = false) { if (a > 0) LP.push([px, py, r, col, a, behind]); }
+function tipSpark(px, py, col, s, seed, a, w, behind) {          // the sparkler: a hot dot, a soft halo and short sparks thrown off it
+  glowPt(px, py, w * 9, col, .55 * a, behind); glowPt(px, py, w * 2.6, LC.white, .95 * a, behind);
+  for (let i = 0; i < 12; i++) { const per = .3 + .12 * hash(seed + i * 5.1), ph = s / per + hash(seed + i), cyc = Math.floor(ph), u = ph - cyc;
+    const an = Math.PI * 2 * hash(seed * 7 + i * 3.3 + cyc * 1.7), len = (26 + 70 * hash(seed + i * 2.2 + cyc)) * (w / 6 + .4), g = u * u * 30;
+    LQ.push([px + Math.cos(an) * len * u * .55, py + Math.sin(an) * len * u * .55 + g * .4, px + Math.cos(an) * len * u, py + Math.sin(an) * len * u + g, 1.5, i % 3 ? LC.white : col, a * (1 - u) ** 1.2, !!behind]); }
+}
+function flushLight(s) {
+  if (!LQ.length && !LP.length) return;
+  const fl = .92 + .08 * hash(Math.floor(s * 24) * 1.3);
+  const paint = (behind, core) => layer(() => { x.lineCap = "round"; x.globalCompositeOperation = "lighter";
+    for (const q of LQ) { if (q[7] !== behind) continue; x.strokeStyle = rgba(core ? hot(q[5]) : q[5], core ? Math.min(1, q[6]) : q[6] * .9); x.lineWidth = core ? Math.max(1, q[4] * .5) : q[4] * 2.3;
+      x.beginPath(); x.moveTo(q[0], q[1]); x.lineTo(q[2], q[3]); x.stroke(); }
+    if (!core) for (const [px, py, r, col, a, b] of LP) { if (!!b !== behind) continue; const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, rgba(col, a)); g.addColorStop(.35, rgba(col, a * .45)); g.addColorStop(1, rgba(col, 0)); x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2); }
+    if (behind) { x.globalCompositeOperation = "destination-out"; x.fillStyle = "#000"; x.fillRect(0, BY, 1080, BH); } });     // behind the picture: hidden by the band, seen only in the bars
+  const G = paint(false, false), K = paint(false, true), Gb = paint(true, false), Kb = paint(true, true);
+  x.save(); x.globalCompositeOperation = "lighter";
+  for (const [g, k, m] of [[G, K, 1], [Gb, Kb, .8]]) { x.globalAlpha = .5 * fl * m; x.filter = "blur(22px)"; x.drawImage(g, 0, 0); x.globalAlpha = .85 * fl * m; x.filter = "blur(6px)"; x.drawImage(g, 0, 0);
+    x.filter = "none"; x.globalAlpha = .55 * m; x.drawImage(g, 0, 0); x.globalAlpha = fl * m; x.drawImage(k, 0, 0); }
+  x.restore(); LQ = []; LP = [];
+}
+// shapes
+const arcP = (cx, cy, rx, ry, a0, a1, n = 24) => [...Array(n + 1)].map((_, i) => { const a = lerp(a0, a1, i / n); return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+const bez = (p0, c, p1, n = 20) => [...Array(n + 1)].map((_, i) => { const t = i / n; return [(1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p1[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p1[1]]; });
+const ringP = (cx, cy, r, n = 30) => arcP(cx, cy, r, r, -Math.PI / 2, Math.PI * 1.5, n);
+const PI = Math.PI;
+// digits written in light, one stroke after another (unit box: 0.62 wide, 1 tall)
+const GLY = {
+  "0": [arcP(.31, .5, .28, .5, -PI / 2, PI * 1.5, 40)], "1": [[[.1, .2], [.34, 0], [.34, 1]]],
+  "2": [[...arcP(.31, .28, .27, .27, PI * 1.08, PI * 2.2, 22), [.03, 1], [.62, 1]]],
+  "3": [[...arcP(.29, .26, .25, .25, PI * 1.1, PI * 2.5, 22), ...arcP(.29, .74, .28, .26, PI * 1.5, PI * 2.92, 24)]],
+  "4": [[[.47, 1], [.47, 0], [.02, .68], [.62, .68]]], "5": [[[.56, 0], [.13, 0], [.09, .45], ...arcP(.3, .7, .28, .3, PI * 1.22, PI * 2.88, 24)]],
+  "6": [[[.54, .04], ...bez([.54, .04], [.06, .12], [.04, .7], 16), ...arcP(.31, .71, .27, .28, PI, PI * 3, 30)]], "7": [[[.02, 0], [.6, 0], [.22, 1]]],
+  "8": [[...arcP(.31, .25, .22, .24, PI * .5, PI * 2.5, 28), ...arcP(.31, .74, .27, .26, PI * 1.5, PI * 3.5, 30)]],
+  "9": [[...arcP(.31, .3, .26, .29, 0, PI * 2, 30), [.57, .3], [.5, 1]]], ",": [[[.14, .86], [.05, 1.12]]], "×": [[[.04, .36], [.56, .98]], [[.56, .36], [.04, .98]]], " ": [] };
+const ADV = (c) => c === "," ? .34 : c === " " ? .42 : .8;
+function glyphStrokes(str, cx, y0, H) { const W = [...str].reduce((a, c) => a + ADV(c), 0) * H - .18 * H; let px = cx - W / 2; const out = [];
+  for (const c of str) { for (const st of GLY[c] || []) out.push(st.map(([u, v]) => [px + u * H, y0 + v * H])); px += ADV(c) * H; } return out; }
+function writeLight(str, cx, y0, H, p, col, s, seed, o = {}) {        // p: 0..1 across the whole string; the tip rides the stroke being written
+  const S = glyphStrokes(str, cx, y0, H), lens = S.map((P) => P.reduce((a, q, i) => i ? a + Math.hypot(q[0] - P[i - 1][0], q[1] - P[i - 1][1]) : 0, 0)), tot = lens.reduce((a, b) => a + b, 0);
+  let d = tot * clamp(p); S.forEach((P, i) => { const q = d <= 0 ? 0 : Math.min(1, d / lens[i]); d -= lens[i]; if (q > 0) lightLine(P, q, col, o.w ?? H * .055, s, seed + i * 13, { a: o.a, tip: q < 1 && p < 1, wob: H * .03 }); });
+}
+// 3D: a camera looking at the band (the band is the plane z = 0; z > 0 is behind it)
+function P3(X, Y, Z, c) { const cy = Math.cos(c.yaw ?? 0), sy = Math.sin(c.yaw ?? 0), cp = Math.cos(c.pitch ?? 0), sp = Math.sin(c.pitch ?? 0), cr = Math.cos(c.roll ?? 0), sr = Math.sin(c.roll ?? 0);
+  const x1 = X * cy + Z * sy, z1 = -X * sy + Z * cy, y2 = Y * cp - z1 * sp, z2 = Y * sp + z1 * cp, x3 = x1 * cr - y2 * sr, y3 = x1 * sr + y2 * cr;
+  const k = c.f / (c.f + z2 + (c.dz ?? 0)); return [c.cx + x3 * k, c.cy + y3 * k, k, c.occ ? z2 > 0 : false]; }
+
+// ---------- the felt pen (the film's own, from the Shannon reel) for the few 2D marks ----------
+const boil = (s) => Math.floor(s * 12);
+function resample(P, step) { const out = [P[0]]; for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1], [bx, by] = P[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step));
+  for (let k = 1; k <= n; k++) out.push([lerp(ax, bx, k / n), lerp(ay, by, k / n)]); } return out; }
+function ink(P, p, col, w, s, seed = 1, a = 1) {
+  if (p <= 0 || a <= 0 || P.length < 2) return; w *= 1.6; P = resample(P, Math.max(4, w * .5)); const bo = boil(s), amt = w * .3;
+  const Q = P.map(([px, py], i) => [px + (vnoise(seed + bo * 7.7, i * .04) - .5) * amt, py + (vnoise(seed * 1.9 + bo * 5.3 + 40, i * .04) - .5) * amt]), L = [0];
+  for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]));
+  const full = L[L.length - 1], tot = full * clamp(p), pts = [], ws = []; if (full < 1) return;
+  for (let i = 0; i < Q.length; i++) { let q = Q[i]; if (L[i] > tot) { const f = (tot - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]); q = [lerp(Q[i - 1][0], Q[i][0], f), lerp(Q[i - 1][1], Q[i][1], f)]; }
+    const d = Math.min(L[i], tot), land = Math.min(1, d / Math.min(full * .1, w * 6)) ** .55, lift = p >= 1 ? Math.min(1, (full - d) / Math.min(full * .14, w * 8)) ** .7 : 1;
+    let turn = 0; if (i > 0 && i < Q.length - 1) { const a1 = Math.atan2(Q[i][1] - Q[i - 1][1], Q[i][0] - Q[i - 1][0]), a2 = Math.atan2(Q[i + 1][1] - Q[i][1], Q[i + 1][0] - Q[i][0]); turn = Math.abs(Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1))); }
+    pts.push(q); ws.push(w * (.18 + .82 * land * lift) * (.72 + .45 * vnoise(seed, d / (w * 9))) * (1 - Math.min(.35, turn * .9))); if (L[i] > tot) break; }
+  if (pts.length < 2) return; const Lf = [], Rt = [];
+  for (let i = 0; i < pts.length; i++) { const A = pts[Math.max(0, i - 1)], B = pts[Math.min(pts.length - 1, i + 1)], dx = B[0] - A[0], dy = B[1] - A[1], n = Math.hypot(dx, dy) || 1, h = ws[i] / 2;
+    Lf.push([pts[i][0] - dy / n * h, pts[i][1] + dx / n * h]); Rt.push([pts[i][0] + dy / n * h, pts[i][1] - dx / n * h]); }
+  x.save(); x.globalAlpha = a; x.beginPath(); x.moveTo(Lf[0][0], Lf[0][1]); for (const q of Lf) x.lineTo(q[0], q[1]);
+  const e = pts[pts.length - 1], eh = ws[ws.length - 1] / 2; x.arc(e[0], e[1], eh, 0, PI * 2); for (let i = Rt.length - 1; i >= 0; i--) x.lineTo(Rt[i][0], Rt[i][1]); x.closePath();
+  x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 3; x.shadowOffsetY = 2; x.fillStyle = col; x.fill(); x.shadowColor = "transparent";
+  x.globalCompositeOperation = "destination-out"; x.globalAlpha = a * .22; x.lineWidth = 1; x.strokeStyle = "#000";
+  for (let i = 1; i < pts.length; i += 2) if (hash(seed * 3.1 + i) > .55) { x.beginPath(); x.moveTo(Lf[i - 1][0], Lf[i - 1][1]); x.lineTo(lerp(Lf[i][0], pts[i][0], .35), lerp(Lf[i][1], pts[i][1], .35)); x.stroke(); }
+  x.restore(); }
+const loopE = (cx, cy, rx, ry, rot = 0, turns = 1.12, seed = 1, n = 64) => [...Array(n + 1)].map((_, i) => { const a = -2.2 + i / n * PI * 2 * turns, w = 1 + (vnoise(seed, i * .09) - .5) * .05 + .05 * (i / n);
+  const px = Math.cos(a) * rx * w, py = Math.sin(a) * ry * w; return [cx + px * Math.cos(rot) - py * Math.sin(rot), cy + px * Math.sin(rot) + py * Math.cos(rot)]; });
+function handwrite(str, x0, y0, size, p, col, s, a, rot = -.04) {
+  if (p <= 0 || a <= 0) return; x.save(); x.globalAlpha = a; x.translate(x0, y0); x.rotate(rot + (vnoise(7, boil(s) * .7) - .5) * .008); x.font = `700 ${size}px Caveat, cursive`; x.textBaseline = "alphabetic";
+  const w = x.measureText(str).width; x.beginPath(); x.rect(-10, -size * 1.2, (w + 20) * clamp(p), size * 1.8); x.clip();
+  x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 3; x.shadowOffsetY = 2; x.fillStyle = col; x.fillText(str, 0, 0); x.restore(); }
+
+// ---------- big words in the bars ----------
+function bigWord(str, cx, cy, size, col, t0, t1, s, o = {}) { if (s < t0 - .001 || s > t1) return; const p = expo((s - t0) / .2), out = clamp((s - t1 + .18) / .18);
+  x.save(); x.font = `${size}px Anton`; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.globalAlpha = (1 - out) * (o.a ?? 1); x.translate(cx, cy + (o.drop ?? 0) * (1 - p)); const sc = 1 + (o.punch ?? .22) * (1 - p); x.scale(sc, sc);
+  x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = 30; x.fillStyle = col; x.fillText(str, 0, 0); x.restore(); }
+
+// ---------- the scenes ----------
+const SHOTS = []; const shot = (a, fn, tr) => SHOTS.push({ a, fn, tr });
+const at = (s, a, rate = 1, off = 0) => (s - a) * 24 * rate + off;
+const HOLES = [[663, 470], [353, 582], [781, 645], [910, 657]];        // the four punched holes on the frozen card (card/0097, 1200x900)
+const LID = [[332, 500], [690, 265], [850, 362], [547, 640]];           // one lid of the sorting box (box/0097)
+const STACKS = [1250, 1010];                                             // the paper stacks in the office photo (1600x1198)
+let T = {};
+function ring3D(s, p, a, col, spin, seed, o = {}) {                      // an orbit round the picture: the far half passes behind the band
+  const n = 120, ph = o.ph ?? 0, c = { cx: 540, cy: o.cy ?? 880, f: 1700, yaw: o.yaw ?? 1.18, pitch: o.pitch ?? .2, roll: o.roll ?? -.16, occ: true };
+  const P = [...Array(n + 1)].map((_, i) => { const th = ph + i / n * PI * 2; return P3(Math.cos(th) * (o.rx ?? 470), Math.sin(th) * (o.ry ?? 500), 0, c); });
+  lightLine(P, p, col, o.w ?? 6, s, seed, { a: a * .75, tip: p < 1, wob: 6 });
+  if (spin > 0) { const n2 = 60, th0 = ph + spin; const B = [...Array(n2 + 1)].map((_, i) => { const th = th0 - i / n2 * 1.1; return P3(Math.cos(th) * (o.rx ?? 470), Math.sin(th) * (o.ry ?? 500), 0, c); }).reverse();
+    lightLine(B, 1, LC.white, (o.w ?? 6) * 1.1, s, seed + 5, { a, tail: 700, tip: true, wob: 2 }); }
+}
+// the insertion pile: flat cards stacked in 3D, a new card searching down its side
+function pile(s, cx, cy, n, a, newY, newX, checks, col) {
+  const c = { cx, cy, f: 1500, yaw: .55 + .08 * Math.sin(s * .7), pitch: .62 };
+  const card = (Y, X0 = 0) => [[-120 + X0, Y, -76], [120 + X0, Y, -76], [120 + X0, Y, 76], [-120 + X0, Y, 76], [-120 + X0, Y, -76]].map(([X, Yy, Z]) => P3(X, Yy, Z, c));
+  for (let k = 0; k < n.length; k++) lightLine(card(-n[k].y), n[k].p, col, 3.6, s, 300 + k, { a: a * (n[k].a ?? 1), tip: n[k].p < 1, wob: 3 });
+  if (newY != null) { lightLine(card(-newY, newX), 1, LC.white, 4, s, 380, { a, tip: false, wob: 2 }); glowPt(...P3(newX - 120, -newY, 0, c).slice(0, 2), 26, col, a * .8); }
+  for (const [k, q] of checks) { if (q <= 0 || q >= 1) continue; const A = P3(-120, -n[k].y, -76, c), B = P3(newX - 120, -newY, -76, c);
+    lightLine([A, B], 1, LC.white, 3, s, 390 + k, { a: a * (1 - q), tip: false }); glowPt(A[0], A[1], 50, col, a * (1 - q)); }
+}
+// merge sort cards, drawn in light: a box and its number
+function cardL(cx, cy, v, a, col, s, seed, hotA = 0) {
+  const w = 74, h = 100, P = [[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2], [cx - w / 2, cy - h / 2]];
+  lightLine(P, 1, col, 3.2 + 2 * hotA, s, seed, { a, tip: false, wob: 2 });
+  if (a > 0) { x.save(); x.globalCompositeOperation = "lighter"; x.globalAlpha = a; x.font = `600 52px "IBM Plex Mono"`; x.textAlign = "center"; x.textBaseline = "middle";
+    x.shadowColor = rgba(col, .9); x.shadowBlur = 18 + 20 * hotA; x.fillStyle = rgba(hot(col), 1); x.fillText(String(v), cx, cy + 3); x.restore(); }
+  if (hotA > 0) glowPt(cx, cy, 90, col, hotA * .7);
+}
+function setup() {
+  T = { c1880: tw(1), counted: tw(3), people: tw(6), eight: tw(9), law: tw(15), count: tw(18), every: tw(20), so: tw(23), paper: tw(25), when: tw(29), start: tw(34), again: tw(35),
+    heres: tw(36), sort: tw(41), hand: tw(43), every2: tw(45), newc: tw(46), search: tw(50), place: tw(55), twice: tw(56), four: tw(61), searching: tw(64),
+    herman: tw(65), holes: tw(72), card: tw(75), machine: tw(76), lid: tw(82), flipped: tw(84), went: tw(86), straight: tw(89), no: tw(91), his: tw(93), ibm: tw(100),
+    then: tw(101), y1945: tw(102), john: tw(103), wrote: tw(106), computer: tw(112), didnt: tw(114), split: tw(117), single: tw(121), merge: tw(123), two: tw(125),
+    compare: tw(128), take: tw(132), smaller: tw(134), repeat: tw(135), fifty: tw(136), about: tw(139), n26: tw(140), rounds: tw(141), gone: tw(142), sorting: tw(147), never: tw(148) };
+  T.gapA = R(15.95) - .02; T.gapM = R(37.3); T.climaxEnd = R(55.25); T.burn = T.then - .12;
+  T.rounds26 = [...Array(26)].map((_, r) => lerp(T.fifty + .15, T.rounds + .4, ((r + 1) / 26) ** .62));     // 26 rounds: slow, then faster and faster
+  T.checks = [0, 1, 2, 3].map((i) => T.search + i * .27);
+  T.moves = [T.take + .12, ...[...Array(7)].map((_, i) => T.repeat + .12 + [0, .34, .62, .86, 1.06, 1.22, 1.35][i])];   // the merge: the first at reading pace, then faster
+  T.rush = [T.gapM, T.gapM + .41, T.gapM + .82, T.burn];
+  SHOTS.length = 0;
+  // 0. the flash-forward: five frames of where the story ends up, a thump on each, then black under the first word
+  shot(0, (s) => { const k = s < .28 ? 0 : s < .52 ? 1 : s < .76 ? 2 : s < 1.0 ? 3 : s < 1.22 ? 4 : 5;
+    if (k === 0) { bandImg(SQ("ff-sorter", at(s, 0) + 2), { z: 1.08 + s * .3, fy: .62 }); for (let i = 0; i < 6; i++) { const xx = 150 + i * 156; lightLine([[xx, 560], [xx + 6, 1290]], clamp(s / .2 - i * .1), LC.gold, 6, s, 900 + i, { tail: 300, tip: true }); } }
+    if (k === 1) { const m = bandImg(SQ("card", 96), { z: 1.3, fx: .6, fy: .62 }); HOLES.forEach(([hx, hy], i) => { const [px, py] = m(hx, hy); glowPt(px, py, 80, LC.gold, 1); lightLine(ringP(px, py, 40), 1, LC.gold, 5, s, 910 + i, { tip: false }); }); }
+    if (k === 2) { const order = [1, 2, 3, 4, 5, 6, 7, 8]; order.forEach((v, i) => cardL(160 + i * 109, 960, v, 1, LC.blue, s, 930 + i, .35)); }
+    if (k === 3) { bandImg(ST("office"), { z: 1.15, fx: .55 }); ring3D(s, 1, 1, LC.red, 1.2 + s * 9, 940); }
+    if (k === 4) { writeLight("50,189,209", 540, 890, 120, 1, LC.red, s, 950, { tip: false }); } });
+  // 1. "In 1880, America counted fifty million people."
+  shot(1.42, (s) => { bandImg(ST("map"), { z: lerp(1.02, 1.16, ein(prog(s, 1.42, 5.7))), fx: .5, fy: lerp(.5, .46, prog(s, 1.42, 5.7)), b: lerp(1, .42, ein(prog(s, T.counted - .3, T.counted + .2))) });
+    writeLight("50,189,209", 540, 900, 118, prog(s, T.counted - .05, T.people + .25), LC.red, s, 100, { a: 1 - prog(s, 5.25, 5.6) }); });
+  // 2. "It took eight years to publish the results."
+  shot(T.eight - .32, (s) => { bandImg(SQ("deskfilm", at(s, T.eight - .32)), { z: 1.06, b: .92 }); });
+  // 3. "The law says, count again every ten years." The forms; then the hand on the schedule, and an orbit round the picture
+  shot(T.law - .1, (s) => { bandImg(ST("forms"), { z: lerp(1.0, 1.1, prog(s, T.law, T.count)), fy: .45 }); });
+  shot(T.count - .08, (s) => { bandImg(ST("hand"), { z: lerp(1.04, 1.14, prog(s, T.count, T.so)), fx: .55 }); });
+  // 4. "So the paperwork was barely finished… when it was time to start again." The office: wide, then the stacks
+  shot(T.so - .1, (s) => { const m = bandImg(ST("office"), { z: lerp(1.0, 1.08, prog(s, T.so, T.when)), fx: .55, fy: .5 }); M.stacks = m(...STACKS); });
+  shot(T.when - .06, (s) => { const m = bandImg(ST("office"), { z: lerp(1.75, 1.95, prog(s, T.when, T.gapA)), fx: .74, fy: .8 }); M.stacks = m(...STACKS); }, { flash: .3 });
+  // 5. "Here's why it gets slow." A woman sorting cards by hand: wide, then her hands, a pile painted in light beside her
+  shot(T.gapA + .02, (s) => { bandImg(SQ("handsort", at(s, T.gapA)), { z: 1.04 }); }, { whoosh: 1 });
+  shot(T.sort - .1, (s) => { bandImg(SQ("handsort", at(s, T.sort, 1, 52)), { z: 1.4, fx: .62, fy: .62, b: .62 }); });
+  // 6. "Twice the cards… up to four times the searching." The triangle of searches, over hands holding punched cards
+  shot(T.twice - .2, (s) => { bandImg(SQ("cardsfan", at(s, T.twice - .2, .8)), { z: 1.1, b: .45, blur: 2 }); });
+  // 7. Hollerith (the orchestra arrives), his card frozen with its holes lit, the press, the sorting box
+  shot(T.herman - .05, (s) => { bandImg(PD("herman-hollerith--he"), { z: lerp(1.5, 1.68, prog(s, T.herman, T.holes)), fx: .49, fy: .36 }); }, { flash: .85 });
+  shot(T.holes - .3, (s) => { const z = lerp(1.0, 1.14, ein(prog(s, T.holes - .3, T.machine))); M.card = bandImg(SQ("card", 96), { z, fx: .53, fy: .6 }); });
+  shot(T.machine - .05, (s) => { bandImg(SQ("press", at(s, T.machine - .05, 1, 10)), { z: 1.08 }); });
+  shot(T.lid - .1, (s) => { const z = lerp(1.0, 1.12, ein(prog(s, T.lid - .1, T.no))); M.box = bandImg(SQ("box", 96), { z, fx: .5, fy: .48 }); });
+  // 8. "No searching." IBM's sorters, and the women who ran them
+  shot(T.no - .08, (s) => { bandImg(SQ("ibmsorter", at(s, T.no - .08, 1, 205)), { z: 1.12 }); }, { flash: .5 });
+  shot(T.his - .1, (s) => { bandImg(SQ("womensorter", at(s, T.his - .1, 1, 20)), { z: 1.05 }); });
+  // 9. the music alone: the cards fly, cut on the beat
+  shot(T.rush[0], (s) => { bandImg(SQ("ayo", at(s, T.rush[0], 1, 30)), { z: 1.1 }); }, { whoosh: 1 });
+  shot(T.rush[1], (s) => { bandImg(SQ("pockets83", at(s, T.rush[1], 1, 20)), { z: 1.15 }); });
+  shot(T.rush[2], (s) => { bandImg(SQ("ibmsorter", at(s, T.rush[2], 1, 230)), { z: 1.25 }); });
+  // 10. "Then, 1945." A film burn into the first draft; "John von Neumann…"; "a computer that didn't exist yet", drawn in light
+  shot(T.burn, (s) => { bandImg(PD("firstdraft"), { z: lerp(1.1, 1.25, prog(s, T.burn, T.john)), fx: .5, fy: .3 }); }, { burn: .55 });
+  shot(T.john - .1, (s) => { bandImg(PD("vonneumann"), { z: lerp(1.45, 1.6, prog(s, T.john, T.computer)), fx: .5, fy: .42 }); });
+  shot(T.computer - .14, (s) => { bandImg(PD("edvac"), { z: 1.1, b: .16, blur: 6 }); edvac(s); });
+  // 11. "Split the pile into single cards. Then merge…" Light cards over the hand-sorter, dimmed
+  shot(T.split - .12, (s) => { bandImg(SQ("handsort", at(s, T.split, .5, 120)), { z: 1.2, b: .3, blur: 5 }); split(s); });
+  shot(T.merge - .1, (s) => { bandImg(SQ("handsort", at(s, T.merge, .5, 170)), { z: 1.3, b: .26, blur: 6 }); merge(s); });
+  // 12. "Fifty million people… about twenty-six rounds." The doubling, then one line; the music dies
+  shot(T.fifty - .1, (s) => { climax(s); });
+  // 13. "The cards are gone. The sorting never stopped." Today, in colour: an empty hopper, and light that keeps streaming
+  shot(T.gone - .12, (s) => { bandImg(SQ("hopper", at(s, T.gone - .12, 1, 192)), { g: "col", z: lerp(1.05, 1.15, prog(s, T.gone, E)), b: lerp(1, .55, prog(s, T.sorting, E)) }); stream(s); }, { flash: .25 });
+  window.TIMES = { T, WT, E, DUR, GAPS, V0, SHOTS: SHOTS.map((o) => o.a), FLASH: FLASH().map((f) => f[0]), FF: [0, .28, .52, .76, 1.0], DARK: 1.22,
+    WHOOSH: [T.gapA, T.gapM, T.burn], PEN: [T.paper + .08, T.people + .02], CHECKS: T.checks, MOVES: T.moves, ROUNDS: T.rounds26, HOLES: [0, 1, 2, 3].map((i) => T.holes + i * .12),
+    TALLY: [...Array(8)].map((_, i) => T.eight + .02 + i * .2), LID: T.lid, DROP: T.straight, SLAM: [T.start, T.no], SPLITS: [T.split + .1, T.split + .55, T.single], HIT: T.herman, CLIMAX_END: T.climaxEnd };
+}
+const M = {};
+// the computer that didn't exist yet: three cabinets and a console, drawn edge by edge in light, turning
+function edvac(s) {
+  const p = prog(s, T.computer - .05, T.split - .3), a = 1 - prog(s, T.split - .3, T.split - .1), c = { cx: 540, cy: 1000, f: 1400, yaw: lerp(-.65, -.25, prog(s, T.computer, T.split)), pitch: .22 };
+  const box = (X, Y, Z, w, h, d) => { const V = [[0, 0, 0], [w, 0, 0], [w, 0, d], [0, 0, d], [0, -h, 0], [w, -h, 0], [w, -h, d], [0, -h, d]].map(([a1, b1, c1]) => [X + a1, Y + b1, Z + c1]);
+    return [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].map(([i, j]) => [V[i], V[j]]); };
+  const E2 = [...box(-330, 240, -60, 180, 420, 110), ...box(-110, 240, -60, 180, 420, 110), ...box(110, 240, -60, 180, 420, 110), ...box(-120, 240, 160, 240, 120, 90)];
+  const n = E2.length; E2.forEach(([A, B], i) => { const q = clamp(p * n * 1.6 - i); if (q <= 0) return; const P = [...Array(9)].map((_, j) => { const t = j / 8; return P3(lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t), c); });
+    lightLine(P, q, LC.blue, 3.4, s, 500 + i, { a, tip: q < 1, wob: 2 }); });
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 6; j++) { const q = clamp(p * 1.6 - .6 - (i * 6 + j) * .02); if (q > 0) { const [px, py] = P3(-330 + i * 220 + 45 + (j % 3) * 45, 240 - 300 + Math.floor(j / 3) * 60, -60, c); glowPt(px, py, 16, LC.cyan, q * a * (.5 + .5 * hash(i * 9 + j + Math.floor(s * 6)))); } }
+}
+// split: one row of eight, halved three times, each card sliding down with a comet tail
+const ROW = [5, 2, 7, 4, 8, 1, 6, 3];
+function split(s) {
+  const a = 1 - prog(s, T.merge - .3, T.merge - .05), L1 = T.split + .1, L2 = T.split + .55, L3 = T.single;
+  const xs = (lv, i) => { const grp = Math.floor(i / (8 >> lv)), ngr = 1 << lv, gap = [0, 80, 50, 30][lv]; return 540 + (i - 3.5) * 98 + (grp - (ngr - 1) / 2) * gap; };
+  const ys = [650, 830, 1010, 1190], ts = [T.split - .1, L1, L2, L3];
+  ROW.forEach((v, i) => { let lv = 0; for (let k = 1; k < 4; k++) if (s >= ts[k]) lv = k; const q = lv ? ein((s - ts[lv]) / .36) : 1;
+    const x0 = lv ? xs(lv - 1, i) : xs(0, i), y0 = lv ? ys[lv - 1] : ys[0], x1 = xs(lv, i), y1 = ys[lv], cx = lerp(x0, x1, q), cy = lerp(y0, y1, q);
+    if (lv && q < 1) lightLine([[x0, y0], [cx, cy]], 1, LC.blue, 3, s, 600 + i * 7 + lv, { a: a * .7, tail: 160, tip: true });
+    for (let k = 0; k < lv; k++) cardL(xs(k, i), ys[k], v, a * .22 * ease((s - ts[k + 1]) / .3), LC.blue, s, 640 + i * 5 + k, 0);   // the rows it came from stay as ghosts: the tree
+    cardL(cx, cy, v, a * (s < T.split - .1 ? 0 : ease((s - T.split + .1) / .25)), LC.blue, s, 700 + i, q < 1 ? .4 : 0); });
+}
+// merge: two sorted piles, compare the front cards, take the smaller; the first move at reading pace, then faster
+const PA = [2, 4, 5, 7], PB = [1, 3, 6, 8];
+function merge(s) {
+  const a = 1 - prog(s, T.fifty - .1, T.fifty + .2), aIn = ease((s - T.merge + .05) / .3), seq = [];
+  let i = 0, j = 0; while (i < 4 || j < 4) { if (j >= 4 || (i < 4 && PA[i] < PB[j])) seq.push(["A", i++]); else seq.push(["B", j++]); }
+  const done = T.moves.filter((t) => s >= t + .3).length, moving = T.moves.findIndex((t) => s >= t && s < t + .3);
+  const posA = (k) => [175 + k * 92, 760], posB = (k) => [630 + k * 92, 760], posO = (k) => [200 + k * 97, 1110];
+  const fronts = new Set(); if (s >= T.compare - .05 && done < 8) { const fa = seq.slice(done).find((q) => q[0] === "A"), fb = seq.slice(done).find((q) => q[0] === "B"); if (fa) fronts.add("A" + fa[1]); if (fb) fronts.add("B" + fb[1]); }
+  seq.forEach(([side, k], m) => { const v = side === "A" ? PA[k] : PB[k];
+    const P0 = side === "A" ? posA(k) : posB(k), P1 = posO(m); let px = P0[0], py = P0[1], h = 0;
+    if (m < done) { px = P1[0]; py = P1[1]; } else if (m === moving) { const q = ein((s - T.moves[m]) / .3); px = lerp(P0[0], P1[0], q); py = lerp(P0[1], P1[1], q) - Math.sin(PI * q) * 60; h = 1 - q;
+      lightLine([P0, [px, py]], 1, LC.cyan, 3, s, 800 + m, { a: a * .8, tail: 220, tip: true }); }
+    const front = fronts.has(side + k) && m !== moving;
+    cardL(px, py, v, a * aIn, LC.blue, s, 820 + m, Math.max(h, front ? .55 + .2 * Math.sin(s * 9) : 0)); });
+  const nxt = seq[done]; if (nxt && s >= T.compare && done < 8) { const fa = seq.slice(done).find((q) => q[0] === "A"), fb = seq.slice(done).find((q) => q[0] === "B");   // the compare arc between the two front cards
+    if (fa && fb) { const A = posA(fa[1]), B = posB(fb[1]), q = ease((s - Math.max(T.compare, done ? T.moves[done - 1] + .3 : 0)) / .22); lightLine(bez([A[0], A[1] - 60], [(A[0] + B[0]) / 2, A[1] - 190], [B[0], B[1] - 60], 24), q, LC.white, 2.6, s, 880 + done, { a: a * .9, tip: q < 1 }); } }
+  if (s >= T.two - .05) { mono("two sorted piles", 540, 640, rgba(LC.cyan, .85), 26, "center", 400, a * ease((s - T.two) / .3) * (1 - prog(s, T.compare - .25, T.compare))); }
+  mono("sorted", 540, 1215, rgba(LC.cyan, .85), 26, "center", 400, a * ease((s - T.moves[7] - .3) / .3));
+}
+// the climax: the sorted row doubles, round after round; 26 marks light in the bars; then one line, and the music dies
+function climax(s) {
+  const r = T.rounds26.filter((t) => s >= t).length, end = T.climaxEnd, after = s >= end;
+  if (!after) { const rows = Math.min(r + 1, 12);                          // the field: row k holds 2^k cards, compressing into lines of light
+    for (let k = 0; k < rows; k++) { const y = 600 + k * 62 + (r > 12 ? (r - 12) * 0 : 0), n = Math.min(512, 2 ** (k + Math.max(0, r - 11))), w = 900, a = k === rows - 1 ? 1 : .55;
+      if (n <= 16) { for (let i = 0; i < n; i++) lightLine([[90 + (i + .15) * w / n, y], [90 + (i + .85) * w / n, y]], 1, LC.blue, 3, s, 1000 + k * 40 + i, { a, tip: false, wob: 1 }); }
+      else lightLine([[90, y], [990, y]], 1, LC.blue, 3 + Math.min(3, (n - 16) / 100), s, 1000 + k, { a, tip: false, wob: 1 }); } }
+  for (let i = 0; i < 26; i++) { const t = T.rounds26[i], on = s >= t, xx = 75 + (i % 13) * 77.5, yy = i < 13 ? 400 : 455;      // the marks, in the top bar
+    if (on || s > T.fifty) lightLine([[xx, yy - 18], [xx, yy + 18]], on ? 1 : 0, i === 25 ? LC.white : LC.blue, on && s - t < .12 ? 6 : 4, s, 1100 + i, { a: on ? (after ? .55 : 1) : 0, tip: false, wob: 0 });
+    if (on && s - t < .18) glowPt(xx, yy, 60, LC.cyan, 1 - (s - t) / .18); }
+  if (s > T.fifty) { x.save(); x.font = "600 30px \"IBM Plex Mono\""; x.textAlign = "center"; x.fillStyle = rgba(LC.cyan, .9);
+    const n = Math.min(26, r), cards = 2 ** n; x.globalAlpha = after ? .7 : 1; x.fillText(`round ${n}`, 540, 250); x.font = "64px Anton"; x.fillStyle = "#f2ede2";
+    x.fillText(cards.toLocaleString("en-US"), 540, 330); x.restore(); mono("people: 50,189,209", 540, 520, rgba(LC.red, .9), 24, "center", 400, ease((s - T.fifty) / .3)); }
+  if (after) { const q = ein((s - end) / .5), fade = 1 - prog(s, T.gone - .6, T.gone - .1);      // one line: everyone, in order
+    lightLine([[540 - 470 * q, 960], [540 + 470 * q, 960]], 1, LC.white, 5, s, 1200, { a: fade, tip: false, wob: 0 }); glowPt(540, 960, 520 * q, LC.blue, .5 * fade * (1 - q * .5)); }
+}
+// the sorting never stopped: rows of light stream up out of the picture, through the bar, forever
+function stream(s) {
+  const a0 = ease((s - T.sorting + .1) / .4) * (1 - prog(s, E + .2, E + .9)); if (a0 <= 0) return;
+  for (let i = 0; i < 26; i++) { const sp = 260 + 80 * hash(i * 3.3), y = 1330 - ((s - T.sorting) * sp + i * 64) % 1300, w = 100 + 380 * hash(i * 7.1), cx = 540 + (hash(i * 1.7) - .5) * 360;
+    const a = a0 * clamp((1330 - y) / 120) * clamp((y + 40) / 300); lightLine([[cx - w / 2, y], [cx + w / 2, y]], 1, i % 5 ? LC.pink : LC.white, 2.6, s, 1300 + i, { a, tip: false, wob: 1 }); }
+  const q = 1 - prog(s, T.gone, T.gone + .5); if (q > 0) lightLine([[70, 960], [1010, 960]], 1, LC.pink, 4, s, 1290, { a: q, tip: false, wob: 0 });
+}
+
+// ---------- the light cues over the shots ----------
+function lights(s) {
+  // act 1 (red): the ring of decades round the picture, from "count again" to "start again"
+  if (s > T.count - .05 && s < T.gapA + .7) { const p = prog(s, T.count - .05, T.count + 1.0), wh = prog(s, T.gapA, T.gapA + .6), sp = s < T.so ? (s - T.count) * 3 : (T.so - T.count) * 3 + (s - T.so) * (3 + 4 * prog(s, T.so, T.start));
+    ring3D(s, p, 1 - wh, LC.red, sp, 120, { yaw: lerp(1.22, .88, ein(prog(s, T.count, T.so))) + wh * 1.5, ph: -PI / 2 }); }
+  // eight years: eight strokes of light in the top bar, a year apiece; blown away on "start again"
+  if (s > T.eight - .05 && s < T.start + .5) { const blow = prog(s, T.start, T.start + .45);
+    for (let i = 0; i < 8; i++) { const t = T.eight + .02 + i * .2, xx = 214 + i * 93, dy = -blow * (200 + 300 * hash(i)), dx = (hash(i * 3) - .5) * 300 * blow;
+      lightLine([[xx + dx, 236 + dy], [xx + 8 + dx, 336 + dy]], ease((s - t) / .14), LC.red, 6, s, 140 + i, { a: 1 - blow, tip: s - t < .14 });
+      mono(String(1881 + i), xx + 4 + dx, 212 + dy, rgba(LC.red, .85), 22, "center", 400, ease((s - t - .05) / .2) * (1 - blow)); } }
+  // act 1b (amber): the pile, then the triangle
+  if (s > T.sort - .05 && s < T.twice - .15) { const a = 1 - prog(s, T.twice - .4, T.twice - .15), slot = 3, ins = ein((s - T.place) / .35);
+    const n = [...Array(7)].map((_, k) => ({ y: (k >= slot ? (k + ins) : k) * 26, p: ease((s - T.sort - k * .1) / .25) }));
+    const newY = s < T.newc - .05 ? null : s < T.search ? 7 * 26 + 120 : s < T.place ? lerp(6 * 26, slot * 26, prog(s, T.search, T.checks[3] + .15)) : slot * 26;
+    const newX = s < T.place ? 300 : lerp(300, 0, ins);
+    pile(s, 300, 1120, n, a, newY, newX, T.checks.map((t, i) => [6 - i, (s - t) / .25]), LC.amber); }
+  if (s > T.twice - .25 && s < T.herman) { const a = 1 - prog(s, T.herman - .3, T.herman - .05), O = [250, 1270], L = lerp(240, 480, ein(prog(s, T.twice, T.twice + .55)));
+    const tri = (o, Ls) => [o, [o[0] + Ls, o[1]], [o[0], o[1] - Ls], o];
+    lightLine(tri(O, L), ease((s - T.twice + .25) / .35), LC.amber, 4.5, s, 200, { a, tip: s < T.twice + .1 });
+    mono("cards →", O[0] + L / 2, O[1] + 44, rgba(LC.amber, .9), 24, "center", 400, a); x.save(); x.translate(O[0] - 26, O[1] - L / 2); x.rotate(-PI / 2); mono("searching →", 0, 0, rgba(LC.amber, .9), 24, "center", 400, a); x.restore();
+    if (s > T.four - .05) { const h = 240, mids = [[[O[0] + h, O[1]], [O[0] + h, O[1] - h]], [[O[0], O[1] - h], [O[0] + h, O[1] - h]], [[O[0] + h, O[1]], [O[0], O[1] - h]]];
+      mids.forEach((P, i) => lightLine(P, ease((s - T.four - i * .08) / .2), LC.amber, 3, s, 210 + i, { a: a * .9 }));
+      const C = [[O[0] + h / 3, O[1] - h / 3], [O[0] + h * 4 / 3, O[1] - h / 3], [O[0] + h / 3, O[1] - h * 4 / 3], [O[0] + h * 2 / 3, O[1] - h * 2 / 3]];
+      C.forEach(([cx, cy], i) => { const t = T.four + .12 + i * .16; if (s < t) return; glowPt(cx, cy, 120, LC.amber, a * .45 * (1 - .6 * prog(s, t, t + .5))); writeLight(String(i + 1), cx, cy - 26, 52, prog(s, t, t + .22), LC.white, s, 220 + i, { a }); });
+      writeLight("×4", 540, 300, 150, prog(s, T.four + .3, T.four + .9), LC.amber, s, 240, { a }); mono("worst case", 540, 520, rgba(LC.amber, .9), 24, "center", 400, a * ease((s - T.four - .7) / .3)); } }
+  // act 2 (gold): the holes light up; the lid; the card drops straight in
+  if (M.card && s > T.holes - .1 && s < T.machine - .05) HOLES.forEach(([hx, hy], i) => { const t = T.holes + i * .12, [px, py] = M.card(hx, hy), q = ease((s - t) / .18); if (q <= 0) return;
+    glowPt(px, py, 70 * q, LC.gold, .9); lightLine(ringP(px, py, 34), q, LC.gold, 4, s, 260 + i, { tip: q < 1 }); });
+  if (M.box && s > T.lid - .05 && s < T.no - .08) { const P = [...LID, LID[0]].map(([a1, b1]) => M.box(a1, b1)), q = ease((s - T.lid) / .5), op = prog(s, T.flipped, T.flipped + .2);
+    lightLine(P, q, LC.gold, 5, s, 280, { tip: q < 1 }); if (op > 0) { const [cx, cy] = M.box(590, 452); glowPt(cx, cy, 260, LC.gold, .55 * op * (.8 + .2 * Math.sin(s * 14))); }
+    if (s > T.straight - .25) { const [cx, cy] = M.box(590, 452), q2 = clamp((s - T.straight + .25) / .3), y = lerp(BY - 40, cy, q2 * q2);
+      lightLine([[cx - 60, y - 40], [cx + 60, y - 40], [cx + 60, y + 40], [cx - 60, y + 40], [cx - 60, y - 40]], 1, LC.white, 4, s, 290, { a: 1 - prog(s, T.straight + .1, T.straight + .4), tip: false });
+      if (q2 < 1) lightLine([[cx, BY - 300], [cx, y]], 1, LC.gold, 5, s, 291, { tail: 360, tip: false }); if (q2 >= 1) glowPt(cx, cy, 200, LC.white, 1 - prog(s, T.straight + .05, T.straight + .45)); } }
+  // act 3 (blue): 1945, written in light in the top bar
+  if (s > T.y1945 - .1 && s < T.john + .4) writeLight("1945", 540, 220, 230, prog(s, T.y1945 - .1, T.y1945 + .55), LC.blue, s, 400, { a: 1 - prog(s, T.john + .1, T.john + .4) });
+}
+
+// ---------- words in the bars, the pen, flashes ----------
+function bars(s) {
+  bigWord("1880", 540, 470, 300, "#f2ede2", T.c1880 - .02, T.counted + .05, s, { punch: .3 });
+  bigWord("START AGAIN.", 540, 596, 172, "#ff3b2f", T.start + .02, T.gapA + .3, s, { punch: .35, drop: -30 });
+  bigWord("NO SEARCHING.", 540, 596, 160, "#ff3b2f", T.no + .02, T.his - .05, s, { punch: .35, drop: -30 });
+  bigWord("IBM", 540, 470, 260, "#f2ede2", T.ibm - .02, T.gapM - .05, s, { punch: .2, a: .95 });
+  if (s > 1.4 && s < E) { const a = clamp((s - 1.6) / .5) * (1 - prog(s, T.fifty - .3, T.fifty)) + clamp((s - T.gone) / .5) * (s > T.gone ? 1 : 0);
+    mono("DAY 5 / 455 · SORTING", 70, 140, "#77716a", 22, "left", 400, Math.min(1, a)); }
+  // the open question, in the pen: how long does it take to sort them?
+  handwrite("how long to sort them?", 230, 470, 76, prog(s, T.people + .02, T.people + .78), "#ff5fa8", s, 1 - prog(s, T.eight - .4, T.eight - .15));
+  // the paper stacks, looped by the pen
+  if (M.stacks && s > T.paper && s < T.gapA) { const [cx, cy] = M.stacks, z = s < T.when - .06 ? 1 : 1.75 / 1.04; ink(loopE(cx, cy, 210 * z, 110 * z, -.08, 1.12, 31), ease((s - T.paper - .08) / .4), "#ff5fa8", 6, s, 31); }
+}
+const FLASH = () => [[.025, .05, .7], [.28, .04, .45], [.52, .04, .45], [.76, .04, .45], [1.0, .05, .5], [T.herman - .04, .1, .85], [T.start + .02, .05, .4], [T.no - .06, .05, .5], [T.straight + .02, .06, .5], [T.climaxEnd - .02, .12, .9]];
+const SHAKE = () => [[0, 9, .25], [.28, 6, .18], [.52, 6, .18], [.76, 6, .18], [1.0, 8, .2], [T.herman - .04, 10, .5], [T.start, 7, .35], [T.no - .06, 8, .4], [T.straight + .02, 5, .3], [T.climaxEnd - .02, 12, .7]];
+function shotAt(s) { let k = 0; while (k < SHOTS.length - 1 && s >= SHOTS[k + 1].a) k++; return k; }
+function draw(s) {
+  used = 0; x = MAIN; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = "none"; x.globalCompositeOperation = "source-over"; x.fillStyle = "#050504"; x.fillRect(0, 0, 1080, 1920);
+  LQ = []; LP = []; M.card = M.box = M.stacks = null;
+  const fi = Math.floor(s * 24); let ox = (hash(fi) - .5) * 1.6, oy = (hash(fi + .5) - .5) * 1.6;
+  for (const [t0, amp, d] of SHAKE()) if (s >= t0 && s < t0 + d) { const q = 1 - (s - t0) / d, a = amp * q * q; ox += (hash(fi * 3.3) - .5) * 2 * a; oy += (hash(fi * 7.1) - .5) * 2 * a; }
+  const k = shotAt(s), S = SHOTS[k], dark = (s >= 1.22 && s < 1.42) || s >= DUR;
+  x.save(); x.translate(ox, oy);
+  if (!dark) {
+    if (S.tr && S.tr.whoosh && s < S.a + .16) { const q = (s - S.a) / .16, A = layer(() => SHOTS[k - 1].fn(S.a - .001)), B = layer(() => S.fn(s));      // a whip into the shot
+      x.save(); x.beginPath(); x.rect(0, BY, 1080, BH); x.clip(); for (let j = 0; j < 6; j++) { x.globalAlpha = .2; x.drawImage(A, -ein(q) * 1180 - j * 30, 0); x.drawImage(B, (1 - ein(q)) * 1180 - j * 30, 0); } x.restore(); x.globalAlpha = 1; LQ = []; LP = []; }
+    else S.fn(s);
+    // the band's own film: grain, vignette (the bars stay black)
+    if (!COLLECT) { x.save(); x.beginPath(); x.rect(0, BY, 1080, BH); x.clip(); x.globalCompositeOperation = "overlay"; x.globalAlpha = .5; x.drawImage(GRAINS[Math.floor(s * 12) % 6], 0, BY, 1080, BH);
+      x.globalCompositeOperation = "source-over"; x.globalAlpha = .03 + .04 * hash(Math.floor(s * 12) * 3.1); x.fillStyle = "#000"; x.fillRect(0, BY, 1080, BH); x.globalAlpha = 1; x.drawImage(VIG, 0, 0); x.restore(); }
+    if (S.tr && S.tr.burn && s < S.a + S.tr.burn) { const q = (s - S.a) / S.tr.burn, a = Math.sin(PI * clamp(q)) * .95, g = x.createRadialGradient(760, 820, 40, 760, 820, 1100);
+      g.addColorStop(0, `rgba(255,250,235,${a})`); g.addColorStop(.45, `rgba(240,200,150,${a * .7})`); g.addColorStop(1, `rgba(255,255,255,${a * .12})`); x.fillStyle = g; x.fillRect(0, BY, 1080, BH); }
+    if (S.tr && S.tr.flash && s < S.a + .08) { x.fillStyle = `rgba(255,255,255,${S.tr.flash * (1 - (s - S.a) / .08)})`; x.fillRect(0, BY, 1080, BH); }
+    lights(s); bars(s);
+  }
+  x.restore();
+  flushLight(s);
+  for (const [t0, d, a] of FLASH()) if (s >= t0 && s < t0 + d) { x.fillStyle = `rgba(255,255,255,${a * (1 - (s - t0) / d)})`; x.fillRect(0, BY, 1080, BH); }
+  const nt = smooth((s - E) / .7); if (nt > 0) { x.globalAlpha = nt; x.fillStyle = "#070706"; x.fillRect(0, 0, 1080, 1920); x.globalAlpha = 1; }
+  const [bx, by] = beeAt(s); if (bx > -100) bee(bx, by, 7, s);
+  if (WORDS.length) captions(s);
+  lines("e1", s, [E + .45, E + .95], DUR + 1); show("e2", clamp((s - E - 1.8) / .4)); show("e3", clamp((s - E - 2.1) / .4)); show("e4", .85 * clamp((s - E - 2.3) / .5));
+}
+function captions(s) {
+  CAPS.forEach((c, k) => {
+    const first = c.L[0][0], t0 = WT[first], nxt = CAPS[k + 1], t1 = nxt ? WT[nxt.L[0][0]] : E - .3, el = document.getElementById(`k${k}`);
+    const on = s >= t0 - .02 && s < t1, out = clamp((s - t1 + .14) / .14); el.style.opacity = on ? 1 - out : 0; if (!on) return;
+    el.querySelectorAll(".w").forEach((w) => { const t = WT[+w.dataset.i], p = clamp((s - t + .02) / .12); w.style.opacity = p; w.style.transform = `translateY(${(1 - ease(p)) * 12}px) scale(${1 + .06 * (1 - ease(p))})`; });
+    el.querySelectorAll(".mk").forEach((m) => { const mr = m.getBoundingClientRect(); let px = 0;
+      m.querySelectorAll(".w").forEach((w) => { const t = WT[+w.dataset.i]; if (s < t + .02) return; const r = w.getBoundingClientRect(), x0 = px, x1 = r.right - mr.left + 10;
+        px = lerp(Math.max(x0, r.left - mr.left - 6), x1, ease((s - t - .02) / .2)); });
+      m.style.backgroundSize = `${px.toFixed(1)}px 76%`;
+      m.querySelectorAll(".w").forEach((w) => { w.style.color = s >= WT[+w.dataset.i] + .06 ? "#15120d" : ""; }); }); });
+}
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO.map((r, y) => [...r].map((c, xx) => c === "." ? "" : `<rect x="${xx}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
+function rows(Rr, pal, px, py, Pp) { Rr.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c]; x.fillRect(Math.round(px + i * Pp), Math.round(py + j * Pp), Pp, Pp); })); }
+const bee = (bx, by, Pp, s) => rows(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bx - 4.5 * Pp, by - 3.5 * Pp, Pp);
+function beeAt(s) { const t0 = E + 1.9, t1 = E + 3.1; if (s < t0) return [-200, 0]; const [lx, ly] = logoAt(), q = ein((s - t0) / (t1 - t0));
+  return [lerp(-60, lx, q), lerp(1380, ly, q) - Math.sin(q * PI) * 140 + Math.sin(s * 3) * 4 * (q >= 1 ? .5 : 1)]; }
+function logoAt() { const r = document.getElementById("sig").getBoundingClientRect(), pr = document.querySelector(".post").getBoundingClientRect();
+  if (!r.width) return [720, 1120]; return [r.right - pr.left + 56, r.top - pr.top + r.height / 2 - 4]; }
+function show(id, o) { document.getElementById(id).style.opacity = o; }
+function lines(id, s, ts, b) { const e = document.getElementById(id), out = clamp((s - b + .16) / .16), on = s >= ts[0] - .001 && s < b;
+  e.style.opacity = on ? 1 - out : 0; [...e.children].forEach((ln, k) => { const t0 = ts[Math.min(k, ts.length - 1)], p = ease((s - t0 + .08) / .32); ln.style.opacity = p; ln.style.transform = `translateY(${(1 - p) * 18}px)`; }); }
+async function render(s) { COLLECT = []; draw(s); const ps = COLLECT; COLLECT = null; await Promise.all(ps); draw(s); }
+window.setT = (t) => render(t * DUR);
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+fetch("voice/day5-take1-words.json").then((r) => r.json()).then((ws) => {
+  WORDS = ws.map((w) => w[0]); WT = ws.map((w, i) => R(FIX[i] ?? w[1])); buildCaps(); setup();
+  return Promise.all(["400 30px \"IBM Plex Mono\"", "600 30px \"IBM Plex Mono\"", "400 58px \"Instrument Serif\"", "italic 400 58px \"Instrument Serif\"", "700 34px \"Pixelify Sans\"", "100px Anton", "700 40px Caveat"].map((f) => document.fonts.load(f)));
+}).then(() => document.fonts.ready).then(() => render(+(q.get("s") ?? 0))).then(() => { window.__READY = true; });
+</script>
+</body>
+</html>
