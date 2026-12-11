@@ -264,7 +264,7 @@ function shCounted(s, a) { bgFill(PAL.black); HIDE = true; bigWord("STILL", 540,
 function shBank(s, a) { vid("bank", s, a, 0, 0, 1080, 1920, { bw: true, z: 1.3 + .03 * (s - a), fy: .75, b: .8 }); vignette(.35); CAPCOL = "#fff";
   const words = [["“We", T.we], ["know.", T.know], ["It's", T.its], ["underwater.”", T.under]]; const cur = words.filter(([, t]) => s >= t - .02).pop();
   if (cur) { HIDE = true; bigWord(cur[0], 540, 1000, cur[0].length > 6 ? 170 : 260, "#f3ecdc", s, cur[1] - .02, { font: `600 ${cur[0].length > 6 ? 150 : 250}px "Inter Tight"`, shadow: true }); }
-  else mono("your bank", 540, 1500, "#f3ecdc", 40, "center", 600, 1); }
+  }
 function shLedger(s, a) { bgFill(PAL.paper); CAPCOL = PAL.ink; const im = CUT("ledger.jpg");
   print(im, 540, 860, 470, 670, .03, s, a + .02, { border: 0, sat: .95 });
   if (s > T.list) ink(bez([340, 1230], [540, 1260], [740, 1220], 20), ease((s - T.list) / .3), PAL.red, 8, s, 31); }
