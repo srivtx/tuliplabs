@@ -70,3 +70,32 @@ Cuts ~0.75 s; one word on screen at a time in the low caption; music continuous.
 18 The pizza guy? No regrets.      FOOTAGE  someone enjoying pizza, retro 3D yellow "No regrets."
 19 Honestly? Fair. He got pizza.   YELLOW   sunburst + the pizza with a slice missing (echo of shot 2)
 20 end card                        PAPER
+
+## 7. v3 (2026-12-12): connection, not content
+
+The owner's round-3 brief: pictures and songs people already feel connected to, mostly an Indian perspective for an
+international English audience; currencies evolving in fast cuts matched to the melody; filmy and fun; study Kon
+(grandma almira DLKrgI8z6q3, media DMk9BVwpYp0, Shimla DTdYHKhk2gq) and digital_spaghetti (Df-YZn0zM03); the
+Money Heist "it's paper" scene; rich storyboarding; art on the background, not just a cut-out.
+
+What we learned from them:
+- Kon makes nostalgia with *one real object of a shared childhood* (the almirah, a grandmother's things), cut out on
+  flat colour, stacked one by one over an old Hindi song. The object is the tool; the viewer fills in the feeling.
+- digital_spaghetti: every new thought starts on a new song or new energy, on a drum hit; cutting the music dead IS
+  the joke; low-pass one song to make another out of it; flat cartoon cards in coloured squares, hand labels, arrows.
+
+So v3 has a character (Nani, a generic drawn sticker by ChatGPT, never a real person's likeness) and a thread: Nani's
+ten rupees -> the 2016 address on her telly -> the rice tin ("NANI BANK") -> what makes paper money? -> cowrie,
+punch-marked silver, Chinese paper, hundi, Sher Shah's rupiya, each a real object with a kirana price tag on a red
+thread -> TRUST stamped -> the Professor: "this is paper." -> Bitcoin's pizzas -> Hera Pheri "25 din mein paisa
+double" -> UPI at a real QR stall -> shells, silver, paper, code; the ten rupee note says "trust." -> Nani still keeps
+cash in the rice tin -> "What did your Nani hide money in?"
+
+Songs, one per thought: Nani Teri Morni (Masoom, 1960) -> static -> PM's words -> a sneaky low Morni dead on the lid
+clank -> Paisa Yeh Paisa (Karz) answers the question, its band runs the parade and slides into an old radio -> Pink
+Floyd's register on the four moneys -> Bella Ciao on "paper." (chorus bursts after "billion dollars", dead for Hera
+Pheri) -> our Coins and Claps for UPI -> Morni again through Nani's radio, the film piano as the sting.
+
+Files: day6-v3.html, script-v3.txt, voice/day6-v3-take1-words.json, art/day6/times-v3.json, tools/day6_mix_v3.py.
+Songs and clips stay in art/day6/yt, clips, seq (gitignored). The team has cleared the songs and clips; posting
+still waits for the owner's go.

@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 6, money: Nani's ten rupees, v3 · Tulip Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:ital,wght@0,500;0,600;0,700;0,800;1,600&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Pixelify+Sans:wght@500;700&family=Shrikhand&family=Caveat:wght@700&display=swap">
+<style>
+/* Day 6 / 455, money, v3 (2026-12-12). The owner: "use things and songs people feel connected to, Indian first; currencies
+   evolving in fast cuts matched to the melody; the Money Heist 'it's paper' scene; draw art on top; a new background every
+   moment". Nani carries the film (ChatGPT's flat drawings over real photos and footage); every new thought starts on a new
+   song (Nani Teri Morni -> Paisa Yeh Paisa -> Pink Floyd's register -> Bella Ciao -> our Coins and Claps -> Morni again,
+   low-passed); the music cuts dead for the jokes. Script: day6/script-v3.txt; voice: day6-v3 take 1. */
+:root{--cream:#efe8d8}
+*{box-sizing:border-box;margin:0}
+body{background:#2b2b28}
+body.render{background:transparent}
+.post{position:relative;width:1080px;height:1920px;overflow:hidden;background:#111;color:#111}
+canvas{position:absolute;inset:0}
+.L{position:absolute;left:60px;right:60px;text-align:center;opacity:0}
+.mono{font:400 28px/1.5 "IBM Plex Mono",monospace;color:#6d665a}
+.end{font:400 92px/1.08 "Instrument Serif",serif;letter-spacing:0;color:#16140f}
+.end i{color:#c22a1f}
+.end .ln{display:block}
+.sig{display:inline-flex;align-items:center;gap:14px;font:700 34px "Pixelify Sans",monospace;color:#16140f}
+.sig svg{width:42px;height:42px}
+</style>
+</head>
+<body>
+<section class="post" data-post="day6-v3">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="L end" id="e1" style="top:640px"><span class="ln">Money was never the thing.</span><span class="ln"><i>It was always trust.</i></span></div>
+  <div class="L mono" id="e2" style="top:930px">send this to the one who still<br>hides cash in the rice tin</div>
+  <div class="L" id="e3" style="top:1070px"><span class="sig" id="sig"></span></div>
+  <div class="L mono" id="e5" style="top:1230px;font-size:24px;color:#8a8273;letter-spacing:.04em">#KillTheSheet · Day 6 / 455 · money</div>
+  <div class="L mono" id="e4" style="top:1700px;font-size:21px;color:#9a9283">sources: RBI Annual Report 2016-17 · NPCI UPI statistics, Aug 2026 ·<br>RBI Monetary Museum · Bitcointalk "Pizza for bitcoins?" (May 2010)</div>
+</section>
+<script>
+// ---------- time: take 1 of the v3 script, cut into lines and placed between the clips and the songs ----------
+// [voice start, voice end, reel start]. The "Overnight..." line (voice 7.84-11.70) is dropped: the PM's own words replace it.
+const VSEG = [[0, 5.80, .70], [6.18, 7.40, 7.00], [12.04, 14.94, 13.30], [15.32, 17.48, 16.75], [17.78, 19.56, 20.55], [19.84, 21.92, 22.40], [22.20, 23.52, 24.65],
+  [23.78, 25.38, 26.10], [25.66, 26.90, 27.85], [27.14, 29.36, 29.40], [29.70, 31.36, 32.10], [31.60, 33.04, 34.00], [33.36, 36.64, 40.45], [36.94, 40.12, 43.95],
+  [40.38, 43.84, 47.35], [44.08, 45.76, 54.85], [46.00, 46.70, 56.75], [46.94, 47.58, 57.65], [47.84, 50.54, 58.55], [50.84, 52.28, 61.70], [52.50, 52.98, 63.25],
+  [53.18, 53.56, 63.85], [53.84, 55.20, 64.70], [55.58, 56.48, 66.30], [56.74, 59.28, 67.85], [59.54, 60.26, 70.60], [60.54, 62.28, 71.90]];
+const R = (u) => { for (const [a, b, r] of VSEG) if (u >= a - .06 && u <= b + .06) return r + (u - a);
+  for (const [a, b, r] of VSEG) if (u >= a - .4 && u < a) return r; for (const [a, b, r] of VSEG) if (u > b && u <= b + .4) return r + (b - a); return -99; };
+// the clips: [reel in, reel out, clip time at reel in]
+const CLIP = { pm: [8.30, 13.10, .5], mh: [35.70, 39.95, .3], hp: [51.60, 54.60, 1.05] };
+// the songs (reel time of their own zero): Morni (film, 1960), Paisa Yeh Paisa (Karz, 1980), Money (Pink Floyd), Bella Ciao (Manu Pilas)
+const SONG = { morni: -2.0, paisa: -22.2, floyd: 31.75, bella: 39.05, claps: 54.6, morni2: 61.4 };
+const BAR0 = 42.68 + SONG.paisa, BEAT = .44375;          // Paisa Yeh Paisa: bars every 4 beats from 42.68 s in the song
+const snapBeat = (t) => BAR0 + Math.floor((t - BAR0) / BEAT + .35) * BEAT;
+let WT = [], WE = [], WORDS = [];
+const E = 74.0, DUR = 78.0;
+
+// ---------- helpers ----------
+const clamp = (v) => Math.min(1, Math.max(0, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (v) => 1 - (1 - clamp(v)) ** 3;
+const ein = (v) => { v = clamp(v); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; };
+const smooth = (v) => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
+const expo = (v) => { v = clamp(v); return v >= 1 ? 1 : 1 - 2 ** (-10 * v); };
+const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const prog = (s, a, b) => clamp((s - a) / (b - a));
+const vnoise = (seed, t) => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f); return lerp(hash(seed + i * 1.31), hash(seed + (i + 1) * 1.31), u); };
+const backOut = (v, o = 1.7) => { v = clamp(v); const c = o + 1; return 1 + c * (v - 1) ** 3 + o * (v - 1) ** 2; };
+const PI = Math.PI;
+const PAL = { paper: "#ece5d3", yellow: "#f1bf2b", red: "#a8231b", black: "#0c0c0b", ink: "#16140f", cream: "#f3ecdc" };
+const arcP = (cx, cy, rx, ry, a0, a1, n = 24) => [...Array(n + 1)].map((_, i) => { const a = lerp(a0, a1, i / n); return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+const bez = (p0, c, p1, n = 20) => [...Array(n + 1)].map((_, i) => { const t = i / n; return [(1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p1[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p1[1]]; });
+
+// ---------- assets: stills, cut-outs, and footage as frame sequences ----------
+const CACHE = new Map(); let COLLECT = null;
+function entry(url) { let e = CACHE.get(url); if (!e) { const im = new Image(); im.src = url; e = { im, ready: im.decode().catch(() => {}) }; CACHE.set(url, e);
+  if (CACHE.size > 420) for (const [k] of CACHE) { if (k.includes("/seq/")) { CACHE.delete(k); break; } } } return e; }
+function F(url) { const e = entry(url); if (COLLECT) { COLLECT.push(e.ready); return null; } return e.im; }
+const CUT = (n) => F(`art/day6/comp/${n}`), PD = (n) => F(`art/day6/pd/${n}`);
+let SEQN = {};
+const SQ = (n, f) => { const N = SEQN[n] || 1; let k = Math.floor(f) % (2 * N - 2 || 1); if (k >= N) k = 2 * N - 2 - k;     // ping-pong, never a jump
+  return F(`art/day6/seq/${n}/${String(Math.max(0, k) + 1).padStart(4, "0")}.jpg`); };
+
+const MAINC = document.getElementById("cv"), MAIN = MAINC.getContext("2d");
+let x = MAIN;
+const mk = (w = 1080, h = 1920) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+
+// paper with fibres and speckle (made once per colour)
+const PAPERS = {};
+function paperOf(col) { if (PAPERS[col]) return PAPERS[col]; const c = mk(), g = c.getContext("2d"); g.fillStyle = col; g.fillRect(0, 0, 1080, 1920);
+  const d = g.getImageData(0, 0, 1080, 1920); let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.data.length; i += 4) { const v = (r() - .5) * 12; d.data[i] += v; d.data[i + 1] += v; d.data[i + 2] += v; }
+  g.putImageData(d, 0, 0); for (let k = 0; k < 520; k++) { g.fillStyle = `rgba(40,30,20,${.05 + r() * .12})`; g.beginPath(); g.arc(r() * 1080, r() * 1920, .5 + r() * 1.4, 0, PI * 2); g.fill(); }
+  const gr = g.createRadialGradient(540, 900, 450, 540, 900, 1250); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.14)"); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  return (PAPERS[col] = c); }
+const GRAINS = [...Array(6)].map((_, n) => { const c = mk(540, 960), g = c.getContext("2d"), d = g.createImageData(540, 960); let sd = 11 + n * 977; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (r() + r() + r() - 1.5) * 70; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return c; });
+
+// a picture (still or frame) cover-fit into a rect, with a push, a focal point and a film grade
+function cover(im, X, Y, W, H, o = {}) { if (!im || !im.naturalWidth) return; const iw = im.naturalWidth, ih = im.naturalHeight, z = o.z ?? 1, k = Math.max(W / iw, H / ih) * z, w = iw * k, h = ih * k;
+  let px = X + W / 2 - (o.fx ?? .5) * w + (o.dx ?? 0), py = Y + H / 2 - (o.fy ?? .5) * h + (o.dy ?? 0); px = Math.min(X, Math.max(X + W - w, px)); py = Math.min(Y, Math.max(Y + H - h, py));
+  x.save(); x.beginPath(); if (o.r) x.roundRect(X, Y, W, H, o.r); else x.rect(X, Y, W, H); x.clip(); x.globalAlpha = o.a ?? 1;
+  x.filter = o.bw ? `grayscale(1) contrast(${o.con ?? 1.12}) brightness(${o.b ?? .95}) sepia(.08)` : `saturate(${o.sat ?? .86}) contrast(${o.con ?? 1.06}) brightness(${o.b ?? 1}) sepia(${o.sep ?? .06})`;
+  x.drawImage(im, px, py, w, h); x.filter = "none"; x.restore(); }
+// footage: a sequence played from shot time
+const vid = (n, s, t0, X, Y, W, H, o = {}) => cover(SQ(n, (s - t0) * 24 * (o.rate ?? 1) + (o.off ?? 0)), X, Y, W, H, o);
+function grain(a = .07, s = 0) { x.save(); x.globalCompositeOperation = "overlay"; x.globalAlpha = a; x.drawImage(GRAINS[Math.floor(s * 12) % 6], 0, 0, 1080, 1920); x.restore(); }
+function vignette(a = .35) { const gr = x.createRadialGradient(540, 960, 380, 540, 960, 1150); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, `rgba(0,0,0,${a})`); x.fillStyle = gr; x.fillRect(0, 0, 1080, 1920); }
+function scrim(y0, y1, a = .55) { const gr = x.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, `rgba(0,0,0,${a})`); x.fillStyle = gr; x.fillRect(0, y0, 1080, y1 - y0); }
+const bgFill = (col) => x.drawImage(paperOf(col), 0, 0);
+// a real object: soft contact shadow, pop-in, a tiny stop-motion breath
+function obj(im, cx, cy, size, s, t0, o = {}) { if (!im || s < t0) return; const p = o.pop === false ? 1 : backOut((s - t0) / .32, 2.0), w = im.naturalWidth, h = im.naturalHeight, k = size / Math.max(w, h) * p;
+  const br = 1 + .008 * Math.sin((s - t0) * 2.2 + (o.seed ?? 0));
+  if (o.shadow !== false) { x.save(); x.globalAlpha = .28 * clamp(p); x.filter = "blur(18px)"; x.fillStyle = o.shc ?? "#2a1a08"; x.beginPath(); x.ellipse(cx + 12, cy + h * k * .46, w * k * .44, h * k * .08, 0, 0, PI * 2); x.fill(); x.restore(); }
+  x.save(); x.translate(cx, cy); x.rotate((o.rot ?? 0) + (o.spin ?? 0) * (s - t0)); x.scale(br * (o.sx ?? 1), br); x.globalAlpha = o.a ?? 1; x.drawImage(im, -w * k / 2, -h * k / 2, w * k, h * k); x.restore(); }
+// a photo print with a white border
+function print(im, cx, cy, W, H, rot, s, t0, o = {}) { if (!im || s < t0) return; const p = o.pop === false ? 1 : backOut((s - t0) / .3, 1.8), B = o.border ?? 16;
+  x.save(); x.translate(cx, cy); x.rotate(rot); x.scale(p, p); x.shadowColor = "rgba(20,12,4,.38)"; x.shadowBlur = 30; x.shadowOffsetY = 14; x.fillStyle = "#fbf8f1"; x.fillRect(-W / 2 - B, -H / 2 - B, W + 2 * B, H + 2 * B); x.shadowColor = "transparent";
+  x.translate(-W / 2, -H / 2); cover(im, 0, 0, W, H, o); x.restore(); }
+
+// ---------- type ----------
+const FONT = { cap: '600 46px "Inter Tight"', em: 'italic 400 54px "Instrument Serif"' };
+function bigWord(str, cx, cy, size, col, s, t0, o = {}) { if (s < t0) return; const p = expo((s - t0) / .14);
+  x.save(); x.font = o.font ?? `${size}px Anton`; x.textAlign = o.align ?? "center"; x.textBaseline = "alphabetic"; x.translate(cx, cy); x.rotate(o.rot ?? 0); const sc = 1 + (o.punch ?? .18) * (1 - p); x.scale(sc, sc);
+  x.globalAlpha = o.a ?? 1; if (o.shadow) { x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 40; } x.fillStyle = col; x.fillText(str, 0, 0); x.restore(); }
+// retro 3D lettering: an extruded shadow in deep red, a cream outline, a yellow face (our take on the "Bollywood" poster word)
+function retro(str, cx, cy, size, s, t0, o = {}) { if (s < t0) return; const p = backOut((s - t0) / .35, 1.6), depth = o.depth ?? 16;
+  x.save(); x.translate(cx, cy); x.rotate(o.rot ?? -.08); x.scale(p, p); x.font = `${size}px Shrikhand`; x.textAlign = "center"; x.textBaseline = "middle";
+  for (let d = depth; d > 0; d--) { x.fillStyle = d > depth - 3 ? "#3b0d08" : "#8e1d14"; x.fillText(str, d * .9, d); }
+  x.lineWidth = 10; x.strokeStyle = "#fff4dc"; x.lineJoin = "round"; x.strokeText(str, 0, 0); x.fillStyle = o.col ?? "#f6c22e"; x.fillText(str, 0, 0);
+  x.restore(); }
+function serifLine(str, cx, cy, size, col, s, t0, o = {}) { if (s < t0) return; const p = ease((s - t0) / .3); x.save(); x.globalAlpha = p * (o.a ?? 1); x.font = `${o.italic === false ? "" : "italic "}400 ${size}px "Instrument Serif"`; x.textAlign = o.align ?? "center"; x.fillStyle = col; x.fillText(str, cx, cy + (1 - p) * 14); x.restore(); }
+function stackType(lines, X, Y, s, col) {   // the red-panel stacked type: each line lands on its word
+  lines.forEach(([str, t, size, it], k) => { if (s < t) return; const p = expo((s - t) / .16); x.save(); x.globalAlpha = p; x.font = it ? `italic 400 ${size * 1.1}px "Instrument Serif"` : `700 ${size}px "Inter Tight"`; x.fillStyle = col; x.textAlign = "left";
+    const y = Y + lines.slice(0, k + 1).reduce((a, l) => a + l[2] * .98, 0); x.fillText(str, X + (1 - p) * 18, y); x.restore(); }); }
+// a sunburst behind a cut-out (our yellow/red poster)
+function sunburst(cx, cy, r, s, n = 16, col = PAL.red) { x.save(); x.translate(cx, cy); x.rotate(s * .1); x.fillStyle = col; x.beginPath();
+  for (let i = 0; i < n; i++) { const a0 = i / n * PI * 2, a1 = (i + .5) / n * PI * 2; x.moveTo(0, 0); x.arc(0, 0, r, a0, a1); x.closePath(); }
+  x.fill(); x.restore(); }
+// a hand-drawn red star sticker (Dhan's stars, drawn with our pen)
+function star(cx, cy, r, s, t0, rot = 0) { if (s < t0) return; const p = backOut((s - t0) / .25, 2.2); x.save(); x.translate(cx, cy); x.rotate(rot + .1 * Math.sin(s * 3 + cx)); x.scale(p, p); x.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, rr = i % 2 ? r * .45 : r; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.closePath(); x.fillStyle = "#d8261b"; x.fill(); x.lineWidth = 3; x.strokeStyle = "#7a120c"; x.stroke(); x.restore(); }
+function mono(text, px, py, ink = PAL.ink, size = 26, align = "center", weight = 400, a = 1) { if (a <= 0) return;
+  x.globalAlpha = a; x.font = `${weight} ${size}px "IBM Plex Mono"`; x.fillStyle = ink; x.textAlign = align; x.textBaseline = "alphabetic"; x.fillText(text, px, py); x.textAlign = "left"; x.globalAlpha = 1; }
+function typed(text, px, py, size, p, ink = PAL.ink, align = "left", weight = 400, fam = "IBM Plex Mono") { const n = Math.floor(text.length * clamp(p)); if (n <= 0) return; x.font = `${weight} ${size}px "${fam}"`; x.fillStyle = ink; x.textAlign = align; x.fillText(text.slice(0, n), px, py); x.textAlign = "left"; }
+const boil = (s) => Math.floor(s * 12);
+function resample(P, step) { const out = [P[0]]; for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1], [bx, by] = P[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step));
+  for (let k = 1; k <= n; k++) out.push([lerp(ax, bx, k / n), lerp(ay, by, k / n)]); } return out; }
+function ink(P, p, col, w, s, seed = 1, a = 1) {
+  if (p <= 0 || a <= 0 || P.length < 2) return; w *= 1.6; P = resample(P, Math.max(4, w * .5)); const bo = boil(s), amt = w * .3;
+  const Q = P.map(([px, py], i) => [px + (vnoise(seed + bo * 7.7, i * .04) - .5) * amt, py + (vnoise(seed * 1.9 + bo * 5.3 + 40, i * .04) - .5) * amt]), L = [0];
+  for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]));
+  const full = L[L.length - 1], tot = full * clamp(p), pts = [], ws = []; if (full < 1) return;
+  for (let i = 0; i < Q.length; i++) { let q = Q[i]; if (L[i] > tot) { const f = (tot - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]); q = [lerp(Q[i - 1][0], Q[i][0], f), lerp(Q[i - 1][1], Q[i][1], f)]; }
+    const d = Math.min(L[i], tot), land = Math.min(1, d / Math.min(full * .1, w * 6)) ** .55, lift = p >= 1 ? Math.min(1, (full - d) / Math.min(full * .14, w * 8)) ** .7 : 1;
+    let turn = 0; if (i > 0 && i < Q.length - 1) { const a1 = Math.atan2(Q[i][1] - Q[i - 1][1], Q[i][0] - Q[i - 1][0]), a2 = Math.atan2(Q[i + 1][1] - Q[i][1], Q[i + 1][0] - Q[i][0]); turn = Math.abs(Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1))); }
+    pts.push(q); ws.push(w * (.18 + .82 * land * lift) * (.72 + .45 * vnoise(seed, d / (w * 9))) * (1 - Math.min(.35, turn * .9))); if (L[i] > tot) break; }
+  if (pts.length < 2) return; const Lf = [], Rt = [];
+  for (let i = 0; i < pts.length; i++) { const A = pts[Math.max(0, i - 1)], B = pts[Math.min(pts.length - 1, i + 1)], dx = B[0] - A[0], dy = B[1] - A[1], n = Math.hypot(dx, dy) || 1, h = ws[i] / 2;
+    Lf.push([pts[i][0] - dy / n * h, pts[i][1] + dx / n * h]); Rt.push([pts[i][0] + dy / n * h, pts[i][1] - dx / n * h]); }
+  x.save(); x.globalAlpha = a; x.beginPath(); x.moveTo(Lf[0][0], Lf[0][1]); for (const q of Lf) x.lineTo(q[0], q[1]);
+  const e = pts[pts.length - 1], eh = ws[ws.length - 1] / 2; x.arc(e[0], e[1], eh, 0, PI * 2); for (let i = Rt.length - 1; i >= 0; i--) x.lineTo(Rt[i][0], Rt[i][1]); x.closePath();
+  x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 3; x.shadowOffsetY = 2; x.fillStyle = col; x.fill(); x.shadowColor = "transparent";
+  x.globalCompositeOperation = "destination-out"; x.globalAlpha = a * .22; x.lineWidth = 1; x.strokeStyle = "#000";
+  for (let i = 1; i < pts.length; i += 2) if (hash(seed * 3.1 + i) > .55) { x.beginPath(); x.moveTo(Lf[i - 1][0], Lf[i - 1][1]); x.lineTo(lerp(Lf[i][0], pts[i][0], .35), lerp(Lf[i][1], pts[i][1], .35)); x.stroke(); }
+  x.restore(); }
+// ---------- captions: small bold sans, low, word by word; one word in serif italic ----------
+const SHOW = { 7: "ten", 61: "rupiya", 87: "10,000", 105: "Ten", 110: "24", 13: "Mummy." };
+const GROUPS = [[0, 5], [6, 8], [9, 13], [14, 15], [26, 34], [35, 39], [40, 43], [44, 48], [49, 51], [52, 54], [55, 57], [58, 65], [66, 69], [70, 75], [76, 84], [85, 91], [92, 100],
+  [101, 104], [105, 107], [108, 109], [110, 115], [116, 119], [120, 123], [124, 125], [126, 134], [135, 137], [138, 144]];
+const EM = new Set([5, 13, 15, 34, 39, 43, 48, 51, 54, 57, 61, 69, 75, 84, 91, 99, 104, 107, 109, 115, 119, 123, 125, 134, 137, 143]);
+let HIDE = false, CAPCOL = "#fff", CAPY = 1545;
+function captions(s) {
+  if (HIDE || !WT.length) return;
+  const g = GROUPS.find(([a, b]) => s >= WT[a] - .02 && s < WE[b] + .55); if (!g) return;
+  const ids = []; for (let j = g[0]; j <= g[1]; j++) if (SHOW[j] !== "" && WT[j] > 0) ids.push(j);
+  const fontOf = (j) => EM.has(j) ? FONT.em : FONT.cap, txt = (j) => SHOW[j] ?? WORDS[j];
+  x.save(); const sp = 13, ws = ids.map((j) => { x.font = fontOf(j); return x.measureText(txt(j)).width; });
+  const lines = [[]]; let lw = 0; ids.forEach((j, k) => { if (lw + ws[k] > 860 && lines[lines.length - 1].length) { lines.push([]); lw = 0; } lines[lines.length - 1].push(k); lw += ws[k] + sp; });
+  const out = clamp((s - WE[g[1]] - .4) / .15);
+  lines.forEach((ln, li) => { const W = ln.reduce((a, k) => a + ws[k] + sp, -sp); let px = 540 - W / 2; const py = CAPY + li * 58 - (lines.length - 1) * 29;
+    ln.forEach((k) => { const j = ids[k], t = WT[j], p = clamp((s - t + .02) / .1) * (1 - out); if (p > 0) { x.globalAlpha = p; x.font = fontOf(j); x.fillStyle = CAPCOL; x.textBaseline = "alphabetic";
+      if (CAPCOL === "#fff") { x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = 14; } x.fillText(txt(j), px, py + (1 - ease(p)) * 10); x.shadowColor = "transparent"; } px += ws[k] + sp; }); });
+  x.restore(); }
+// film subtitles for the clips (their own words, in English)
+function subs(s, list, y = 1560) { const cur = list.find(([t0, t1]) => s >= t0 && s < t1); if (!cur) return; const p = clamp((s - cur[0]) / .08);
+  x.save(); x.globalAlpha = p; x.font = '600 50px "Inter Tight"'; x.textAlign = "center"; x.lineJoin = "round"; x.lineWidth = 9; x.strokeStyle = "rgba(0,0,0,.85)"; x.strokeText(cur[2], 540, y); x.fillStyle = "#fff8e6"; x.fillText(cur[2], 540, y); x.restore(); }
+
+// ---------- the art layer ----------
+// a sticker (ChatGPT's flat drawings, white-edged): pops in, then boils like stop-motion (12 poses a second)
+function sticker(im, cx, cy, h, s, t0, o = {}) { if (!im || s < t0) return; const p = o.pop === false ? 1 : backOut((s - t0) / .3, 2.2), k = h / im.naturalHeight * p, b = boil(s);
+  const rot = (o.rot ?? 0) + (hash(b * 1.7 + (o.seed ?? 0)) - .5) * .022, w = im.naturalWidth * k, hh = im.naturalHeight * k;
+  x.save(); x.translate(cx + (hash(b * 2.3) - .5) * 2, cy + (o.bob ?? 0) * Math.sin(s * 5)); x.rotate(rot); if (o.flip) x.scale(-1, 1);
+  x.shadowColor = "rgba(30,20,10,.28)"; x.shadowBlur = 0; x.shadowOffsetX = 7; x.shadowOffsetY = 9; x.drawImage(im, -w / 2, -hh / 2, w, hh); x.restore(); }
+// a kirana price tag on a red thread
+function tag(label, cx, cy, s, t0, o = {}) { if (s < t0) return; const p = backOut((s - t0) / .3, 1.9), sw = Math.sin((s - t0) * 7) * .16 * Math.exp(-(s - t0) * 2.2);
+  x.save(); x.font = '600 34px "IBM Plex Mono"'; const w = x.measureText(label).width + 84, h = 70; const ax = o.ax ?? cx - w / 2 - 70, ay = o.ay ?? cy - 60;
+  x.globalAlpha = clamp(p); x.strokeStyle = "#b8231a"; x.lineWidth = 3; x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo((ax + cx - w / 2 + 26) / 2, Math.max(ay, cy) + 30, cx - w / 2 + 26, cy); x.stroke();
+  x.translate(cx - w / 2 + 26, cy); x.rotate((o.rot ?? -.05) + sw); x.scale(p, p); x.translate(-26, -h / 2);
+  x.shadowColor = "rgba(30,20,10,.3)"; x.shadowBlur = 12; x.shadowOffsetY = 6; x.fillStyle = o.bg ?? "#f7efd8"; x.beginPath(); x.moveTo(18, 0); x.lineTo(w, 0); x.lineTo(w, h); x.lineTo(18, h); x.lineTo(0, h / 2); x.closePath(); x.fill();
+  x.shadowColor = "transparent"; x.globalCompositeOperation = "destination-out"; x.beginPath(); x.arc(26, h / 2, 8, 0, PI * 2); x.fill(); x.globalCompositeOperation = "source-over";
+  x.strokeStyle = "#b8231a"; x.lineWidth = 2; x.beginPath(); x.arc(26, h / 2, 9, 0, PI * 2); x.stroke();
+  x.fillStyle = o.ink ?? "#1d1a14"; x.textBaseline = "middle"; x.fillText(label, 52, h / 2 + 2); x.restore(); }
+// a rubber stamp that thumps down
+function stamp(text, cx, cy, size, rot, s, t0, col = "#c8261b", o = {}) { if (s < t0) return; const p = expo((s - t0) / .12), sc = 1 + .7 * (1 - p);
+  const L = mk(1080, 600), g = L.getContext("2d"); g.font = `${o.font ?? "Anton"}`.includes("px") ? o.font : `${size}px ${o.font ?? "Anton"}`; const w = g.measureText(text).width, pad = size * .28;
+  g.translate(540, 300); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = size * .07; g.strokeRect(-w / 2 - pad, -size * .62, w + pad * 2, size * 1.24); g.lineWidth = size * .025; g.strokeRect(-w / 2 - pad * .7, -size * .52, w + pad * 1.4, size * 1.04);
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 0, size * .04); g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = "destination-out"; g.globalAlpha = o.wear ?? .22; g.drawImage(GRAINS[(o.seed ?? 1) % 6], 0, 0, 1080, 1200);
+  x.save(); x.translate(cx, cy); x.rotate(rot); x.scale(sc, sc); x.globalAlpha = clamp(p * 1.4) * (o.a ?? .92); x.drawImage(L, -540, -300); x.restore(); }
+// handwriting (Caveat) written on left to right, with the pen's slow wobble
+function hand(str, px, py, size, col, s, t0, o = {}) { if (s < t0) return; const dur = o.dur ?? Math.max(.25, str.length * .045), p = clamp((s - t0) / dur);
+  x.save(); x.translate(px, py); x.rotate(o.rot ?? -.04); x.font = `700 ${size}px Caveat`; x.textAlign = "left"; x.textBaseline = "alphabetic"; const w = x.measureText(str).width, ox = o.align === "center" ? -w / 2 : 0;
+  x.beginPath(); x.rect(ox - 10, -size * 1.2, (w + 20) * p, size * 1.8); x.clip(); x.fillStyle = col; x.shadowColor = "rgba(0,0,0,.25)"; x.shadowOffsetY = 2; x.shadowBlur = 2; x.fillText(str, ox, 0); x.restore(); }
+// a hand-drawn arrow in the felt pen
+function arrow(P, col, w, s, t0, dur = .35, seed = 3) { const p = clamp((s - t0) / dur); if (p <= 0) return; ink(P, p, col, w, s, seed);
+  if (p > .96) { const n = P.length, [ax, ay] = P[n - 1], [bx, by] = P[n - 3] || P[0], a = Math.atan2(ay - by, ax - bx), L = 26 + w * 2;
+    ink([[ax - Math.cos(a - .5) * L, ay - Math.sin(a - .5) * L], [ax, ay], [ax - Math.cos(a + .5) * L, ay - Math.sin(a + .5) * L]], 1, col, w, s, seed + 1); } }
+// an old CRT telly: wood-brown body, knobs on the right, a glass screen with scan lines
+function telly(cx, cy, W, H, s, inside, o = {}) { const sx = cx - W / 2, sy = cy - H / 2, sw = W * .72, sh = H * .78, scx = sx + W * .06, scy = sy + H * .11;
+  x.save(); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 40; x.shadowOffsetY = 24; x.fillStyle = o.body ?? "#5a3d26"; x.beginPath(); x.roundRect(sx, sy, W, H, 34); x.fill(); x.shadowColor = "transparent";
+  const gr = x.createLinearGradient(0, sy, 0, sy + H); gr.addColorStop(0, "rgba(255,255,255,.12)"); gr.addColorStop(1, "rgba(0,0,0,.25)"); x.fillStyle = gr; x.beginPath(); x.roundRect(sx, sy, W, H, 34); x.fill();
+  x.fillStyle = "#1c1612"; x.beginPath(); x.roundRect(scx - 14, scy - 14, sw + 28, sh + 28, 40); x.fill();
+  x.save(); x.beginPath(); x.roundRect(scx, scy, sw, sh, 46); x.clip(); x.fillStyle = "#0a0a0a"; x.fillRect(scx, scy, sw, sh); inside(scx, scy, sw, sh);
+  x.globalAlpha = .16; x.fillStyle = "#000"; for (let yy = scy; yy < scy + sh; yy += 5) x.fillRect(scx, yy, sw, 2); x.globalAlpha = 1;
+  const vg = x.createRadialGradient(scx + sw / 2, scy + sh / 2, sh * .3, scx + sw / 2, scy + sh / 2, sw * .75); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.55)"); x.fillStyle = vg; x.fillRect(scx, scy, sw, sh);
+  const gl = x.createLinearGradient(scx, scy, scx + sw * .6, scy + sh * .6); gl.addColorStop(0, "rgba(255,255,255,.14)"); gl.addColorStop(.5, "rgba(255,255,255,0)"); x.fillStyle = gl; x.fillRect(scx, scy, sw, sh); x.restore();
+  const kx = sx + W * .89; [[.28, 38], [.5, 38]].forEach(([fy, r]) => { x.fillStyle = "#2a1d14"; x.beginPath(); x.arc(kx, sy + H * fy, r, 0, PI * 2); x.fill(); x.fillStyle = "#c9b48a"; x.beginPath(); x.arc(kx, sy + H * fy, r * .62, 0, PI * 2); x.fill();
+    x.strokeStyle = "#2a1d14"; x.lineWidth = 6; x.beginPath(); x.moveTo(kx, sy + H * fy); x.lineTo(kx + Math.cos(fy * 9) * r * .6, sy + H * fy + Math.sin(fy * 9) * r * .6); x.stroke(); });
+  x.fillStyle = "#2a1d14"; for (let k = 0; k < 6; k++) x.fillRect(kx - 34, sy + H * .66 + k * 16, 68, 7);
+  x.fillStyle = "#3a2a1c"; x.fillRect(sx + W * .14, sy + H - 6, 40, 40); x.fillRect(sx + W * .8, sy + H - 6, 40, 40); x.restore(); }
+function staticNoise(X, Y, W, H, s, a = 1) { x.save(); x.globalAlpha = a; x.filter = "contrast(2.4) brightness(1.1)"; x.drawImage(GRAINS[Math.floor(s * 30) % 6], 0, Math.floor(hash(Math.floor(s * 30)) * 300), 540, 660, X, Y, W, H); x.filter = "none"; x.restore(); }
+// the frame of currency around the edges (Kon's poster frame, made of the money itself)
+const EDGE = [["punch1.png", 120, 140, 300, -.3], ["note500.png", 560, 90, 520, .12], ["victoria.png", 960, 210, 300, .2], ["cowries.png", 110, 560, 300, .1], ["jiaozi1.png", 990, 640, 330, -.15],
+  ["rupiya.png", 90, 1040, 280, .3], ["note10.png", 990, 1110, 420, -.25], ["cash-coin.png", 150, 1460, 260, -.2], ["hundi.png", 960, 1560, 260, .18], ["punch2.png", 560, 1800, 300, .05], ["btc.png", 260, 1820, 250, 0]];
+function moneyFrame(s, t0, step = .11) { EDGE.forEach(([f, cx, cy, sz, rot], k) => obj(CUT(f), cx, cy, sz, s, t0 + k * step, { rot, seed: k })); }
+
+// ---------- the shots ----------
+let T = {}, SHOTS = [];
+function setup() {
+  const W = (i) => WT[i];
+  T = { first: W(1), nanis: W(6), ten: W(7), one: W(9), dont: W(11), mummy: W(13), nov: W(14), and: W(26), every: W(27), checked: W(31), rice: W(33), tin: W(34),
+    so: W(35), paper: W(38), money: W(39), bengal: W(40), cowrie: W(42), india: W(44), punched: W(45), suns: W(48), china: W(49), printed: W(50), paper2: W(51),
+    merchants: W(52), hundis: W(54), just: W(55), promises: W(57), sher: W(58), rupiya: W(61), gave: W(62), rupee: W(65), different: W(66), same: W(68), we: W(70), agree: W(72), something: W(75),
+    then: W(76), bitcoin: W(77), strangers: W(80), without: W(82), bank: W(84), in2010: W(85), tenk: W(87), two: W(90), pizzas: W(91), by: W(92), billion: W(99), dollars: W(100),
+    meanwhile: W(101), scans: W(104), tenr: W(105), chai: W(107), oneqr: W(108), qr: W(109), b24: W(110), upi: W(112), month: W(115),
+    shells: W(116), silver: W(117), paper3: W(118), code: W(119), moneyk: W(120), shape: W(123), trust: W(124), doesnt: W(125), andn: W(126), still: W(128), cash: W(130), tin2: W(134), justin: W(135), what: W(138), hide: W(142), moneyq: W(143) };
+  const cut = (t) => snapBeat(t - .05);
+  T.c2 = cut(T.india); T.c3 = cut(T.china); T.c4 = cut(T.merchants); T.c6 = cut(T.sher);
+  SHOTS = [
+    { ab: [0, T.nanis - .04], fn: shHook },
+    { ab: [T.nanis - .04, T.one - .04], fn: shTen },
+    { ab: [T.one - .04, 6.55], fn: shShh },
+    { ab: [6.55, 7.0], fn: shStatic },
+    { ab: [7.0, CLIP.pm[0]], fn: shNov },
+    { ab: [CLIP.pm[0], CLIP.pm[1]], fn: shPM },
+    { ab: [CLIP.pm[1], T.so - .04], fn: shRice },
+    { ab: [T.so - .04, 18.95], fn: shQuestion },
+    { ab: [18.95, BAR0], fn: shPaisa },
+    { ab: [BAR0, T.c2], fn: shCowrie },
+    { ab: [T.c2, T.c3], fn: shPunch },
+    { ab: [T.c3, T.c4], fn: shChina },
+    { ab: [T.c4, T.c6], fn: shHundi },
+    { ab: [T.c6, SONG.floyd], fn: shRupiya },
+    { ab: [SONG.floyd, CLIP.mh[0]], fn: shTrust },
+    { ab: [CLIP.mh[0], CLIP.mh[1]], fn: shMH },
+    { ab: [CLIP.mh[1], T.in2010 - .04], fn: shStrangers },
+    { ab: [T.in2010 - .04, T.by - .04], fn: shPizza },
+    { ab: [T.by - .04, CLIP.hp[0]], fn: shBillion },
+    { ab: [CLIP.hp[0], CLIP.hp[1]], fn: shHP },
+    { ab: [CLIP.hp[1], T.tenr - .04], fn: shScan },
+    { ab: [T.tenr - .04, T.oneqr - .04], fn: shChai },
+    { ab: [T.oneqr - .04, T.b24 - .04], fn: shQR },
+    { ab: [T.b24 - .04, T.shells - .3], fn: shUPI },
+    { ab: [T.shells - .3, T.andn - .04], fn: shFour },
+    { ab: [T.andn - .04, T.what - .04], fn: shNani },
+    { ab: [T.what - .04, E], fn: shAsk },
+    { ab: [E, DUR + 1], fn: shEnd }];
+}
+
+// 1 · frame 0: Nani's old telly playing "Nani teri morni" (1960); Nani herself, drawn, leans in from the side
+function shHook(s, a) { bgFill("#1f6b66"); x.save(); x.globalAlpha = .18; for (let k = 0; k < 9; k++) { x.fillStyle = k % 2 ? "#2b7d77" : "#1a5f5a"; x.fillRect(k * 120, 0, 120, 1920); } x.restore();
+  const push = 1 + .03 * (s - a); x.save(); x.translate(540, 900); x.scale(push, push); x.translate(-540, -900);
+  x.fillStyle = "#3a2a1c"; x.fillRect(-100, 1330, 1280, 800); x.fillStyle = "#4a3624"; x.fillRect(-100, 1330, 1280, 20);
+  telly(540, 930, 1000, 860, s, (X, Y, W, H) => { vid("mornitv", s, a, X, Y, W, H, { bw: true, z: 1.28, fx: .42, fy: .36, con: 1.2, b: 1.05 }); if (s < a + .12) staticNoise(X, Y, W, H, s, 1 - (s - a) / .12); });
+  x.restore();
+  sticker(CUT("n-give.png"), 860, 1440, 600, s, a + 1.0, { rot: -.06, seed: 1 });
+  sticker(CUT("boy.png"), 230, 1480, 500, s, a + 1.55, { rot: .05, seed: 2 });
+  hand("Nani's TV, 1998", 110, 380, 68, "#ffe9a8", s, a + .45, { rot: -.05 });
+  CAPY = 1780; }
+// 2 · "Nani's ten rupees." turmeric poster, sunburst, the real hand + the 90s ten
+function shTen(s, a) { bgFill(PAL.yellow); sunburst(540, 860, 760, s, 18, "#e5a514"); CAPCOL = PAL.ink; CAPY = 1640;
+  print(SQ("henna", (s - a) * 24 + 30), 540, 760, 640, 640, -.04, s, a, { z: 1.25, fx: .5, fy: .55, sat: 1 });
+  obj(CUT("note10.png"), 560, 1170, 640, s, T.ten - .02, { rot: .1, seed: 3 });
+  tag("₹10 · 1990s", 760, 1330, s, T.ten + .25, { ax: 700, ay: 1260, rot: .06 });
+  sticker(CUT("n-give.png"), 170, 1400, 420, s, a + .1, { rot: .04, seed: 4 });
+  hand("your first bank", 560, 330, 70, PAL.red, s, a + .55, { rot: -.06 }); arrow([[930, 360], [990, 410], [930, 470]], PAL.red, 6, s, a + .95); }
+// 3 · "One rule: don't tell Mummy." pink, the drawn Nani goes shhh, a real school morning in a print
+function shShh(s, a) { bgFill("#f6b5c6"); CAPCOL = PAL.ink; CAPY = 1680;
+  print(SQ("kids", (s - a) * 24 + 20), 700, 640, 560, 700, .05, s, a, { z: 1.2, fx: .5, sat: .95 });
+  sticker(CUT("n-shh.png"), 320, 1100, 760, s, a, { rot: -.03, seed: 5 });
+  hand("shhh...", 460, 640, 96, "#b31f4e", s, a + .35, { rot: -.12 });
+  stamp("TOP SECRET", 720, 1240, 92, -.12, s, T.mummy - .02, "#c8261b", { seed: 2 }); }
+function shStatic(s, a) { bgFill("#1f6b66"); telly(540, 860, 900, 760, s, (X, Y, W, H) => staticNoise(X, Y, W, H, s)); HIDE = true; }
+// 4 · "November 2016." the same telly, the date typed on screen
+function shNov(s, a) { bgFill("#1f6b66"); telly(540, 860, 900, 760, s, (X, Y, W, H) => { x.fillStyle = "#14204a"; x.fillRect(X, Y, W, H); typed("8 NOV 2016", X + W / 2, Y + H / 2 - 10, 92, (s - a) / .55, "#f3ecdc", "center", 600);
+    typed("8:00 PM", X + W / 2, Y + H / 2 + 90, 54, (s - a - .5) / .3, "#ffd84d", "center", 600); }); CAPY = 1560; }
+// 5 · the PM's own words on the telly; the old notes get stamped; the queues
+function shPM(s, a) { bgFill("#1f6b66"); HIDE = true; const k = s - a, ct = (q) => a + (q - 16.4);
+  const big = 1 + .06 * ease(k / 2.5);
+  x.save(); x.translate(540, 760); x.scale(big, big); x.translate(-540, -760);
+  telly(540, 760, 940, 800, s, (X, Y, W, H) => { if (s < ct(20.0)) cover(SQ("pmtv", (k + CLIP.pm[2]) * 24), X, Y, W, H, { z: 1.0, fy: .32, sat: .85, con: 1.1 });
+    else { vid("atmq", s, ct(20.0), X, Y, W, H, { z: 1.15, sat: .9 }); } });
+  x.restore();
+  obj(CUT("note500.png"), 300, 1390, 520, s, a + .5, { rot: -.12, seed: 7 }); obj(CUT("note500pair.png"), 790, 1430, 470, s, a + .75, { rot: .14, seed: 8 });
+  stamp("NOT LEGAL TENDER", 540, 1430, 100, -.09, s, ct(18.35), "#b3140f", { seed: 4, a: 1, wear: .12 });
+  subs(s, [[ct(16.45), ct(18.85), "“...will no longer be legal tender,"], [ct(18.85), ct(21.4), "from midnight tonight.”"]], 1700); }
+// 6 · "And every Nani in India... checked the rice tin." mustard, the drawn Nani peeks in; a real rice pour; dead stop: the note
+function shRice(s, a) { bgFill("#e3b23c"); CAPCOL = PAL.ink; CAPY = 1680;
+  x.save(); x.beginPath(); x.arc(800, 470, 260, 0, PI * 2); x.clip(); vid("rice", s, a, 540, 210, 520, 520, { z: 1.4, fy: .6, sat: .9 }); x.restore();
+  x.strokeStyle = "#fbf6ea"; x.lineWidth = 14; x.beginPath(); x.arc(800, 470, 262, 0, PI * 2); x.stroke();
+  const after = s >= 16.2;
+  if (!after) sticker(CUT("n-peek.png"), 470, 1080, 760, s, a, { seed: 9 });
+  else { sticker(CUT("dabba-art.png"), 540, 1060, 720, s, 16.2, { seed: 10 }); hand("NANI BANK", 160, 620, 110, PAL.red, s, 16.3, { rot: -.08 }); hand("open 24/7", 200, 720, 70, PAL.ink, s, 16.55, { rot: -.06 }); }
+  if (!after) { hand("every Nani. every tin.", 90, 330, 66, PAL.ink, s, T.every, { rot: -.05 }); } }
+// 7 · "So what makes paper... money?" cobalt, one small note, air, a yellow question
+function shQuestion(s, a) { bgFill("#2a4bd7"); CAPCOL = "#fff"; CAPY = 1560;
+  obj(CUT("note500.png"), 540, 900, 520, s, a + .02, { rot: -.04, seed: 11, shc: "#0a1240" });
+  serifLine("?", 760, 760, 420, "#ffd21f", s, T.money - .08, { italic: true }); }
+// 8 · "Paisa yeh paisa" (Kishore, 1980): the money itself lands around the edges, PAISA in retro 3D
+function shPaisa(s, a) { bgFill("#f4ead2"); HIDE = true; moneyFrame(s, a, .1); retro("PAISA!", 540, 960, 210, s, a + .2, { rot: -.06 }); }
+// 9-13 · the parade: a new colour every line, ONE object, a price tag on a red thread
+function parade(s, a, col, cut, tagTxt, o = {}) { bgFill(col); CAPCOL = o.cap ?? "#fff"; CAPY = 1600; const bump = 1 + .05 * (1 - ease((s - a) / .25));
+  x.save(); x.translate(540, 860); x.scale(bump, bump); x.translate(-540, -860); obj(CUT(cut), 540, 860, o.size ?? 700, s, a, { rot: o.rot ?? 0, seed: o.seed ?? 1, shc: o.shc }); x.restore();
+  if (tagTxt) tag(tagTxt, o.tx ?? 640, o.ty ?? 1300, s, a + .3, { ax: o.ax ?? 560, ay: o.ay ?? 1170 }); }
+function shCowrie(s, a) { parade(s, a, "#ef6a4c", "cowrie2.png", "COWRIE · BENGAL", { size: 760, shc: "#5a1a0a" });
+  [[230, 1180, .9], [860, 560, -.6], [880, 1180, .3]].forEach(([cx, cy, r], k) => obj(CUT("cowrie2.png"), cx, cy, 230, s, T.cowrie + k * BEAT / 2, { rot: r, seed: 20 + k })); }
+function shPunch(s, a) { parade(s, a, "#2c2f7a", "punch1.png", "SILVER · c. 500 BCE", { size: 620, shc: "#05061a" });
+  if (s > T.suns - .05) ink(arcP(520, 830, 150, 130, -1.2, -1.2 + PI * 2.1, 40), clamp((s - T.suns + .05) / .4), "#ffd21f", 8, s, 31); }
+function shChina(s, a) { parade(s, a, "#b5251c", "jiaozi1.png", "PAPER · CHINA", { size: 640, rot: -.05, shc: "#3a0503" }); obj(CUT("cash-coin.png"), 840, 520, 260, s, T.paper2 - .02, { rot: .2, seed: 33 }); }
+function shHundi(s, a) { parade(s, a, "#bfe3cf", "hundi.png", "HUNDI · a merchant's IOU", { size: 820, rot: .03, cap: PAL.ink, shc: "#203a2a", tx: 600, ty: 1360, ax: 560, ay: 1260 });
+  stamp("PROMISE", 560, 860, 120, -.2, s, T.promises - .02, "#c8261b", { seed: 5 }); }
+function shRupiya(s, a) { const seq = [["rupiya.png", a], ["victoria.png", T.rupee - .02], ["note10.png", T.rupee - .02 + BEAT], ["note500.png", T.rupee - .02 + 2 * BEAT]];
+  let cur = seq[0]; for (const q of seq) if (s >= q[1]) cur = q;
+  parade(s, cur[1], "#f19a1d", cur[0], cur[0] === "rupiya.png" ? "RUPIYA · 1540s" : "", { size: cur[0].startsWith("note") ? 760 : 640, shc: "#4a2600", cap: PAL.ink }); }
+// 14 · "Different shapes. Same deal. We all agree..." black, a red strip, four moneys pop on the cash register; TRUST thumps down
+function shTrust(s, a) { bgFill(PAL.black); x.fillStyle = "#c8261b"; x.fillRect(0, 760, 1080, 300); CAPY = 1560;
+  const pops = [.27, 1.43, 2.22, 2.5].map((q) => SONG.floyd + q);
+  [["cowrie2.png", 150, 905, 250], ["punch1.png", 400, 905, 240], ["jiaozi1.png", 660, 905, 280], ["note500.png", 920, 905, 300]].forEach(([f, cx, cy, sz], k) => obj(CUT(f), cx, cy, sz, s, pops[k], { rot: (k - 1.5) * .08, seed: 40 + k, shc: "#000" }));
+  stamp("TRUST", 540, 1300, 250, -.08, s, T.agree - .02, "#f3ecdc", { seed: 6, a: .97 }); }
+// 15 · the Professor and Raquel: "What's this? It's nothing, Raquel. This is paper."
+function shMH(s, a) { HIDE = true; const ct = (q) => a + (q - 89.2), k = s - a + CLIP.mh[2];
+  x.fillStyle = "#000"; x.fillRect(0, 0, 1080, 1920); cover(SQ("mh", k * 24), 0, 260, 1080, 1400, { z: 1.0 + .02 * (s - a), fx: .42, fy: .5, sat: .9, con: 1.1 });
+  x.strokeStyle = "#c8261b"; x.lineWidth = 10; x.strokeRect(5, 265, 1070, 1390);
+  subs(s, [[ct(89.3), ct(91.4), "“What's this?"], [ct(91.4), ct(92.6), "It's nothing, Raquel."], [ct(92.6), ct(94.0), "This is paper.”"]], 1560); }
+// 16 · "Then Bitcoin asked: can strangers agree, without a bank?" electric blue; the coin spins; strangers join up in pen
+const STR = [["kids2", 170, 330], ["chai2", 900, 360], ["chai3", 140, 1260], ["atmq", 920, 1240], ["crowd1", 540, 250], ["qrstall", 540, 1400]];
+function shStrangers(s, a) { bgFill("#2a4bd7"); CAPCOL = "#fff"; CAPY = 1640;
+  STR.forEach(([n, cx, cy], k) => { const t0 = T.strangers - .1 + k * .12; if (s < t0) return; const p = backOut((s - t0) / .3, 2);
+    x.save(); x.translate(cx, cy); x.scale(p, p); x.fillStyle = "#fbf8f1"; x.beginPath(); x.arc(0, 0, 118, 0, PI * 2); x.fill(); x.beginPath(); x.arc(0, 0, 106, 0, PI * 2); x.clip();
+    cover(SQ(n, (s - a) * 24 + k * 13), -106, -106, 212, 212, { z: 1.3, sat: .95 }); x.restore(); });
+  if (s > T.without - .1) { const P = STR.map(([, cx, cy]) => [cx, cy]); for (let k = 0; k < P.length; k++) for (let j = k + 1; j < P.length; j++) if ((k + j) % 2 === 1) ink([P[k], P[j]], clamp((s - T.without + .1 - (k + j) * .04) / .3), "#ffd21f", 4, s, 50 + k * 7 + j); }
+  const sp = s - a, w = Math.cos(sp * 4.2); obj(CUT("btc.png"), 540, 860, 420, s, T.bitcoin - .05, { sx: Math.abs(w) < .08 ? .08 : w, seed: 60, shc: "#081040" });
+  if (s > T.bank) stamp("NO BANK", 540, 1120, 80, -.1, s, T.bank, "#ffd21f", { seed: 3 }); }
+// 17 · "In 2010, ten thousand bitcoin bought two pizzas." yellow, red sunburst, the two pizzas
+function shPizza(s, a) { bgFill(PAL.yellow); sunburst(540, 900, 640, s, 16); CAPCOL = PAL.ink; CAPY = 1640;
+  obj(CUT("pizza.png"), 330, 980, 470, s, T.two - .02, { rot: s * .3, seed: 70 }); obj(CUT("pizza2.png"), 760, 1000, 470, s, T.two + .15, { rot: -s * .25, seed: 71 });
+  if (s >= T.tenk - .05) bigWord("10,000 BTC", 540, 470, 170, PAL.ink, s, T.tenk - .05, { font: '170px Anton' }); hand("22 May 2010", 330, 650, 72, PAL.red, s, a + .1, { rot: -.04 }); }
+// 18 · "By 2024, those coins were worth a billion dollars." pizza footage, retro BILLION (the cover)
+function shBillion(s, a) { vid("pizzatop", s, a, 0, 0, 1080, 1920, { z: 1.05 + .04 * (s - a), sat: .95 }); vignette(.45); HIDE = s > T.billion - .05;
+  if (s > T.billion - .05) { retro("Billion", 540, 900, 250, s, T.billion - .05); serifLine("for two pizzas", 540, 1100, 96, "#fff4dc", s, T.dollars, { }); } }
+// 19 · Phir Hera Pheri: "25 din mein paisa double!" (the music is dead under it)
+function shHP(s, a) { HIDE = true; const ct = (q) => a + (q - 118.0) + (CLIP.hp[2] - 1.2) * 0, k = s - a + CLIP.hp[2];
+  cover(SQ("hp", k * 24), 0, 0, 1080, 1920, { z: 1.0, fx: .5, sat: 1.0 }); vignette(.35);
+  subs(s, [[a + .3, a + 1.45, "“In 25 days..."], [a + 1.45, a + 3.0, "your money doubles!”"]], 1560);
+  stamp("PROMISE ≠ PROOF", 540, 1760, 64, -.06, s, a + 2.3, "#ffd21f", { seed: 1 }); }
+// 20 · "Meanwhile, India just scans." a real stall with its QR codes, green brackets drawn round one
+const qrX = (ct) => .772 + .03 * (ct - 1);
+function shScan(s, a) { const ct = s - a + .5; cover(SQ("qrw", ct * 24), 0, 0, 1080, 1920, { z: 1.1, fx: qrX(ct), fy: .38, sat: 1.05 }); vignette(.3); CAPY = 1640;
+  if (s > T.scans - .05) { const q = clamp((s - T.scans + .05) / .3), c = "#39d67a", L = 60; [[390, 660, 1, 1], [670, 660, -1, 1], [390, 1110, 1, -1], [670, 1110, -1, -1]].forEach(([cx, cy, dx, dy], k) => ink([[cx, cy + dy * L], [cx, cy], [cx + dx * L, cy]], q, c, 10, s, 80 + k)); } }
+// 21 · "Ten rupee chai." mint, the pour in a print, a tag
+function shChai(s, a) { bgFill("#c5ecd9"); CAPCOL = PAL.ink; CAPY = 1640; print(SQ("chai", (s - a) * 24 + 40), 540, 840, 760, 920, -.03, s, a, { z: 1.15, fx: .5, sat: 1.05 }); tag("₹10 · cutting", 650, 1420, s, a + .2, { ax: 560, ay: 1300 }); }
+// 22 · "One QR." the placard, close
+function shQR(s, a) { const ct = s - a + 3.2, z = 2.3 + .4 * ease((s - a) / .8); cover(SQ("qrw", ct * 24), 0, 0, 1080, 1920, { z, fx: qrX(ct), fy: .38, sat: 1.05 }); vignette(.35); CAPY = 1640;
+  hand("scan me", 620, 300, 100, "#39d67a", s, a + .1, { rot: -.08 }); }
+// 23 · "Twenty-four billion UPI payments a month." green, a counter rolls, the TRUST tick
+function shUPI(s, a) { bgFill("#1d8f4e"); CAPCOL = "#fff"; CAPY = 1600; const p = ease((s - T.b24 + .05) / .9), n = Math.round(24.5e9 * p);
+  bigWord(n.toLocaleString("en-IN"), 540, 900, 128, "#f3ecdc", s, T.b24 - .05, { font: '128px Anton', punch: .05 });
+  hand("payments. every month.", 250, 1040, 72, "#ffe9a8", s, T.upi, { rot: -.04 });
+  if (s > T.month - .1) ink([[380, 640], [480, 740], [700, 480]], clamp((s - T.month + .1) / .3), "#f3ecdc", 16, s, 90);
+  mono("NPCI · August 2026 · 24.5 billion UPI transactions", 540, 1250, "#cfeedd", 26, "center", 400, clamp((s - T.b24 - .6) / .4)); }
+// 24 · "Shells. Silver. Paper. Code. Money keeps changing shape. Trust doesn't." warm paper; the ten stays still
+function shFour(s, a) { bgFill(PAL.paper); CAPCOL = PAL.ink; CAPY = 1640; const out = ease((s - T.moneyk) / .9);
+  [["cowries.png", 170, T.shells], ["punch1.png", 410, T.silver], ["note500.png", 670, T.paper3], ["btc.png", 910, T.code]].forEach(([f, cx, t0], k) => {
+    const dx = (k < 2 ? -1 : 1) * 700 * out * (1 + k * .2), dy = -300 * out * hash(k + 3);
+    obj(CUT(f), cx + dx, 700 + dy, k === 2 ? 330 : 270, s, t0 - .03, { rot: (k - 1.5) * .1 + out * (k - 1.5), seed: 100 + k }); });
+  if (s > T.moneyk - .2) { obj(CUT("note10.png"), 540, 960, 680, s, T.moneyk - .2, { rot: -.04, seed: 110 }); if (s > T.trust - .05) { hand("trust.", 340, 1330, 170, PAL.red, s, T.trust - .05, { rot: -.08, dur: .35 }); arrow([[560, 1200], [600, 1140], [580, 1090]], PAL.red, 7, s, T.trust + .3, .25); } } }
+// 25 · "And Nani? Still keeps cash in the rice tin. Just in case." the real grandmother; the drawn one laughs
+function shNani(s, a) { vid("nani", s, a, 0, 0, 1080, 1920, { z: 1.15 + .03 * (s - a), fx: .38, fy: .4, sat: .95, sep: .1 }); vignette(.4); CAPY = 1600;
+  if (s > T.justin - .1) { sticker(CUT("n-laugh.png"), 270, 1180, 520, s, T.justin - .1, { seed: 120 }); sticker(CUT("dabba-art.png"), 800, 1240, 420, s, T.justin + .1, { seed: 121 }); } }
+// 26 · "What did your Nani hide money in?" handwritten big, the boy waits
+function shAsk(s, a) { bgFill("#f4ead2"); HIDE = true; sticker(CUT("boy.png"), 300, 1440, 480, s, a + .5, { seed: 131 }); hand("What did your", 120, 640, 110, PAL.ink, s, a, { dur: .5 }); hand("Nani hide", 120, 780, 150, PAL.red, s, T.hide - .25, { dur: .4 });
+  hand("money in?", 120, 930, 150, PAL.red, s, T.moneyq - .05, { dur: .4 }); arrow([[760, 1060], [800, 1240], [700, 1400]], PAL.ink, 8, s, T.moneyq + .4, .4);
+  sticker(CUT("n-shh.png"), 880, 1400, 520, s, a + .3, { flip: true, seed: 130 }); }
+function shEnd(s, a) { bgFill(PAL.paper); HIDE = true; }
+
+function draw(s) {
+  x = MAIN; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = "none"; x.globalCompositeOperation = "source-over"; HIDE = false; CAPCOL = "#fff"; CAPY = 1545;
+  const sh = SHOTS.find((q) => s >= q.ab[0] && s < q.ab[1]) || SHOTS[SHOTS.length - 1];
+  x.fillStyle = "#000"; x.fillRect(0, 0, 1080, 1920); sh.fn(s, sh.ab[0]);
+  grain(.06, s); captions(s);
+  const [bx, by] = beeAt(s); if (bx > -100) bee(bx, by, 7, s);
+  lines("e1", s, [E + .35, E + .85], DUR + 1); show("e2", clamp((s - E - 1.6) / .4)); show("e3", clamp((s - E - 1.9) / .4)); show("e5", clamp((s - E - 2.3) / .5)); show("e4", .85 * clamp((s - E - 2.4) / .5));
+}
+window.TIMES = null;
+const C = { p: "#ff6fb5", d: "#d23f87", y: "#ffd21f", g: "#3faa52", G: "#24803c" };
+const LOGO = [".p.p.p.", "ppdpdpp", "ppyyypp", ".ppypp.", "g..G..g", "gg.G.gg", ".ggGgg."];
+document.getElementById("sig").innerHTML = `<svg viewBox="0 0 7 7" shape-rendering="crispEdges">${LOGO.map((r, y) => [...r].map((c, xx) => c === "." ? "" : `<rect x="${xx}" y="${y}" width="1" height="1" fill="${C[c]}"/>`).join("")).join("")}</svg>Tulip Labs`;
+const BEE_UP = ["..ww.ww..", "..ww.ww..", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BEE_DN = [".........", ".ww...ww.", ".yykyykk.", "kyykyykyk", ".yykyykk.", "...k.k...", "........."];
+const BC = { y: "#ffd21f", k: "#1b1a12", w: "#c9dff0" };
+function rows(Rr, pal, px, py, Pp) { Rr.forEach((r, j) => [...r].forEach((c, i) => { if (c === "." || !pal[c]) return; x.fillStyle = pal[c]; x.fillRect(Math.round(px + i * Pp), Math.round(py + j * Pp), Pp, Pp); })); }
+const bee = (bx, by, Pp, s) => rows(Math.floor(s * 16) % 2 ? BEE_UP : BEE_DN, BC, bx - 4.5 * Pp, by - 3.5 * Pp, Pp);
+function beeAt(s) { const t0 = E + 1.9, t1 = E + 3.1; if (s < t0) return [-200, 0]; const [lx, ly] = logoAt(), q = ein((s - t0) / (t1 - t0));
+  return [lerp(-60, lx, q), lerp(1380, ly, q) - Math.sin(q * PI) * 140 + Math.sin(s * 3) * 4 * (q >= 1 ? .5 : 1)]; }
+function logoAt() { const r = document.getElementById("sig").getBoundingClientRect(), pr = document.querySelector(".post").getBoundingClientRect();
+  if (!r.width) return [720, 1120]; return [r.right - pr.left + 56, r.top - pr.top + r.height / 2 - 4]; }
+function show(id, o) { document.getElementById(id).style.opacity = o; }
+function lines(id, s, ts, b) { const e = document.getElementById(id), out = clamp((s - b + .16) / .16), on = s >= ts[0] - .001 && s < b;
+  e.style.opacity = on ? 1 - out : 0; [...e.children].forEach((ln, k) => { const t0 = ts[Math.min(k, ts.length - 1)], p = ease((s - t0 + .08) / .32); ln.style.opacity = p; ln.style.transform = `translateY(${(1 - p) * 18}px)`; }); }
+async function render(s) { COLLECT = []; draw(s); const ps = COLLECT; COLLECT = null; await Promise.all(ps); draw(s); }
+window.setT = (t) => render(t * DUR);
+const q = new URLSearchParams(location.search);
+if (q.get("post")) document.body.classList.add("render");
+Promise.all([fetch("voice/day6-v3-take1-words.json").then((r) => r.json()), fetch("art/day6/seq/index.json").then((r) => r.json())]).then(([ws, idx]) => {
+  SEQN = idx; WORDS = ws.map((w) => w[0]); WT = ws.map((w) => R(w[1])); WE = ws.map((w) => R(w[2])); setup();
+  window.TIMES = { WT, WE, E, DUR, VSEG, CLIP, SONG, BAR0, BEAT, T, CUTS: SHOTS.map((q) => q.ab[0]), CUTS_P: [BAR0, T.c2, T.c3, T.c4, T.c6] };
+  return Promise.all(['600 46px "Inter Tight"', 'italic 400 54px "Instrument Serif"', '400 54px "Instrument Serif"', '600 30px "IBM Plex Mono"', '400 30px "IBM Plex Mono"', '100px Anton', '100px Shrikhand', '700 34px "Pixelify Sans"', '700 40px Caveat'].map((f) => document.fonts.load(f)));
+}).then(() => document.fonts.ready).then(() => render(+(q.get("s") ?? 0))).then(() => { window.__READY = true; });
+</script>
+</body>
+</html>
