@@ -123,3 +123,15 @@ v4 changes:
 - Objects land crisp and then stop; each carries light, a paper tone and a contact shadow; film dust over everything.
 - Five pauses (HOLD in the page, mirrored in tools/day6_mix_v4.py): after "don't tell Mummy.", the newspaper, after the
   lid clank, after "Trust doesn't.", before the question.
+
+## 9. v5 (2026-12-12): the last round
+
+Owner on v4: the Money Heist scene had no sound; the cowrie cut-out and the tag lettering weren't clean; the silent
+newspaper was confusing; the pizza needed fixing; no "Day" / #KillTheSheet on the end card, just money and bitcoin.
+- Money Heist audio: v4's mix still used a v3 end time (39.95), so the clip played .35 s. Now it runs CLIP.mh in full.
+- The newspaper has the narrator's own "Overnight, 500 and 1000 rupee notes stopped being legal tender." (a line the PM
+  clip used to cover), birds outside, a pressure cooker whistle in the kitchen, the page turning; 4.6 s.
+- Real money cowries (Vision lift, sharp), a heap of them beside; tag lettering set square to the card, sized to fit.
+- The pizza beat shows the real 22 May 2010 photo of the two Papa John's pizzas, tagged; "for two pizzas" readable.
+- A .45 s held breath before "a billion dollars".
+- End card: "cowrie → rupee → bitcoin → UPI → ?" instead of the series tag; caption without #KillTheSheet.

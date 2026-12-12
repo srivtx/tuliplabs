@@ -150,7 +150,7 @@ def clip(path, src0, dur, at, af=None, gain_to=1.0):
     y *= (VR / rms(loud)) * gain_to if len(loud) else 1; put(y, at, 1.0, 0, DIA)
 clip(os.path.join(Y, "pm.mp4"), 16.35, 5.0, CLIP["pm"][0] - .05, af="highpass=f=220,lowpass=f=5200,equalizer=f=1800:t=q:w=1:g=3", gain_to=.95)   # through Nani's telly
 clip(os.path.join(Y, "atm.mp4"), 3.0, 1.3, ct(20.0), af="highpass=f=200,lowpass=f=5000", gain_to=.45)                                            # the queue
-clip(os.path.join(Y, "mh-uSC_09SoKGg.mp4"), 89.2 - .1, 39.95 - CLIP["mh"][0] + .1, CLIP["mh"][0] - .1, gain_to=1.0)
+clip(os.path.join(Y, "mh-uSC_09SoKGg.mp4"), 89.2 - .1, CLIP["mh"][1] - CLIP["mh"][0] + .1, CLIP["mh"][0] - .1, gain_to=1.0)
 hp0 = 116.8 + CLIP["hp"][2]
 clip(os.path.join(Y, "hp.mp4"), hp0, CLIP["hp"][1] - CLIP["hp"][0], CLIP["hp"][0], gain_to=1.05)
 dia_mono = (DIA[:, 0] + DIA[:, 1]) / 2
