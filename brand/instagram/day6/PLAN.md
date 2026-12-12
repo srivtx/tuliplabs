@@ -150,3 +150,15 @@ v6 applies what fits a story reel without a reshoot: the parade loses China, the
 (4.35 s, 11 words); the strip's objects all land on Floyd's register hits (two used to land after the cut); the end card
 gets a handwritten "ps. call your Nani tonight." in place of a sign-off. Next reel: start from one object in our own
 home, film it with our hands, write under 50 words.
+
+## 11. v7 and v8 (2026-12-12): where the words sit, and the frame itself
+
+- v7 (vertical): Instagram covers the bottom ~35% of a vertical reel (username, caption, audio) and its right edge
+  (icons); our captions sat at y 1545–1760, under the username. The narrator's captions moved to one fixed top band
+  (y ≈ 360), film subtitles to y ≈ 1235, objects and tags up out of the bottom zone, two-line captions balanced, and the
+  pizza shot lets its own text speak (no caption). Checked with tools/igzones.py.
+- v8 (4:3 landscape, 1440x1080): every reel @dopaharchand posted in 2026 is 4:3 landscape; Instagram plays it centred
+  on black, so its UI never sits on the picture. The 1080x1920 world is filmed through a camera (scale .88, window y
+  240–1467); backgrounds and footage fill the landscape frame (wide footage shows more of itself); captions 64 px at the
+  top, film subtitles at the foot; end card enlarged; the strip, promise note, rice tin, the ten-rupee hand and Phir
+  Hera Pheri reframed. Same clock and sound as v6. Rendered with tools/range_render_ls.py.
