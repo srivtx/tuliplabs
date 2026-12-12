@@ -99,3 +99,27 @@ Pheri) -> our Coins and Claps for UPI -> Morni again through Nani's radio, the f
 Files: day6-v3.html, script-v3.txt, voice/day6-v3-take1-words.json, art/day6/times-v3.json, tools/day6_mix_v3.py.
 Songs and clips stay in art/day6/yt, clips, seq (gitignored). The team has cleared the songs and clips; posting
 still waits for the owner's go.
+
+## 8. v4 (2026-12-12): real things only, and room to feel them
+
+The owner on v3: the cartoon stickers (drawn Nani, boy, dabba) sit oddly beside real photographs; the code-drawn telly and
+price tags read as AI and don't match our type; "22 May 2010" disappeared behind the red sunburst; we tell instead of
+letting people read; every beat got the same stamp; we draw on everything; the money needs tone and texture; small
+pauses and stops are missing. Study: Kon-style TV reel (DQPF1snCESk): a photographic TV with real cut-outs around it on
+flat colour, then the camera walks into the screen.
+
+v4 changes:
+- A real 70s-80s TV from Pinterest, its glass cut out; Morni, the date, the PM and the queues play inside it; the camera
+  walks into the screen.
+- The next morning's real Indian Express front page (Wednesday, November 9, 2016: "The Great Cash Clean-up · ₹500,
+  ₹1000 notes discontinued from today") lands on the table and is read in silence: date first, then headline (3 s, a clock).
+- Every prop is a real photograph cut out with Apple Vision's subject lift (tools/lift.swift): a palm offering the old
+  ₹10, the steel rice tin (with old notes stuffed in, a strip of real masking tape: NANI BANK), kraft tags on twine with our
+  own faces printed in, the almirah, achaar jar, potli and tin trunk as the answers to the closing question.
+- Nani is her hands: a bangled hand round a child's hand for "don't tell Mummy" and again for "Trust doesn't"; at the
+  end, her hands with a keypad phone and cash. The real grandmother footage carries "every Nani in India".
+- Trust is shown by the note's own words: "I PROMISE TO PAY THE BEARER THE SUM OF TWO RUPEES", read slowly.
+- No stamps, no doodles except where they mean something (the sun on the punch-marked coin, the strangers joined up).
+- Objects land crisp and then stop; each carries light, a paper tone and a contact shadow; film dust over everything.
+- Five pauses (HOLD in the page, mirrored in tools/day6_mix_v4.py): after "don't tell Mummy.", the newspaper, after the
+  lid clank, after "Trust doesn't.", before the question.
