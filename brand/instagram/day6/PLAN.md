@@ -135,3 +135,18 @@ newspaper was confusing; the pizza needed fixing; no "Day" / #KillTheSheet on th
 - The pizza beat shows the real 22 May 2010 photo of the two Papa John's pizzas, tagged; "for two pizzas" readable.
 - A .45 s held breath before "a billion dollars".
 - End card: "cowrie → rupee → bitcoin → UPI → ?" instead of the series tag; caption without #KillTheSheet.
+
+## 10. v6 (2026-12-12): what @dopaharchand's reels have that ours didn't
+
+Studied his five most-viewed reels (laundry 2.7M views / 319k likes; towel 195k; home 76.7k; background 50.3k; phone
+43.5k), measured with Whisper and measure_cuts:
+- Few words, slow: 30–45 words in 33–40 s (about 1 word a second). Ours was about 170 words (voice + clips) in 85 s.
+- Fast picture: 83–190 cuts in 35–40 s (the laundry reel cuts about 5 times a second on the music). Ours: 68 in 85 s.
+  So we weren't too fast; we were too wordy and too slow in the picture.
+- One mundane, relatable object from his own home (laundry, a towel, the phone), seen from his own hands, and a
+  twist that turns it poetic or funny ("ready to be hung in a gallery").
+- His own voice, first person, deadpan; humour; words set into the scene; a personal sign-off ("with love, rohan").
+v6 applies what fits a story reel without a reshoot: the parade loses China, the hundi and "just paper promises"
+(4.35 s, 11 words); the strip's objects all land on Floyd's register hits (two used to land after the cut); the end card
+gets a handwritten "ps. call your Nani tonight." in place of a sign-off. Next reel: start from one object in our own
+home, film it with our hands, write under 50 words.
