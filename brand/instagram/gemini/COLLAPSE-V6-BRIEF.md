@@ -78,6 +78,11 @@ green-00…05 (green typographic posters incl. "THE END" credit block, "GROW YOU
 collage-00…04 (film strips, sticker sheets, childhood collage).
 
 Press motion + audio: `art/collapse/seq2/pressB/` (383 frames, 960×655) and `raw2/yt-press.webm`.
+Plate/ink motion: `art/collapse/seq2/copier/` (80 frames, YouTube) — CMYK plates separating in water.
+Netflix: `art/collapse/seq2/netflix/` (51 frames, 24 fps, 960×540) from *The Social Dilemma* official
+trailer — a face lit by a feed, then the room of people watching screens. Provenance is in the frame.
+Platform feeds: `art/collapse/v6/platform/yt-crop.jpg` (the real YouTube home feed, first card a
+sponsored AI tutorial) and `nf-crop.jpg` (the real Netflix rows).
 
 ## 5. Where I want to be argued with
 

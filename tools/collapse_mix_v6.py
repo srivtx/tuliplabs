@@ -99,6 +99,20 @@ place(cut(press, .6, .95) * .5, 19.9, .1)
 for k in range(15):                                       # the screen fills with copies: one click each
     place(cut(press, 2.2 + .04 * k, 2.34 + .04 * k) * (.9 - .025 * k), 21.3 + k * .077, -1 + 2 * (k % 5) / 4)
 
+# ---------- act 3: the plates separate — ink blooming, four damp drops ----------
+n = int(2.4 * SR); tt = np.arange(n) / SR
+ink = lp(rng.uniform(-1, 1, n), 780) * (tt / tt[-1]) ** 2 * .22
+place(np.stack([ink, np.roll(ink, 73)], 1), 15.0)
+for k in range(4):
+    n2 = int(.2 * SR)
+    place(np.stack([noise(n2, 260, 2600) * env(n2, .002, .06) * .22] * 2, 1), 15.06 + .43 * k, rng.uniform(-.45, .45))
+
+# ---------- act 4: the feed — UI ticks under the platform screens ----------
+for k in range(9):
+    place(tap(.11, 2.5 + rng.uniform(0, .3)), 19.42 + .19 * k, rng.uniform(-.5, .5))
+for k in range(5):
+    place(tap(.1, 2.2 + rng.uniform(0, .3)), 20.36 + .2 * k, rng.uniform(-.5, .5))
+
 # ---------- act 5: the hinge (bed out, one sub drop) ----------
 n = int(.9 * SR); t = np.arange(n) / SR; f = 90 * (34 / 90) ** np.clip(t / .18, 0, 1)
 sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, .004, .28) * .26

@@ -26,7 +26,8 @@ canvas{position:absolute;inset:0}
 //   sisyphus: green index 11->0->10-13 at cutaways->50 at the green end poster. Green = panels + poster, not a wash.
 // Techniques taken (not copied): relic hook, images inside a real CRT, screenshot-as-proof, found-poster type,
 // real copy degradation (misregistration ghost, not drawn), and — pushed further — type physically lifting off the paper.
-const cv = document.getElementById("cv"), x = cv.getContext("2d");
+const cv = document.getElementById("cv"), MAIN = cv.getContext("2d");
+let x = MAIN;
 const W = 1440, H = 1080, DUR = 52, PI = Math.PI;
 const clamp = (v) => Math.min(1, Math.max(0, v)), lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
@@ -44,6 +45,11 @@ function F(url) { const e = entry(url); if (COLLECT) { COLLECT.push(e.ready); re
 const P = (n) => F("art/collapse/v6/pins/" + n);
 const PRESS_N = 383;
 const SQ = (f) => F(`art/collapse/seq2/pressB/${String(Math.max(1, Math.min(PRESS_N, Math.round(f)))).padStart(4, "0")}.jpg`);
+const COP_N = 80, COP0 = 161;
+const COP = (f) => F(`art/collapse/seq2/copier/${String(Math.max(COP0, Math.min(COP0 + COP_N - 1, Math.round(f)))).padStart(4, "0")}.jpg`);
+const YT = () => F("art/collapse/v6/platform/yt-crop.jpg"), NF = () => F("art/collapse/v6/platform/nf-crop.jpg");
+const NFS_N = 51;
+const NFS = (f) => F(`art/collapse/seq2/netflix/${String(Math.max(1, Math.min(NFS_N, Math.round(f)))).padStart(4, "0")}.jpg`);
 
 /* ---------- textures: grain, xerox speckle, CRT scanlines, static ---------- */
 const GRAINS = [0, 1, 2, 3].map((n) => { const c = mk(720, 540), g = c.getContext("2d"), d = g.createImageData(720, 540); let sd = 31 + n * 977;
@@ -61,21 +67,27 @@ function vignette(strength = .42) { const g = x.createRadialGradient(W / 2, H / 
   g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${strength})`); x.fillStyle = g; x.fillRect(0, 0, W, H); }
 
 /* ---------- photographic placement: COVER (bleed) or CONTAIN (object) ---------- */
+let CAM = { z: 1, dx: 0, dy: 0, rot: 0 };
+function camWrap(fn) {
+  if (!CAM || (CAM.z === 1 && !CAM.dx && !CAM.dy && !CAM.rot)) { fn(); return; }
+  x.save(); x.translate(W / 2 + CAM.dx, H / 2 + CAM.dy); x.rotate(CAM.rot); x.scale(CAM.z, CAM.z); x.translate(-W / 2, -H / 2);
+  fn(); x.restore();
+}
 function cover(im, o = {}) {
   if (!im || !im.width) return;
   const { dx = 0, dy = 0, zoom = 1, alpha = 1, filter = "none", comp = "source-over", box = [0, 0, W, H] } = o;
   const [bx, by, bw, bh] = box, r = Math.max(bw / im.width, bh / im.height) * zoom;
   const dw = im.width * r, dh = im.height * r;
-  x.save(); x.globalAlpha = alpha; x.globalCompositeOperation = comp; x.filter = filter;
-  x.drawImage(im, bx + (bw - dw) / 2 + dx, by + (bh - dh) / 2 + dy, dw, dh); x.restore();
+  camWrap(() => { x.save(); x.globalAlpha = alpha; x.globalCompositeOperation = comp; x.filter = filter;
+    x.drawImage(im, bx + (bw - dw) / 2 + dx, by + (bh - dh) / 2 + dy, dw, dh); x.restore(); });
 }
 function contain(im, bx, by, bw, bh, o = {}) {
   if (!im || !im.width) return;
   const { alpha = 1, filter = "none", rot = 0 } = o, r = Math.min(bw / im.width, bh / im.height);
   const dw = im.width * r, dh = im.height * r;
-  x.save(); x.globalAlpha = alpha; x.filter = filter;
-  x.translate(bx + bw / 2, by + bh / 2); x.rotate(rot);
-  x.drawImage(im, -dw / 2, -dh / 2, dw, dh); x.restore();
+  camWrap(() => { x.save(); x.globalAlpha = alpha; x.filter = filter;
+    x.translate(bx + bw / 2, by + bh / 2); x.rotate(rot);
+    x.drawImage(im, -dw / 2, -dh / 2, dw, dh); x.restore(); });
 }
 // a copy: real misregistration ghost + contrast crush, no drawing
 function copy(im, o = {}) {
@@ -159,7 +171,7 @@ function act0(s) { // 0.00-2.60 — the relic: a CRT in a red room, static, type
   x.filter = "blur(1px)"; x.drawImage(st, 40, 30, W * .96, H * .96); x.restore();
   scanlines(.07, 4); vignette(.5);
   const fl = hash(Math.floor(s * 24) * 3.1) > .16 ? 1 : .45;
-  label("CAMBRIDGE · 2024", 64, 86, INK, .6 * fl);
+  label("CAMBRIDGE · 2024", 64, 86, INK, .6 * fl * clamp(prog(s, .2, .6)));
   rule(64, 108, 300, INK, .28);
   txt("WE TAUGHT IT", 64, 210, 92, ANTON, INK, { alpha: clamp(prog(s, .55, .85)) * fl });
   txt("TO WRITE.", 64, 300, 92, ANTON, INK, { alpha: clamp(prog(s, 1.05, 1.35)) * fl });
@@ -218,30 +230,54 @@ function act2(s) { // 9.00-15.00 — the press, inside the bezel; three generati
   grain(.07, s);
 }
 
-function act3(s) { // 15.00-17.20 mix into the machine's own text screen
+function act3(s) { // 15.00-17.20 — the copy separates: four plates, one page (real footage, ink in water)
   const box = crtFrame();
-  const mix = smooth(prog(s, 15.0, 15.42));
-  copy(SQ((s - 9) * 24), { gen: 2, box, zoom: 1.06, alpha: 1 - mix });
-  copy(P("crt-04.jpg"), { gen: 0, box, zoom: 1.02 + .004 * (s - 15), alpha: mix });
-  scanlines(.12, 3); vignette(.5); x.restore();
-  if (mix > .6) { label("TRAINING RUN 04", 128, H - 108, GREEN, .85); }
-  grain(.06, s);
+  const f = COP0 + (s - 15.0) * 36;                       // 2.2 s of real motion through the plate test
+  copy(COP(f), { gen: 1, box, zoom: 1.09 + .012 * (s - 15) });
+  x.save(); x.globalAlpha = .42; x.fillStyle = "#0a0a09"; x.fillRect(box[0], box[1], box[2], box[3]); x.restore();
+  scanlines(.14, 3); vignette(.55); x.restore();
+  x.save(); x.fillStyle = "rgba(6,6,6,.88)"; x.fillRect(92, H - 232, W - 184, 158); x.restore();
+  label("THE COPY SEPARATES", 128, H - 172, INK, .95, 26);
+  txt("four plates · one page", 128, H - 132, 26, MONO, INK, { alpha: .66 });
+  grain(.07, s);
 }
 
-function act4(s) { // 17.20-23.00 — the screen says what it was fed, then shows itself showing itself
+function act4(s) { // 17.20-23.00 — the screen says what it was fed, then it feeds on itself
   const box = crtFrame();
-  cover(P("crt-04.jpg"), { box, zoom: 1.03 + .006 * (s - 17), filter: "contrast(1.1) saturate(.9)" });
-  scanlines(.12, 3); vignette(.5);
-  // type on the glass, typed on
+  // 1. the terminal: typed proof
   const t1 = "TRAINING SET", t2 = "100% SYNTHETIC";
-  const n1 = Math.floor(clamp((s - 17.5) / .55) * t1.length), n2 = Math.floor(clamp((s - 18.6) / .62) * t2.length);
-  const rr = prog(s, 21.3, 22.9), fade = 1 - smooth(prog(s, 21.2, 21.7));
-  scrim(110, 96, 540, 240, .6 * fade);
-  label(t1.slice(0, n1), 150, 170, GREEN, .95 * fade, 26);
-  label(t2.slice(0, n2), 150, 208, INK, .95 * fade, 26);
-  if (s > 19.4) rule(150, 236, 300, INK, .3 * fade);
-  if (s > 19.9) label("GENERATION 4 ← GENERATION 3", 150, 278, INK, .6 * fade, 18);
-  // the screen fills with the machine's diet: every tile a different copy of the same machine
+  const n1 = Math.floor(clamp((s - 17.45) / .5) * t1.length), n2 = Math.floor(clamp((s - 18.1) / .55) * t2.length);
+  const termA = 1 - smooth(prog(s, 19.32, 19.52));
+  if (termA > 0) {
+    cover(P("crt-04.jpg"), { box, zoom: 1.03 + .006 * (s - 17), alpha: termA, filter: "contrast(1.1) saturate(.9)" });
+    scanlines(.12, 3); vignette(.5);
+    scrim(100, 88, 600, 260, .88 * termA);
+    label(t1.slice(0, n1), 150, 170, GREEN, .95 * termA, 26);
+    label(t2.slice(0, n2), 150, 208, INK, .95 * termA, 26);
+    if (s > 18.95) rule(150, 236, 300, INK, .3 * termA);
+    if (s > 19.05) label("GENERATION 4 ← GENERATION 3", 150, 278, INK, .6 * termA, 18);
+  }
+  // 2. the real feed, inside the same glass (YouTube, then Netflix), each with a push
+  const yA = smooth(prog(s, 19.34, 19.56)) * (1 - smooth(prog(s, 20.2, 20.38)));
+  if (yA > 0) {
+    cover(YT(), { box, zoom: 1.03 + .04 * prog(s, 19.34, 20.38), alpha: yA, filter: "brightness(.82) contrast(1.1) saturate(.86)" });
+    scanlines(.14, 3); vignette(.5);
+    x.save(); x.globalAlpha = yA; x.fillStyle = "rgba(5,5,5,.92)"; x.fillRect(92, H - 196, W - 184, 122); x.restore();
+    label("THE FEED", 128, H - 138, GREEN, yA, 26);
+    txt("recommended for you", 128, H - 97, 26, MONO, INK, { alpha: .82 * yA });
+  }
+  const nA = smooth(prog(s, 20.26, 20.44)) * (1 - smooth(prog(s, 21.15, 21.3)));
+  if (nA > 0) {
+    // real Netflix footage: a face lit by the screen, then the room of people watching screens
+    const nf = s < 20.7 ? 1 + (s - 20.26) * 24 : 16 + (s - 20.7) * 52;
+    cover(NFS(nf), { box, zoom: 1.06 + .04 * prog(s, 20.26, 21.3), alpha: nA, filter: "brightness(1.22) contrast(1.08) saturate(.88)" });
+    scanlines(.14, 3); vignette(.5);
+    x.save(); x.globalAlpha = nA; x.fillStyle = "rgba(5,5,5,.92)"; x.fillRect(92, H - 196, W - 184, 122); x.restore();
+    label("WHAT WE WATCH", 128, H - 138, GREEN, nA, 26);
+    txt("because you watched the same thing", 128, H - 97, 26, MONO, INK, { alpha: .82 * nA });
+  }
+  // 3. the feed copies itself: every tile is the platform, one generation worse
+  const rr = prog(s, 21.3, 22.9);
   if (rr > 0) {
     const cols = 5, rows = 3, tw = 236, th = 158, gx = (W - 184 - cols * tw) / (cols + 1), gy = (H - 148 - rows * th) / (rows + 1);
     let k = 0;
@@ -250,16 +286,13 @@ function act4(s) { // 17.20-23.00 — the screen says what it was fed, then show
       const kk = k++; if (a <= 0) continue;
       const bx = 92 + gx + c * (tw + gx), by = 74 + gy + r * (th + gy);
       x.save(); x.beginPath(); x.rect(bx, by, tw, th); x.clip();
-      copy(SQ(12 + kk * 11), { gen: Math.min(2, c), box: [bx, by, tw, th], alpha: .9 * a, seed: 7 + kk });
+      copy(kk % 6 === 3 ? NFS(2) : YT(), { gen: Math.min(2, c), box: [bx, by, tw, th], alpha: .92 * a, seed: 7 + kk, zoom: 1.12 });
       x.restore(); x.save(); x.globalAlpha = a * .28; x.strokeStyle = INK; x.lineWidth = 1; x.strokeRect(bx, by, tw, th); x.restore();
     }
     x.save(); x.globalAlpha = smooth(prog(s, 21.9, 22.3)); x.fillStyle = "rgba(6,6,6,.86)"; x.fillRect(92, H - 190, W - 184, 116); x.restore();
     label("IT TRAINS ON ITS OWN OUTPUT", 128, H - 120, INK, .95 * smooth(prog(s, 22.0, 22.5)), 22);
   }
   x.restore();
-  const q = prog(s, 20.5, 21.2), qf = 1 - smooth(prog(s, 21.4, 21.8));
-  if (q > 0) { scrim(W - 640, H - 300, 620, 220, .55 * qf); txt("nothing new enters.", W - 84, H - 190, 44, SERIF, INK, { align: "right", alpha: .9 * q * qf }); }
-  if (q > 0) txt("the middle hardens.", W - 84, H - 140, 44, SERIF, INK, { align: "right", alpha: .9 * q * qf });
   grain(.065, s);
 }
 
@@ -369,30 +402,113 @@ function act10(s) { // 47.00-52.00 — signature, send-line, and the last word f
   label("SHUMAILOV ET AL. · NATURE 631 · 2024", 84, H - 96, INK, .45, 17);
   // loop: static at 51.35 dissolves into the exact frame 0, so the reel restarts on itself
   if (s > 51.35) {
-    cover(P("crt-02.jpg"), { zoom: 1.002 });
-    x.save(); x.globalAlpha = 1 - smooth(prog(s, 51.4, 52.0)); x.filter = "blur(.6px)";
-    x.drawImage(STATIC[Math.floor(s * 24) % 6], 0, 0, W, H); x.restore();
-    scanlines(.16 * (1 - prog(s, 51.5, 52.0)), 3);
+    // dissolve into the exact frame 0: the same crop, the same static, the same room
+    const out = 1 - smooth(prog(s, 51.4, 52.0));
+    cover(P("crt-02.jpg"), { zoom: 1, dx: -6 });
+    x.save(); x.globalAlpha = .1; x.globalCompositeOperation = "screen"; x.filter = "blur(1px)";
+    x.drawImage(STATIC[0], 40, 30, W * .96, H * .96); x.restore();
+    x.save(); x.globalAlpha = out; x.filter = "blur(.6px)"; x.drawImage(STATIC[Math.floor(s * 24) % 6], 0, 0, W, H); x.restore();
+    scanlines(.07, 4); vignette(.5);
   }
   grain(.05, s);
 }
 
-/* ---------- timeline ---------- */
+/* ---------- timeline, camera, transitions ---------- */
 const ACTS = [[0, 2.60, act0], [2.60, 9.00, act1], [9.00, 15.00, act2], [15.00, 17.20, act3], [17.20, 23.00, act4],
   [23.00, 24.40, act5], [24.40, 30.40, act6], [30.40, 36.40, act7], [36.40, 41.40, act8], [41.40, 47.00, act9], [47.00, 52.01, act10]];
+
+const bufA = mk(W, H), bufB = mk(W, H);
+const camOf = (i) => {
+  const [t0, t1] = ACTS[i], p = smooth(prog(cur, t0, t1));
+  switch (i) {
+    case 0: return { z: 1.00 + .030 * p, dx: -10 * p, dy: 5 * p, rot: -.002 * p };
+    case 1: return { z: 1.00 + .050 * p, dx: 10 * p, dy: -8 * p, rot: .0045 * p };
+    case 2: return { z: 1.055 + .050 * p, dx: -6 * p, dy: -6 * p, rot: .002 * p };
+    case 3: return { z: 1.015 + .035 * p, dx: 4 * p, dy: -4 * p, rot: 0 };
+    case 4: return { z: 1.020 + .055 * p, dx: -8 * p, dy: -4 * p, rot: -.0025 * p };
+    case 5: return { z: 1.006 + .010 * p, dx: 0, dy: 0, rot: 0 };
+    case 6: return { z: 1.030 + .100 * p, dx: 12 * p, dy: -26 * p, rot: -.003 * p };
+    case 7: { const l = smooth(clamp(((cur - 30.4) % 2.0) / 2.0)); return { z: 1.015 + .070 * l, dx: 8 * (1 - l), dy: -6 * l, rot: .003 * l }; }
+    case 8: return { z: 1.000 + .040 * p, dx: 0, dy: -10 * p, rot: .002 * p };
+    case 9: return { z: 1.000 + .050 * p, dx: -6 * p, dy: 0, rot: -.0015 * p };
+    default: return { z: 1.004 + .008 * p, dx: 0, dy: 0, rot: 0 };
+  }
+};
+function coverSafe(c) {
+  const need = 1 + 2 * Math.max(Math.abs(c.dx) / W, Math.abs(c.dy) / H) + .012;
+  c.z = Math.max(c.z, need);
+  return c;
+}
+// a physical jolt on every degradation step / page beat
+const JOLTS = [[11.0, 1.0], [13.0, 1.0], [21.3, .6], [22.0, .5], [23.0, .8], [35.4, .7], [38.0, .5], [42.0, .6]];
+function joltAt(s) {
+  let dx = 0, dy = 0;
+  for (const [t, k] of JOLTS) {
+    const d = s - t; if (d < 0 || d > .22) continue;
+    const e = Math.exp(-d * 22) * k;
+    dx += Math.sin(d * 150) * 16 * e; dy += Math.cos(d * 190) * 10 * e;
+  }
+  return { dx, dy };
+}
+function paint(target, i, s) {
+  x = target.getContext("2d");
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = "none"; x.globalCompositeOperation = "source-over";
+  x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+  const c = coverSafe(camOf(i)), j = joltAt(s);
+  CAM = (i === 9 || i === 5 || i === 10) ? { z: 1, dx: 0, dy: 0, rot: 0 }
+    : { z: c.z, dx: c.dx + j.dx, dy: c.dy + j.dy, rot: c.rot };
+  ACTS[i][2](s);
+  CAM = { z: 1, dx: 0, dy: 0, rot: 0 };
+}
+// boundaries: [time, duration, type, direction]
+const TRANS = [[2.60, .16, "flash", 1], [9.00, .30, "whip", 1], [17.20, .30, "mix", 1],
+  [23.00, .14, "flash", 1], [24.40, .30, "whip", -1], [30.40, .38, "mix", 1], [36.40, .18, "flash", 1],
+  [41.40, .34, "flashg", 1], [47.00, .40, "mix", 1]];
+let cur = 0;
 function render(s) {
-  const a = ACTS.find(([t0, t1]) => s >= t0 && s < t1) || ACTS[ACTS.length - 1];
-  a[2](s);
-  // a two-frame white lift on the hardest cuts (cut -> mix -> cut)
-  [[2.60, .05], [23.00, .04], [41.40, .03]].forEach(([t, w]) => {
-    const d = Math.abs(s - t); if (d < w) { x.save(); x.globalAlpha = (1 - d / w) * .22; x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.restore(); }
-  });
+  cur = s;
+  let i = ACTS.findIndex(([t0, t1]) => s >= t0 && s < t1); if (i < 0) i = ACTS.length - 1;
+  // gate weave: the whole frame breathes by a pixel
+  const wx = (hash(Math.floor(s * 24) * 1.7) - .5) * 2.4, wy = (hash(Math.floor(s * 24) * 2.3) - .5) * 2.0;
+  MAIN.setTransform(1, 0, 0, 1, 0, 0); MAIN.globalAlpha = 1; MAIN.filter = "none"; MAIN.globalCompositeOperation = "source-over";
+  MAIN.fillStyle = "#000"; MAIN.fillRect(0, 0, W, H);
+  const tr = TRANS.find(([t, d]) => s >= t && s < t + d && i > 0);
+  if (tr) {
+    const [t, d, kind, dir] = tr, p = smooth(prog(s, t, t + d));
+    paint(bufA, i - 1, Math.min(s, ACTS[i - 1][1] - .001));
+    paint(bufB, i, s);
+    if (kind === "whip") {
+      const off = 340 * p, inn = 340 * (1 - p), zz = 1.16;
+      MAIN.save(); MAIN.filter = `blur(${2 + 10 * p}px)`;
+      MAIN.translate(W / 2, H / 2); MAIN.scale(zz, zz); MAIN.translate(-W / 2, -H / 2);
+      MAIN.drawImage(bufA, -dir * off + wx, wy);
+      MAIN.filter = `blur(${9 * (1 - p) + 1}px)`; MAIN.globalAlpha = .55 + .45 * p;
+      MAIN.drawImage(bufB, dir * inn + wx, wy);
+      MAIN.restore();
+    } else if (kind === "dissolve") {
+      MAIN.drawImage(bufA, wx, wy); MAIN.globalAlpha = p; MAIN.drawImage(bufB, wx, wy);
+    } else {
+      MAIN.drawImage(bufA, wx, wy); MAIN.globalAlpha = p; MAIN.drawImage(bufB, wx, wy);
+    }
+    if (kind === "flash" || kind === "flashg") {
+      const f = Math.max(0, 1 - Math.abs(p - .35) / .45);
+      MAIN.save(); MAIN.globalAlpha = f * .5; MAIN.fillStyle = kind === "flashg" ? "#d9ffe4" : "#ffffff"; MAIN.fillRect(0, 0, W, H); MAIN.restore();
+    }
+  } else {
+    paint(bufA, i, s);
+    MAIN.drawImage(bufA, wx, wy);
+  }
+  // projector flicker
+  MAIN.save(); MAIN.globalAlpha = .02 + .022 * hash(Math.floor(s * 24) * 5.1); MAIN.fillStyle = "#000"; MAIN.fillRect(0, 0, W, H); MAIN.restore();
 }
 window.setT = (t) => render(t * DUR);
 window.__READY = false;
 Promise.all([]).then(() => {
-  const all = [P("crt-02.jpg"), P("crt-04.jpg"), P("letter-01.jpg"), P("letter-00.jpg"), P("crowd-01.jpg"), P("grain-01.jpg"), P("grain-02.jpg"), P("grain-04.jpg")];
+  const all = [P("crt-02.jpg"), P("crt-04.jpg"), P("letter-01.jpg"), P("letter-00.jpg"), P("crowd-01.jpg"),
+    P("grain-01.jpg"), P("grain-02.jpg"), P("grain-04.jpg"), P("grain-07.jpg"), YT(), NF()];
   for (let f = 1; f <= 210; f += 1) all.push(SQ(f));
+  for (let f = COP0; f < COP0 + COP_N; f += 1) all.push(COP(f));
+  for (let f = 1; f <= NFS_N; f += 1) all.push(NFS(f));
   return Promise.all(all.map((im) => im && im.decode().catch(() => {})));
 }).then(() => document.fonts.ready).then(() => {
   render(0);

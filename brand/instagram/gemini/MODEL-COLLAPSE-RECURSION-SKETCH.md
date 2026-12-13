@@ -419,3 +419,37 @@ are awaited; the flying sentence deleted its own letters after arrival; act 3's 
 before their boxes; the end-card word was spaced by a fixed advance instead of real glyph widths;
 copy 2 of the faces was an unreadably dark frame (grain-04 → grain-07); the green poster was
 frozen for 5.6 s (now a 1.0→1.038 push).
+
+## 17. v6, second render: the platforms go inside the machine (2026-12-14)
+
+The owner's notes on the first v6: *"mostly static"* and *"you haven't collected Netflix, YouTube
+or Discord — do them perfectly."* Discord was dropped by the owner; Netflix and YouTube were
+collected and cut in.
+
+**Engine (the static problem).** Every act now has a camera (push/drift/rotate) applied to the
+photographs only — the type stays put. Gate weave ±2 px, projector flicker, and physical jolts on
+each degradation step. Boundaries are no longer dissolves: flash at 2.6, whip at 9.0, hard cut at
+15.0, mix at 17.2, flash at 23.0, whip at 24.4, mix at 30.4, flash at 36.4, green flash at 41.4,
+mix at 47.0. `measure_cuts.py` now reads **37 cuts** and **no near-frozen hold ≥ 1 s** (first v6:
+20 cuts, ten frozen holds).
+
+**What was collected and where it sits.**
+- YouTube home feed (`art/collapse/v6/platform/yt-crop.jpg`): the first card is a *sponsored AI
+  tutorial*, next to "GPT-6.3 Astra is INSANE". Shown inside the CRT at 19.3–20.3 s.
+- Netflix: *The Social Dilemma* official trailer, 51 frames @24 (`art/collapse/seq2/netflix/`) —
+  a boy's face lit by a feed, then the control room of people watching screens. 20.3–21.3 s.
+- YouTube ink plates (`art/collapse/seq2/copier/`, 80 frames): CMYK bleeding in water, then
+  halftone dots. Replaces the second press pass at 15.0–17.2 s — real motion, and literally the
+  four plates of a copy.
+- The press clip and its audio stay as the score's spine.
+
+**New passage:** press generations → **hard cut** → ink plates separating → terminal
+(`TRAINING SET / 100% SYNTHETIC`) → real YouTube feed → real Netflix footage → the feed copying
+itself into 15 tiles → hinge.
+
+**Loop proved:** the end card's static now dissolves into the *exact* frame 0 (same crop, same
+static overlay, same room); frame 1248 vs frame 0 mean diff **8.7/255** (was 16.7). The extra
+51.35 transition was removed — it had been mixing the green poster back over the end card.
+
+**Mix additions:** a 2.4 s ink swell with four damp drops at 15.0; nine UI ticks under the
+YouTube feed and five under Netflix. Measured −22.0 LUFS pre-mux; master **−16.1 LUFS, TP −1.0**.
