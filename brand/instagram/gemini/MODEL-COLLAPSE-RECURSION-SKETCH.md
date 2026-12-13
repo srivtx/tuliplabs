@@ -398,3 +398,24 @@ full body) and crossfaded to open at 9 s and slam at 41.4 s. Near-silence 23.0�
 
 Brief for GPT round 3 with the full technique table and six challenges:
 `brand/instagram/gemini/COLLAPSE-V6-BRIEF.md`.
+
+## 16. v6 rendered (2026-12-13)
+
+1,249 frames @24fps, mux gain +6.0 dB → **−16.1 LUFS, TP −0.8**. Files:
+`out/collapse-v6-master.mp4` (19MB), `out/collapse-v6-reel.mp4` (7.4MB upload),
+`out/collapse-v6-sheet.jpg`. Export: `~/Desktop/chitradept/09-model-collapse/`
+(v6 mp4, cover.jpg at 44.2 s = the green poster, contact-sheet.jpg, caption.txt).
+
+`measure_cuts.py` reads 20 cuts, longest held stretch 8.9–22.9 s — that is the CRT bezel
+holding the press generations and then the terminal (one screen, changing content: gen 1→2→3,
+then the typed labels, then 15 copies filling it). By design; it is the one long machine
+passage, and the degradation plus the tile cascade carry it without a voice.
+
+Loop proven: frame 1248 dissolves from full static into the exact frame 0 (mean diff 17.8/255),
+and the mix drops a press slice at 51.62 s so the restart lands on the machine already running.
+
+Fixed after the first pass: press frames were not preloaded (black screen) — now frames 1–210
+are awaited; the flying sentence deleted its own letters after arrival; act 3's labels showed
+before their boxes; the end-card word was spaced by a fixed advance instead of real glyph widths;
+copy 2 of the faces was an unreadably dark frame (grain-04 → grain-07); the green poster was
+frozen for 5.6 s (now a 1.0→1.038 push).
