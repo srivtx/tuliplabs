@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model collapse: a copy of a copy · Tulip Labs (v4: GPT allocation — YT clips + Pinterest photos + Netflix held)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:ital,wght@0,600;0,800;1,600&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Caveat:wght@700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#242320}
+.post{position:relative;width:1440px;height:1080px;overflow:hidden;background:#ece5d3}
+canvas{position:absolute;inset:0}
+</style>
+</head>
+<body>
+<section class="post" data-post="collapse-v4">
+  <canvas id="cv" width="1440" height="1080"></canvas>
+</section>
+<script>
+// Model collapse v4 (2026-12-13). GPT Thinking allocation (argued in Chrome over the contact sheet):
+// Act0 B press close 20-22s right-crop · Act1 E finished sketch 150-156s · Act2 B delivery 22-26s tight crop
+// + code-drawn degraded-text prints (GPT's missing degradation shot) · Act3 G code screen ~32s crop editor ·
+// Act4 C press+pallet wide 75-81s (Netflix tesseract KILLED from master: infinity != multiplication; held experimental)
+// Act5 F notebook ~38s subtitle cropped. Photos: Pinterest (tulip/handsketch/books lifts in art/collapse/comp2).
+// Full verdict + sources: gemini/MODEL-COLLAPSE-RECURSION-SKETCH.md §11.
+// Built the Day 6 way (day6-v8 systems, native 1440x1080):
+//  - real lifted cut-outs via obj() (contact shadow, top-left light, shared paper tone), real photo prints via print()
+//  - real clips as frame sequences (vid/SQ ping-pong) graded in cover(), inside white-bordered prints or full-bleed
+//  - drawn in code ONLY where ours must be: felt-pen ink for the loop arrow + bell-curve tails, type, recursion diagram
+//  - COLLECT double-draw render: every draw requests its images inside the COLLECT pass, so no black first frames
+//  - captions: word-by-word arrival, one serif-italic emph word per line on a measured yellow marker, top band (v7/v8)
+// Assets are Claude's collected repo material (art/day6/comp lifted cut-outs, art/shannon + art/day5 seq clips).
+const cv = document.getElementById("cv"), x = cv.getContext("2d");
+const W = 1440, H = 1080, DUR = 52, PI = Math.PI;
+const clamp = (v) => Math.min(1, Math.max(0, v)), lerp = (a, b, t) => a + (b - a) * t;
+const ease = (v) => 1 - (1 - clamp(v)) ** 3, smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+const expo = (v) => { v = clamp(v); return v >= 1 ? 1 : 1 - 2 ** (-10 * v); };
+const prog = (s, a, b) => clamp((s - a) / (b - a));
+const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const vnoise = (seed, t) => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f); return lerp(hash(seed + i * 1.31), hash(seed + (i + 1) * 1.31), u); };
+const PAL = { paper: "#ece5d3", ink: "#171410", grey: "#6d665a", red: "#a8231b", yellow: "#ffd84d", dark: "#131210" };
+const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+
+// ---------- assets: CACHE + COLLECT (Day 6 pattern, verbatim logic) ----------
+const CACHE = new Map(); let COLLECT = null;
+function entry(url) { let e = CACHE.get(url); if (!e) { const im = new Image(); im.src = url; e = { im, ready: im.decode().catch(() => {}) }; CACHE.set(url, e);
+  if (CACHE.size > 420) for (const [k] of CACHE) { if (k.includes("/seq/")) { CACHE.delete(k); break; } } } return e; }
+function F(url) { const e = entry(url); if (COLLECT) { COLLECT.push(e.ready); return null; } return e.im; }
+const CUT = (n) => F(`art/collapse/comp2/${n}`);
+const SEQN = { pressB: 383, pressC: 263, drawingE: 383, coding: 13, writing: 13, tesseract: 48 };
+const SEQPATH = { pressB: "art/collapse/seq2/pressB", pressC: "art/collapse/seq2/pressC", drawingE: "art/collapse/seq2/drawingE",
+  coding: "art/collapse/seq2/coding", writing: "art/collapse/seq2/writing", tesseract: "art/collapse/seq2/tesseract" };
+const SQ = (n, f) => { const N = SEQN[n] || 1; let k = Math.floor(f) % (2 * N - 2 || 1); if (k >= N) k = 2 * N - 2 - k;
+  return F(`${SEQPATH[n]}/${String(Math.max(0, k) + 1).padStart(4, "0")}.jpg`); };
+const vid = (n, s, t0, X, Y, Wd, Hd, o = {}) => cover(SQ(n, (s - t0) * 24 * (o.rate ?? 1) + (o.off ?? 0)), X, Y, Wd, Hd, o);
+
+// ---------- paper, grain, grades (Day 6 paperOf/grain/cover, native coords) ----------
+const PAPERS = {};
+function paperOf(col) { if (PAPERS[col]) return PAPERS[col]; const c = mk(1600, 1200), g = c.getContext("2d"); g.fillStyle = col; g.fillRect(0, 0, 1600, 1200);
+  const d = g.getImageData(0, 0, 1600, 1200); let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.data.length; i += 4) { const v = (r() - .5) * 12; d.data[i] += v; d.data[i + 1] += v; d.data[i + 2] += v; }
+  g.putImageData(d, 0, 0); for (let k = 0; k < 460; k++) { g.fillStyle = `rgba(40,30,20,${.05 + r() * .12})`; g.beginPath(); g.arc(r() * 1600, r() * 1200, .5 + r() * 1.4, 0, 0, PI * 2); g.fill(); }
+  const gr = g.createRadialGradient(800, 600, 420, 800, 600, 1080); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.14)"); g.fillStyle = gr; g.fillRect(0, 0, 1600, 1200);
+  return (PAPERS[col] = c); }
+const bgFill = (col) => x.drawImage(paperOf(col), -20, -20, W + 40, H + 40);
+const GRAINS = [...Array(4)].map((_, n) => { const c = mk(720, 540), g = c.getContext("2d"), d = g.createImageData(720, 540); let sd = 11 + n * 977;
+  const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (r() + r() + r() - 1.5) * 70; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return c; });
+function grain(a = .06, s = 0) { x.save(); x.globalCompositeOperation = "overlay"; x.globalAlpha = a; x.drawImage(GRAINS[Math.floor(s * 12) % 4], 0, 0, W, H); x.restore(); }
+function vignette(a = .35) { const g = x.createRadialGradient(W/2, H/2, 460, W/2, H/2, 1020); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${a})`); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+function cover(im, X, Y, Wd, Hd, o = {}) { if (!im || !im.naturalWidth) return; const iw = im.naturalWidth, ih = im.naturalHeight, z = o.z ?? 1, k = Math.max(Wd / iw, Hd / ih) * z, w = iw * k, h = ih * k;
+  let px = X + Wd / 2 - (o.fx ?? .5) * w + (o.dx ?? 0), py = Y + Hd / 2 - (o.fy ?? .5) * h + (o.dy ?? 0); px = Math.min(X, Math.max(X + Wd - w, px)); py = Math.min(Y, Math.max(Y + Hd - h, py));
+  x.save(); x.beginPath(); x.rect(X, Y, Wd, Hd); x.clip(); x.globalAlpha = o.a ?? 1;
+  x.filter = o.bw ? `grayscale(1) contrast(${o.con ?? 1.12}) brightness(${o.b ?? .95}) sepia(.08)` : `saturate(${o.sat ?? .86}) contrast(${o.con ?? 1.06}) brightness(${o.b ?? 1}) sepia(${o.sep ?? .06})`;
+  x.drawImage(im, px, py, w, h); x.filter = "none"; x.restore(); }
+function still(im, cx, cy, z, o = {}) { if (!im || !im.naturalWidth) return; cover(im, cx - W/2 * z, cy - H/2 * z, W * z, H * z, { ...o, fx: .5, fy: .5 }); }
+
+// ---------- cut-outs + prints (Day 6 obj/print, native coords) ----------
+const OBJL = mk(1600, 1600), OBJG = OBJL.getContext("2d");
+function obj(im, cx, cy, size, s, t0, o = {}) { if (!im || !im.naturalWidth || s < t0) return; const q = (s - t0) / (o.dur ?? .2), p = o.pop === false ? 1 : expo(q), w = im.naturalWidth, h = im.naturalHeight;
+  const k = size / Math.max(w, h) * (1 + (o.from ?? .07) * (1 - p)), dw = w * k, dh = h * k, a = clamp(q * 3) * (o.a ?? 1), dy = (o.drop ?? -18) * (1 - p);
+  if (o.shadow !== false) { x.save(); x.globalAlpha = .34 * a; x.filter = "blur(16px)"; x.fillStyle = o.shc ?? "#2a1a08"; x.beginPath(); x.ellipse(cx + 10, cy + dh * .46 + 6, dw * .42, Math.max(10, dh * .05), 0, 0, PI * 2); x.fill(); x.filter = "none"; x.restore(); }
+  const L = Math.ceil(Math.max(dw, dh) * 1.02) + 4; if (L > 1600) { x.save(); x.translate(cx, cy + dy); x.rotate(o.rot ?? 0); x.globalAlpha = a; x.drawImage(im, -dw / 2, -dh / 2, dw, dh); x.restore(); return; }
+  const g = OBJG; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, L, L);
+  g.drawImage(im, (L - dw) / 2, (L - dh) / 2, dw, dh); g.globalCompositeOperation = "source-atop";
+  const lg = g.createLinearGradient(0, 0, L, L); lg.addColorStop(0, "rgba(255,246,225,.16)"); lg.addColorStop(.55, "rgba(255,246,225,0)"); lg.addColorStop(1, "rgba(20,10,0,.22)"); g.fillStyle = lg; g.fillRect(0, 0, L, L);
+  if (o.tone !== false) { const T = F("art/collapse/comp2/crumple.jpg"); if (T && T.naturalWidth) { g.globalCompositeOperation = "multiply"; g.globalAlpha = o.tone ?? .22; g.drawImage(T, 0, 0, L, L); g.globalAlpha = 1; g.globalCompositeOperation = "destination-in"; g.drawImage(im, (L - dw) / 2, (L - dh) / 2, dw, dh); } }
+  x.save(); x.translate(cx, cy + dy); x.rotate(o.rot ?? 0); x.scale(o.sx ?? 1, 1); x.globalAlpha = a; x.drawImage(OBJL, 0, 0, L, L, -L / 2, -L / 2, L, L); x.restore(); }
+function print(im, cx, cy, Wd, Hd, rot, s, t0, o = {}) { if (!im || s < t0) return; const q = (s - t0) / .2, p = o.pop === false ? 1 : expo(q), B = o.border ?? 18;
+  x.save(); x.translate(cx, cy + (o.drop ?? -16) * (1 - p)); x.rotate(rot + .04 * (1 - p)); x.scale(1 + .06 * (1 - p), 1 + .06 * (1 - p)); x.globalAlpha = clamp(q * 3);
+  x.shadowColor = "rgba(20,12,4,.38)"; x.shadowBlur = 30; x.shadowOffsetY = 14; x.fillStyle = "#fbf8f1"; x.fillRect(-Wd / 2 - B, -Hd / 2 - B, Wd + 2 * B, Hd + 2 * B); x.shadowColor = "transparent";
+  x.translate(-Wd / 2, -Hd / 2); cover(im, 0, 0, Wd, Hd, o); x.restore(); }
+function printVid(n, t0, cx, cy, Wd, Hd, rot, s, t0p, o = {}) { // clip inside a white-border print; frame requested eagerly (COLLECT-safe)
+  const fr = SQ(n, (s - t0) * 24 * (o.rate ?? 1) + (o.off ?? 0)); print(fr, cx, cy, Wd, Hd, rot, s, t0p, o); }
+
+// ---------- type (Day 6 bigWord/mono/sunburst/star, native) ----------
+function bigWord(str, cx, cy, size, col, s, t0, o = {}) { if (s < t0) return; const p = expo((s - t0) / .14);
+  x.save(); x.font = o.font ?? `${size}px Anton`; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.translate(cx, cy); x.rotate(o.rot ?? 0);
+  const sc = 1 + (o.punch ?? .18) * (1 - p); x.scale(sc, sc); x.globalAlpha = o.a ?? 1;
+  if (o.shadow) { x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 40; } x.fillStyle = col; x.fillText(str, 0, 0); x.restore(); }
+function serifLine(str, cx, cy, size, col, s, t0, o = {}) { if (s < t0) return; const p = ease((s - t0) / .3);
+  x.save(); x.globalAlpha = p * (o.a ?? 1); x.font = `italic 400 ${size}px "Instrument Serif"`; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = col; x.fillText(str, cx, cy + (1 - p) * 14); x.restore(); }
+function mono(text, px, py, ink = PAL.ink, size = 26, align = "center", weight = 600, a = 1) { x.save(); x.globalAlpha = a; x.font = `${weight} ${size}px "IBM Plex Mono"`; x.fillStyle = ink; x.textAlign = align; x.textBaseline = "alphabetic"; x.fillText(text, px, py); x.restore(); }
+function sunburst(cx, cy, r, s, n = 16, col = PAL.red) { x.save(); x.translate(cx, cy); x.rotate(s * .1); x.fillStyle = col; x.beginPath();
+  for (let i = 0; i < n; i++) { const a0 = i / n * PI * 2, a1 = (i + .5) / n * PI * 2; x.moveTo(0, 0); x.arc(0, 0, r, a0, a1); x.closePath(); } x.fill(); x.restore(); }
+function star(cx, cy, r, s, t0, rot = 0) { if (s < t0) return; const p = expo((s - t0) / .25); x.save(); x.translate(cx, cy); x.rotate(rot + .1 * Math.sin(s * 3 + cx)); x.scale(p, p); x.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, rr = i % 2 ? r * .45 : r; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.closePath(); x.fillStyle = "#d8261b"; x.fill(); x.lineWidth = 3; x.strokeStyle = "#7a120c"; x.stroke(); x.restore(); }
+
+// ---------- felt-pen ink (Day 6 ink/arrow: drawn ONLY for the loop arrow + curve tails) ----------
+const boil = (s) => Math.floor(s * 12);
+function resample(P, step) { const out = [P[0]]; for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1], [bx, by] = P[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step));
+  for (let k = 1; k <= n; k++) out.push([lerp(ax, bx, k / n), lerp(ay, by, k / n)]); } return out; }
+function ink(P, p, col, w, s, seed = 1, a = 1) { if (p <= 0 || a <= 0 || P.length < 2) return; const Pw = w * 1.6; P = resample(P, Math.max(4, Pw * .5));
+  const bo = boil(s), amt = Pw * .3, Q = P.map(([px, py], i) => [px + (vnoise(seed + bo * 7.7, i * .04) - .5) * amt, py + (vnoise(seed * 1.9 + bo * 5.3 + 40, i * .04) - .5) * amt]), L = [0];
+  for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i][0] - Q[i][1], Q[i][1] - Q[i][1]));
+  const full = L[L.length - 1], tot = full * clamp(p), pts = [], ws = []; if (full < 1) return;
+  for (let i = 0; i < Q.length; i++) { let q = Q[i]; if (L[i] > tot) { const f = (tot - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]); q = [lerp(Q[i - 1][0], Q[i][0], f), lerp(Q[i - 1][1], Q[i][1], f)]; }
+    const d = Math.min(L[i], tot), land = Math.min(1, d / Math.min(full * .1, Pw * 6)) ** .55, lift = p >= 1 ? Math.min(1, (full - d) / Math.min(full * .14, Pw * 8)) ** .7 : 1;
+    pts.push(q); ws.push(Pw * (.18 + .82 * land * lift) * (.72 + .45 * vnoise(seed, d / (Pw * 9)))); if (L[i] > tot) break; }
+  if (pts.length < 2) return; const Lf = [], Rt = [];
+  for (let i = 0; i < pts.length; i++) { const A = pts[Math.max(0, i - 1)], B = pts[Math.min(pts.length - 1, i + 1)], dx = B[0] - A[0], dy = B[1] - A[1], n = Math.hypot(dx, dy) || 1, h = ws[i] / 2;
+    Lf.push([pts[i][0] - dy / n * h, pts[i][1] + dx / n * h]); Rt.push([pts[i][0] + dy / n * h, pts[i][1] - dx / n * h]); }
+  x.save(); x.globalAlpha = a; x.beginPath(); x.moveTo(Lf[0][0], Lf[0][1]); for (const q of Lf) x.lineTo(q[0], q[1]);
+  const e = pts[pts.length - 1], eh = ws[ws.length - 1] / 2; x.arc(e[0], e[1], eh, 0, PI * 2); for (let i = Rt.length - 1; i >= 0; i--) x.lineTo(Rt[i][0], Rt[i][1]); x.closePath();
+  x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 3; x.shadowOffsetY = 2; x.fillStyle = col; x.fill(); x.restore(); }
+function arrow(P, col, w, s, t0, dur = .35, seed = 3) { const p = clamp((s - t0) / dur); if (p <= 0) return; ink(P, p, col, w, s, seed);
+  if (p > .96) { const n = P.length, [ax, ay] = P[n - 1], [bx, by] = P[n - 3] || P[0], a = Math.atan2(ay - by, ax - bx), L = 26 + w * 2;
+    ink([[ax - Math.cos(a - .5) * L, ay - Math.sin(a - .5) * L], [ax, ay], [ax - Math.cos(a + .5) * L, ay - Math.sin(a + .5) * L]], 1, col, w, s, seed + 1); } }
+
+// ---------- captions (v7/v8: fixed top band, words arrive, one serif-italic emph word on a yellow marker) ----------
+const LINES = [
+  [2.0, "AI learned to write from us.", "write"],
+  [5.0, "Then the whole internet started filling up with AI writing.", "AI writing"],
+  [9.8, "So the next AI learned from that.", "that"],
+  [12.8, "And the next one learned from that AI. A copy of a copy of a copy.", "copy"],
+  [20.5, "Every copy is a little blurrier. The safe middle survives. The weird edges disappear first.", "blurrier"],
+  [27.0, "Oxford researchers proved it in Nature: train on your own output, indiscriminately, and the tails disappear.", "tails"],
+  [35.0, "More data every year. Less humanity every generation.", "humanity"],
+  [39.0, "Recursion has one rule: without a base case, it never grounds out.", "base case"],
+  [44.5, "Our base case was always a human who actually did the thing.", "actually"],
+  [48.5, "Protect that. Everything else is a photocopy.", "photocopy"],
+];
+let CAPCOL = PAL.ink, CAPBED = false;
+function rr2(px, py, w, h, r) { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); }
+function captions(s) {
+  if (s >= 44) return; // end card carries its own punch lines
+  let li = -1; for (let i = 0; i < LINES.length; i++) if (s >= LINES[i][0]) li = i; if (li < 0) return;
+  const [t0, line, emph] = LINES[li], words = line.split(" ");
+  const emphIdx = words.findIndex((w) => w.toLowerCase().includes(emph.split(" ")[0].toLowerCase()));
+  // fit: shrink to fit, else balanced two-line wrap (no lonely last word)
+  let fs = 58; const fontCap = (f) => `600 ${f}px "Inter Tight"`, fontEm = (f) => `italic 400 ${Math.round(f * 1.12)}px "Instrument Serif"`;
+  const wOf = (txts, f) => txts.reduce((a, w) => { x.font = (emphIdx >= 0 && w === emph) || (words.indexOf(w) === emphIdx ? fontEm(f) : fontCap(f)); return a + x.measureText(w).width + f * .22; }, 0);
+  x.font = fontCap(fs); while (x.measureText(line).width > W - 160 && fs > 42) { fs -= 2; x.font = fontCap(fs); }
+  let rows = [words.map((_, i) => i)];
+  if (x.measureText(line).width > W - 160) { // balanced split: minimize the longer row
+    let best = 1, bw = 1e9; for (let c = 1; c < words.length; c++) { const m = Math.max(wOf(words.slice(0, c), fs), wOf(words.slice(c), fs)); if (m < bw) { bw = m; best = c; } }
+    rows = [words.map((_, i) => i).slice(0, best), words.map((_, i) => i).slice(best)]; }
+  const cy0 = rows.length === 1 ? 118 : 96, dy = 64;
+  rows.forEach((row, ri) => {
+    const widths = row.map((wi) => { x.font = wi === emphIdx ? fontEm(fs) : fontCap(fs); return x.measureText(words[wi]).width; });
+    const total = widths.reduce((a, b) => a + b, 0) + (row.length - 1) * fs * .22;
+    let px = W / 2 - total / 2; const py = cy0 + ri * dy;
+    row.forEach((wi, k) => { const p = clamp((s - (t0 + wi * .17) + .02) / .12); if (p > 0) {
+      x.save(); x.globalAlpha = p; x.textBaseline = "alphabetic"; x.textAlign = "left";
+      if (wi === emphIdx) { x.fillStyle = PAL.yellow; x.globalAlpha = p * .9; rr2(px - 10 * p, py - fs * .82, (widths[k] + 20) * p, fs * 1.02, 8); x.fill(); x.globalAlpha = p; }
+      x.font = wi === emphIdx ? fontEm(fs) : fontCap(fs); x.fillStyle = CAPCOL;
+      if (CAPBED || CAPCOL !== PAL.ink) { x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 12; }
+      x.fillText(words[wi], px, py + (1 - ease(p)) * 12); x.restore(); }
+      px += widths[k] + fs * .22; });
+  });
+}
+function tapeLabel(str, cx, cy, w, rot, s, t0, o = {}) { const im = CUT("tape.png"); if (!im || !im.naturalWidth || s < t0) return; const q = (s - t0) / .16, p = expo(q), h = w * im.naturalHeight / im.naturalWidth;
+  x.save(); x.translate(cx, cy); x.rotate(rot); x.scale(1 + .05 * (1 - p), 1 + .05 * (1 - p)); x.globalAlpha = clamp(q * 3) * .97;
+  x.shadowColor = "rgba(0,0,0,.18)"; x.shadowBlur = 6; x.shadowOffsetY = 3; x.drawImage(im, -w / 2, -h / 2, w, h); x.shadowColor = "transparent";
+  x.fillStyle = o.ink ?? "#1d1a3a"; let tfs = Math.round(h * .44); x.font = `700 ${tfs}px "Caveat"`;
+  while (x.measureText(str).width > w * .8 && tfs > 12) { tfs -= 2; x.font = `700 ${tfs}px "Caveat"`; }
+  x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(str, 0, h * .02); x.restore(); }
+
+// degraded text print (GPT's missing shot: copies visibly worse — drawn text is ours, degradation in code)
+const PARA = "the quick brown fox jumps over the lazy dog while the river carries ordinary light through ordinary streets";
+function degradedText(cx, cy, w, h, gen, s, t0) { if (s < t0) return; const p = expo((s - t0) / .2);
+  const words = PARA.split(" "), keep = [1, .82, .62][gen] || .5;
+  const shown = words.filter((_, i) => (i / words.length) < keep || ["the", "over", "while"].includes(words[i]));
+  x.save(); x.translate(cx, cy + (1 - p) * -16); x.rotate((gen - 1) * .04); x.globalAlpha = clamp((s - t0) * 5);
+  x.shadowColor = "rgba(20,12,4,.38)"; x.shadowBlur = 26; x.shadowOffsetY = 12; x.fillStyle = "#fbf8f1"; x.fillRect(-w/2, -h/2, w, h); x.shadowBlur = 0; x.shadowOffsetY = 0;
+  x.strokeStyle = "rgba(23,20,16,.45)"; x.lineWidth = 2; x.strokeRect(-w/2, -h/2, w, h);
+  const offs = [[0, 0], [1.6 * gen, .7 * gen], [-1.1 * gen, 1.2 * gen]];
+  offs.forEach(([dx, dy], k) => { x.fillStyle = k === 0 ? `rgba(23,20,16,${1 - gen * .15})` : `rgba(23,20,16,${.15 + gen * .06})`;
+    x.font = '600 25px "IBM Plex Mono",monospace'; x.textAlign = "left"; x.textBaseline = "top";
+    const ws = shown.join(" ").split(" "); let line = "", ly = -h/2 + 26 + dy;
+    for (const wd of ws) { const t2 = line ? line + " " + wd : wd; if (x.measureText(t2).width > w - 52 && line) { x.fillText(line, -w/2 + 26 + dx, ly); ly += 36; line = wd; } else line = t2; }
+    if (line) x.fillText(line, -w/2 + 26 + dx, ly); });
+  x.font = '600 22px "IBM Plex Mono",monospace'; x.fillStyle = gen > 0 ? PAL.red : PAL.grey; x.textAlign = "right";
+  x.fillText("GEN " + gen, w/2 - 16, h/2 - 32); x.restore(); }
+
+// ---------- scenes ----------
+function draw(s) {
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = "none"; x.globalCompositeOperation = "source-over";
+  CAPCOL = PAL.ink; CAPBED = false;
+  if (s < 2) { // 0 blast: press clip full-bleed dark, frame-0 headline
+    x.fillStyle = PAL.dark; x.fillRect(0, 0, W, H);
+    vid("pressB", s, 0, 0, 0, W, H, { z: 1 + .05 * s, bw: true, con: 1.18, b: .8 });
+    vignette(.5); CAPCOL = "#f3ecdc"; CAPBED = true;
+    bigWord("A COPY OF A COPY.", W/2, 920, 118, "#f3ecdc", s, .15, { font: 'italic 400 118px "Instrument Serif"', shadow: true });
+  }
+  else if (s < 8) { // 1 Escher paradox: real hand photo print + its mirrored cut-out drawing back; felt-pen loop arrow only
+    bgFill(PAL.paper);
+    printVid("drawingE", s, 390, 540, 540, 400, -.05, s, 2.2, {});
+    const hand = CUT("handsketch.png");
+    obj(hand, 1010, 540, 500, s, 5.2, { sx: -1, rot: .04 });
+    arrow([[660, 430], [720, 360], [800, 410], [790, 480]], PAL.red, 9, s, 5.6, .5, 7);
+    serifLine("who drew first?", W/2, 910, 72, PAL.grey, s, 6.2);
+    mono("the finished sketch (YT 150s) — and its mirror, a Pinterest sketch cut-out", W/2, 985, PAL.grey, 25);
+  }
+  else if (s < 16) { // 2 generation loss: macro-page clip in three prints, each more degraded
+    x.fillStyle = "#1d1a15"; x.fillRect(0, 0, W, H);
+    sunburst(720, 480, 520, s, 18, "#7a1c14");
+    degradedText(250, 560, 320, 240, 0, s, 8.2);
+    printVid("pressB", s, 720, 520, 460, 300, 0, s, 9.6, { off: 48, bw: true, con: 1.18, b: .92 });
+    mono("GEN 1 · the press, again", 720, 710, "#f3ecdc", 26);
+    degradedText(1190, 560, 320, 240, 2, s, 11.0);
+    bigWord("GENERATION LOSS", W/2, 940, 96, "#f3ecdc", s, 12.5, { font: '800 96px "Inter Tight"', shadow: true });
+    CAPCOL = "#f3ecdc"; CAPBED = true;
+  }
+  else if (s < 24) { // 3 desk loop: handsort clip in a print; recursion stack drawn (diagram is ours); timer
+    bgFill(PAL.paper);
+    printVid("coding", s, 430, 540, 560, 420, -.03, s, 16.2, { off: 0, rate: .0833 });
+    // nested learn() frames
+    for (let i = 4; i >= 0; i--) { const m = i * 42, on = s > 17 + (4 - i) * .55;
+      x.strokeStyle = on ? PAL.red : "rgba(23,20,16,.4)"; x.lineWidth = on ? 5 : 3; rr2(830 + m, 300 + m, 500 - m * 2, 380 - m * 2, 14); x.stroke(); }
+    mono("learn( learn( learn( … ) ) )", 1080, 760, PAL.ink, 36);
+    const mins = Math.min(20, Math.floor((s - 16) * 2.5));
+    bigWord(mins + " MIN", 1080, 850, 84, PAL.red, s, 17.2, { font: '800 84px "Inter Tight"' });
+    mono("its own bug — the original was right", 1080, 905, PAL.grey, 25);
+    tapeLabel("reported on X · Dec 7", 1080, 972, 430, -.03, s, 19.5);
+    star(1330, 320, 42, s, 18.5, .3);
+  }
+  else if (s < 34) { // 4 scale reveal: shelves clip full-bleed, slow push (Netflix tesseract lands here in v3, test-only)
+    x.fillStyle = PAL.dark; x.fillRect(0, 0, W, H);
+    vid("pressC", s, 24, 0, 0, W, H, { z: 1.02 + .18 * prog(s, 24, 34), bw: true, con: 1.15, b: .82 });
+    vignette(.5); CAPCOL = "#f3ecdc"; CAPBED = true;
+    serifLine("copies of copies, all the way down", W/2, 950, 68, "#f3ecdc", s, 30.5);
+    mono("GPT verdict: multiplication, not infinity — press + pallet wins act 4", W/2, 1015, "#9a9283", 24);
+  }
+  else if (s < 44) { // 5 base case: real forms still in a print; bell curve + tails drawn in felt pen ON the paper
+    bgFill(PAL.paper);
+    printVid("writing", s, 380, 560, 500, 380, .03, s, 34.2, { off: 0, rate: .0833 });
+    bigWord("BASE CASE", 1040, 330, 92, PAL.ink, s, 35, { font: '800 92px "Inter Tight"' });
+    // the curve itself: gold felt-pen stroke, tails returned in red (drawn only here, where the lesson is drawn)
+    const bx = 1040, base = 720, amp = 230, wid = 330;
+    const curve = []; for (let px = bx - wid; px <= bx + wid; px += 24) { const u = (px - bx) / wid; curve.push([px, base - amp * Math.exp(-u * u * 2.2)]); }
+    ink(curve, clamp((s - 37) / 2.2), "#e8a51c", 10, s, 11, .95);
+    const tailL = curve.filter((p) => (bx - p[0]) / wid > .58), tailR = curve.filter((p) => (p[0] - bx) / wid > .58);
+    if (s > 40.5) { ink(tailL, clamp((s - 40.5) / 1), PAL.red, 8, s, 13); ink(tailR, clamp((s - 41) / 1), PAL.red, 8, s, 17); }
+    x.strokeStyle = "rgba(23,20,16,.55)"; x.lineWidth = 3; x.beginPath(); x.moveTo(bx - wid - 30, base); x.lineTo(bx + wid + 30, base); x.stroke();
+    serifLine("the tails are where humans live", bx, 800, 54, PAL.ink, s, 42);
+    mono("your hand replaces this clip in v4", bx, 995, PAL.grey, 24);
+  }
+  else { // 6 end card: ledger cut-out, pixel tulip (series mark), tape ps, sources
+    bgFill(PAL.paper);
+    const led = CUT("books-pin.png");
+    obj(led, 215, 825, 300, s, 44.3, { rot: -.05 });
+    serifLine("“Protect that.”", W/2, 360, 118, PAL.ink, s, 44.4);
+    bigWord("Everything else is a photocopy.", W/2, 510, 84, PAL.ink, s, 45.2, { font: '400 84px "Instrument Serif"' });
+    mono("Shumailov et al., Nature 631 (2024) — tails disappear under indiscriminate training", W/2, 585, PAL.grey, 25);
+    // real tulip cut-out grows from the page (collected + Vision-lifted, Pexels 8050724)
+    const tul = CUT("tulip-pin.png");
+    obj(tul, W/2, 760, 300, s, 45.6, {});
+    tapeLabel("ps. go to the source. then summarise.", 830, 925, 700, -.02, s, 47.6);
+    mono("Tulip Labs", W/2, 1005, PAL.ink, 34);
+    mono("v4: GPT allocation — YT clips + Pinterest photos · Netflix held experimental · no voice", W/2, 1042, PAL.grey, 23);
+  }
+  captions(s); grain(.055, s);
+  if (s < 2 || (s >= 24 && s < 34)) vignette(.4);
+}
+async function render(s) { COLLECT = []; draw(s); const ps = COLLECT; COLLECT = null; await Promise.all(ps); draw(s); }
+window.setT = (t) => render(t * DUR);
+const q = new URLSearchParams(location.search);
+Promise.all(['800 92px "Inter Tight"', '600 58px "Inter Tight"', 'italic 400 72px "Instrument Serif"', '400 84px "Instrument Serif"', '600 26px "IBM Plex Mono"', '700 58px "Caveat"', '118px Anton'].map((f) => document.fonts.load(f)))
+  .then(() => document.fonts.ready).then(() => render(+(q.get("s") ?? 0))).then(() => { window.__READY = true; });
+</script>
+</body>
+</html>
