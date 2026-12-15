@@ -453,3 +453,27 @@ static overlay, same room); frame 1248 vs frame 0 mean diff **8.7/255** (was 16.
 
 **Mix additions:** a 2.4 s ink swell with four damp drops at 15.0; nine UI ticks under the
 YouTube feed and five under Netflix. Measured −22.0 LUFS pre-mux; master **−16.1 LUFS, TP −1.0**.
+
+## 18. v7: the owner's final correction — use the techniques the reel actually names
+
+The owner: *"study the direction techniques said by him inside the reels and do it correctly —
+no static pictures, no direction. Use beats, become creative."*
+
+Re-read of the saved study (`VOICELESS-STUDY-AND-SKETCH.md` §2): @jason_swet's reel literally
+teaches **form substitution** (Absolut bottle → Greek column, silhouette kept), **scale disparity**
+(giant flower held over a tiny person), and **frame within a frame** (face in a mirror, man inside
+the window of the picture). v6 had the bezel but never deployed the other two. Full direction
+sheet: `COLLAPSE-V7-DIRECTION.md`.
+
+`collapse-v7.html` now:
+- **frame within a frame** — the press, terminal, YouTube feed and Netflix footage all play inside
+  the CRT bezel, with the in-world line `a frame inside a frame` under the generation label;
+- **form substitution** — the rectangle keeps its silhouette while its form changes: press screen →
+  CMYK plate → feed tile → base-case face tile → at 41.4 s the face tile physically travels and
+  becomes the taped original letter on the green poster;
+- **scale disparity** — 24.4–30.4 s, an aerial crowd of tiny people under a giant photographed
+  handwritten page, with `one original · a million copies` and the collapsing distribution beneath;
+- **accelerating camera pushes** (`p²`) and whip pans instead of a uniform slow push;
+- **sisyphus' one-click device** — a single 50 ms click waveform at every typewriter/tile/cut accent,
+  never re-pitched, nine clicks landing on the letters arriving at 7.35 s;
+- cuts measured within 0.19 s of the 117.45 BPM bed (beat grid from librosa).

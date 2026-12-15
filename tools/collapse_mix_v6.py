@@ -92,7 +92,12 @@ for k in range(6):                                        # feed hits on the bea
     place(cut(press, 3.0 + .18 * k, 3.18 + .18 * k) * .7, 9.4 + .72 * k, rng.uniform(-.2, .2))
 place(lp(cut(press, 4.0, 6.2), 1200) * .7, 15.0, 0)       # press tail through the mix
 def tap(v=.2, p=1.0):
-    n = int(.03 * SR); return np.stack([noise(n, 1700 * p, 5200 * p) * env(n, .001, .005) * v * .5] * 2, 1)
+    # sisyphus' signature: ONE click, used for everything, never re-pitched (p ignored)
+    n = int(.05 * SR); tt = np.arange(n) / SR; e = np.exp(-tt / (SR * .007))
+    c = (noise(n, 1300, 6000) * .55 + np.sin(2 * np.pi * 1400 * tt) * .45) * e * v * .5
+    return np.stack([c, c], 1)
+# the sentence arrives: one click per letter landing on the green rule
+for k in range(9): place(tap(.12, 1.0), 7.35 + k * .055, -.3 + .6 * k / 8)
 for k, t0_ in enumerate([17.5 + .05 * k for k in range(12)]): place(tap(.16, .95 + rng.uniform(0, .2)), t0_, rng.uniform(-.25, .25))
 for k, t0_ in enumerate([18.6 + .06 * k for k in range(14)]): place(tap(.14, 1.0 + rng.uniform(0, .2)), t0_, rng.uniform(-.25, .25))
 place(cut(press, .6, .95) * .5, 19.9, .1)

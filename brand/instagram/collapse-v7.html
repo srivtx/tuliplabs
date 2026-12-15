@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A copy of a copy · @chitradept (v7: the three direction techniques)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0b0b0a}
+.post{position:relative;width:1440px;height:1080px;overflow:hidden;background:#0b0b0a}
+canvas{position:absolute;inset:0}
+</style>
+</head>
+<body>
+<section class="post" data-post="collapse-v7">
+  <canvas id="cv" width="1440" height="1080"></canvas>
+</section>
+<script>
+// Model collapse v6 for @chitradept — reviewed against the owner's SAVED reels, frame by frame:
+//   jason_swet (71s, one take): no cuts, a real monitor in frame swaps images every ~2s — images live inside the world.
+//   sharjeel posthuman (110.8s): dead relic hook (IE logo, 4s), hard cut to a person; screenshots as evidence;
+//   photographed objects with typeset labels ("Attention Livestock"); stacks of books/crowds; green only as accent.
+//   byemmasvision (11.5s): one studio, the wall becomes a gallery, inserts swap each second.
+//   sisyphus: green index 11->0->10-13 at cutaways->50 at the green end poster. Green = panels + poster, not a wash.
+// Techniques taken (not copied): relic hook, images inside a real CRT, screenshot-as-proof, found-poster type,
+// real copy degradation (misregistration ghost, not drawn), and — pushed further — type physically lifting off the paper.
+const cv = document.getElementById("cv"), MAIN = cv.getContext("2d");
+let x = MAIN;
+const W = 1440, H = 1080, DUR = 52, PI = Math.PI;
+const clamp = (v) => Math.min(1, Math.max(0, v)), lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+const expo = (v) => { v = clamp(v); return v >= 1 ? 1 : 1 - 2 ** (-10 * v); };
+const prog = (s, a, b) => clamp((s - a) / (b - a));
+const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+
+const INK = "#f2efe8", GREEN = "#2f7d4b", DEEPG = "#1d5c35", RED = "#b3352a";
+const ANTON = "Anton, Impact, sans-serif", MONO = "'IBM Plex Mono', monospace", SERIF = "'Instrument Serif', Georgia, serif";
+
+const CACHE = new Map(); let COLLECT = null;
+function entry(url) { let e = CACHE.get(url); if (!e) { const im = new Image(); im.src = url; e = { im, ready: im.decode().catch(() => {}) }; CACHE.set(url, e); } return e; }
+function F(url) { const e = entry(url); if (COLLECT) { COLLECT.push(e.ready); return null; } return e.im; }
+const P = (n) => F("art/collapse/v6/pins/" + n);
+const PRESS_N = 383;
+const SQ = (f) => F(`art/collapse/seq2/pressB/${String(Math.max(1, Math.min(PRESS_N, Math.round(f)))).padStart(4, "0")}.jpg`);
+const COP_N = 80, COP0 = 161;
+const COP = (f) => F(`art/collapse/seq2/copier/${String(Math.max(COP0, Math.min(COP0 + COP_N - 1, Math.round(f)))).padStart(4, "0")}.jpg`);
+const YT = () => F("art/collapse/v6/platform/yt-crop.jpg"), NF = () => F("art/collapse/v6/platform/nf-crop.jpg");
+const NFS_N = 51;
+const NFS = (f) => F(`art/collapse/seq2/netflix/${String(Math.max(1, Math.min(NFS_N, Math.round(f)))).padStart(4, "0")}.jpg`);
+
+/* ---------- textures: grain, xerox speckle, CRT scanlines, static ---------- */
+const GRAINS = [0, 1, 2, 3].map((n) => { const c = mk(720, 540), g = c.getContext("2d"), d = g.createImageData(720, 540); let sd = 31 + n * 977;
+  const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (r() + r() + r() - 1.5) * 74; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); return c; });
+function grain(a = .06, s = 0) { x.save(); x.globalCompositeOperation = "overlay"; x.globalAlpha = a; x.drawImage(GRAINS[Math.floor(s * 24) % 4], 0, 0, W, H); x.restore(); }
+const STATIC = [0, 1, 2, 3, 4, 5].map((n) => { const c = mk(360, 270), g = c.getContext("2d"), d = g.createImageData(360, 270); let sd = 7 + n * 541;
+  const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.data.length; i += 4) { const v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); return c; });
+function scanlines(a = .1, gap = 4) { x.save(); x.globalAlpha = a; x.fillStyle = "#000";
+  for (let y = 0; y < H; y += gap) x.fillRect(0, y, W, 1); x.restore(); }
+function vignette(strength = .42) { const g = x.createRadialGradient(W / 2, H / 2, H * .34, W / 2, H / 2, H * .86);
+  g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${strength})`); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+
+/* ---------- photographic placement: COVER (bleed) or CONTAIN (object) ---------- */
+let CAM = { z: 1, dx: 0, dy: 0, rot: 0 };
+function camWrap(fn) {
+  if (!CAM || (CAM.z === 1 && !CAM.dx && !CAM.dy && !CAM.rot)) { fn(); return; }
+  x.save(); x.translate(W / 2 + CAM.dx, H / 2 + CAM.dy); x.rotate(CAM.rot); x.scale(CAM.z, CAM.z); x.translate(-W / 2, -H / 2);
+  fn(); x.restore();
+}
+function cover(im, o = {}) {
+  if (!im || !im.width) return;
+  const { dx = 0, dy = 0, zoom = 1, alpha = 1, filter = "none", comp = "source-over", box = [0, 0, W, H] } = o;
+  const [bx, by, bw, bh] = box, r = Math.max(bw / im.width, bh / im.height) * zoom;
+  const dw = im.width * r, dh = im.height * r;
+  camWrap(() => { x.save(); x.globalAlpha = alpha; x.globalCompositeOperation = comp; x.filter = filter;
+    x.drawImage(im, bx + (bw - dw) / 2 + dx, by + (bh - dh) / 2 + dy, dw, dh); x.restore(); });
+}
+function contain(im, bx, by, bw, bh, o = {}) {
+  if (!im || !im.width) return;
+  const { alpha = 1, filter = "none", rot = 0 } = o, r = Math.min(bw / im.width, bh / im.height);
+  const dw = im.width * r, dh = im.height * r;
+  camWrap(() => { x.save(); x.globalAlpha = alpha; x.filter = filter;
+    x.translate(bx + bw / 2, by + bh / 2); x.rotate(rot);
+    x.drawImage(im, -dw / 2, -dh / 2, dw, dh); x.restore(); });
+}
+// a copy: real misregistration ghost + contrast crush, no drawing
+function copy(im, o = {}) {
+  const { gen = 0, box = [0, 0, W, H], zoom = 1, dx = 0, dy = 0, alpha = 1, seed = 1 } = o;
+  const blur = [0, 1.6, 3.4, 6.2][gen], off = [0, 5, 10, 17][gen], ct = [1, 1.14, 1.3, 1.5][gen], sa = [1, .74, .5, .28][gen];
+  cover(im, { box, zoom, dx, dy, alpha, filter: `blur(${blur}px) contrast(${ct}) saturate(${sa})` });
+  if (gen > 0) {
+    // misregistration: the colour layers never line up on a photocopy
+    cover(im, { box, zoom, dx: dx + off, dy: dy + off * .45, alpha: alpha * .16, comp: "screen", filter: `blur(${blur + 1}px) saturate(.35) contrast(1.2)` });
+    cover(im, { box, zoom, dx: dx - off * .8, dy: dy - off * .35, alpha: alpha * .12, comp: "screen", filter: `blur(${blur + 2}px) saturate(.4)` });
+    // toner dust and feed streaks
+    const [bx, by, bw, bh] = box;
+    x.save(); x.beginPath(); x.rect(bx, by, bw, bh); x.clip();
+    for (let k = 0; k < 26 + gen * 30; k++) {
+      const rx = bx + hash(seed * 13 + k * 7.7) * bw, ry = by + hash(seed * 29 + k * 3.3) * bh;
+      const rr = .6 + hash(k * 5.1 + seed) * 1.9;
+      x.globalAlpha = alpha * (.25 + hash(k * 2.2) * .45); x.fillStyle = hash(k * 9.4) > .35 ? "#ffffff" : "#000000";
+      x.beginPath(); x.arc(rx, ry, rr, 0, PI * 2); x.fill();
+    }
+    for (let k = 0; k < gen; k++) {
+      const rx = bx + hash(seed * 41 + k * 17.3) * bw;
+      x.globalAlpha = alpha * .1; x.fillStyle = "#fff"; x.fillRect(rx, by, 1 + k, bh);
+    }
+    x.restore();
+  }
+}
+
+/* ---------- type ---------- */
+function txt(str, px, py, size, font, color, o = {}) {
+  const { align = "left", alpha = 1, track = 0, ls = 0, alphaEach = null } = o;
+  x.save(); x.globalAlpha = alpha; x.fillStyle = color; x.textAlign = align; x.textBaseline = "alphabetic";
+  x.font = `${size}px ${font}`;
+  if (!track) { x.fillText(str, px, py); x.restore(); return; }
+  const chars = [...str];
+  let total = 0; const ws = chars.map((c) => { const w = x.measureText(c).width; total += w + track; return w; });
+  total -= track; let cx = align === "center" ? px - total / 2 : align === "right" ? px - total : px;
+  chars.forEach((c, i) => { const a = alphaEach ? alphaEach(i, c) : 1; if (a > 0) { x.globalAlpha = alpha * a; x.fillText(c, cx, py); } cx += ws[i] + track; });
+  x.restore();
+}
+function label(str, px, py, color = INK, a = .85, size = 20) {
+  txt(str, px, py, size, MONO, color, { alpha: a, track: 3.2 });
+}
+function rule(px, py, w, color = INK, a = .5, th = 2) { x.save(); x.globalAlpha = a; x.fillStyle = color; x.fillRect(px, py, w, th); x.restore(); }
+function scrim(px, py, w, h, a = .45) { const g = x.createRadialGradient(px + w / 2, py + h / 2, 10, px + w / 2, py + h / 2, Math.max(w, h) * .7);
+  g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, "rgba(0,0,0,0)"); x.save(); x.fillStyle = g; x.fillRect(px, py, w, h); x.restore(); }
+
+/* ---------- the flight: a sentence physically leaves the paper ---------- */
+function flight(str, s, t0, stagger, dur, tx, ty, size, color, font, opts = {}) {
+  const { track = 0, from = null, alpha = 1 } = opts;
+  x.save(); x.font = `${size}px ${font}`;
+  const chars = [...str], ws = chars.map((c) => x.measureText(c).width);
+  const total = ws.reduce((a, b) => a + b, 0) + track * (chars.length - 1);
+  let cx = tx - total / 2; x.restore();
+  chars.forEach((c, i) => {
+    const dep = t0 + i * stagger, arr = dep + dur;
+    const p = expo(prog(s, dep, arr));
+    if (p <= 0) { cx += ws[i] + track; return; }
+    const hx = cx + ws[i] / 2;
+    const o = from(i, c, hx);
+    const px = lerp(o.x, hx, p), py = lerp(o.y, ty - size * .74, p);
+    const rot = lerp(o.r, 0, p), sc = lerp(o.s, 1, p);
+    const float = Math.sin((s - arr) * 1.7 + i * .6) * 2.2 * p;
+    x.save(); x.translate(px, py + float); x.rotate(rot); x.scale(sc, sc);
+    x.font = `${size}px ${font}`; x.textAlign = "center"; x.textBaseline = "alphabetic";
+    const a = alpha * clamp((s - dep) / .18);
+    // motion trail — the letter is moving through air
+    const v = (s - dep) / dur;
+    if (p > .04 && p < .97) { x.globalAlpha = a * .16; x.fillStyle = color; x.fillText(c, 0, size * .18 * (1 - v)); x.globalAlpha = a * .09; x.fillText(c, 0, size * .38 * (1 - v)); }
+    x.globalAlpha = a; x.fillStyle = color; x.fillText(c, 0, 0);
+    x.restore();
+    cx += ws[i] + track;
+  });
+}
+
+/* ---------- acts ---------- */
+function act0(s) { // 0.00-2.60 — the relic: a CRT in a red room, static, type flickering on the glass
+  const im = P("crt-02.jpg");
+  cover(im, { zoom: 1 + .012 * s, dx: -6 });
+  const st = STATIC[Math.floor(s * 24) % 6];
+  x.save(); x.globalAlpha = .1 + hash(s * 91) * .05; x.globalCompositeOperation = "screen";
+  x.filter = "blur(1px)"; x.drawImage(st, 40, 30, W * .96, H * .96); x.restore();
+  scanlines(.07, 4); vignette(.5);
+  const fl = hash(Math.floor(s * 24) * 3.1) > .16 ? 1 : .45;
+  label("CAMBRIDGE · 2024", 64, 86, INK, .6 * fl * clamp(prog(s, .2, .6)));
+  rule(64, 108, 300, INK, .28);
+  txt("WE TAUGHT IT", 64, 210, 92, ANTON, INK, { alpha: clamp(prog(s, .55, .85)) * fl });
+  txt("TO WRITE.", 64, 300, 92, ANTON, INK, { alpha: clamp(prog(s, 1.05, 1.35)) * fl });
+  txt("from everything we had ever written.", 64, 360, 30, SERIF, INK, { alpha: .78 * clamp(prog(s, 1.5, 1.9)) });
+}
+
+function act1(s) { // 2.60-9.00 — the sentence lifts off the page and converges in the air
+  x.fillStyle = "#0b0c0a"; x.fillRect(0, 0, W, H);
+  // the air the words rise into: deep green at the top, gone by the page
+  const air = x.createLinearGradient(0, 0, 0, H * .66);
+  air.addColorStop(0, "rgba(29,92,53,.48)"); air.addColorStop(.45, "rgba(22,64,41,.16)"); air.addColorStop(1, "rgba(0,0,0,0)");
+  x.fillStyle = air; x.fillRect(0, 0, W, H * .66);
+  const bl = smooth(prog(s, 6.6, 7.6));
+  if (bl > 0) { const g = x.createRadialGradient(W / 2, 250, 40, W / 2, 250, 620);
+    g.addColorStop(0, `rgba(255,246,224,${.1 * bl})`); g.addColorStop(1, "rgba(255,246,224,0)");
+    x.save(); x.globalCompositeOperation = "screen"; x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore(); }
+  const im = P("letter-01.jpg");
+  const py = 430 + 12 * smooth(prog(s, 2.6, 9));   // the page lies at the bottom edge, words rise off it
+  contain(im, 350, py, 740, 987, { alpha: .96, filter: "contrast(1.06) brightness(.92)" });
+  const LINE = "IT LEARNED TO COPY US";
+  const ORB = (i) => ({ x: 410 + hash(i * 7.31) * 560, y: 690 + hash(i * 3.17) * 330, r: (hash(i * 5.71) - .5) * .9, s: .5 + hash(i * 3.37) * .4 });
+  if (s > 3.85) flight(LINE, s, 3.9, .13, .78, W / 2, 300, 96, INK, ANTON, { track: 5, from: (i) => ORB(i) });
+  // a hairline of green under the convergence, then the source line
+  const a2 = prog(s, 7.3, 7.9);
+  if (a2 > 0) { rule(W / 2 - 430, 356, 860, GREEN, .8 * a2, 3); txt("MODEL COLLAPSE — SHUMAILOV ET AL., NATURE 631 (2024)", W / 2, 402, 19, MONO, INK, { align: "center", alpha: .55 * a2, track: 2.6 }); }
+  grain(.055, s);
+}
+
+function crtFrame() { // physical bezel around the machine's screen
+  x.save(); x.fillStyle = "#070706"; x.fillRect(0, 0, W, H);
+  const bx = 92, by = 74, bw = W - 184, bh = H - 148;
+  x.fillStyle = "#111"; x.fillRect(bx - 18, by - 18, bw + 36, bh + 36);
+  x.fillStyle = "#050505"; x.fillRect(bx, by, bw, bh);
+  x.restore();
+  x.save(); x.beginPath(); x.rect(bx, by, bw, bh); x.clip(); return [bx, by, bw, bh];
+}
+
+function act2(s) { // 9.00-15.00 — the press, inside the bezel; three generations, cut with short mixes
+  const box = crtFrame();
+  const gen = s < 11.0 ? 0 : s < 13.0 ? 1 : 2;
+  const f = (s - 9.0) * 24;
+  const im = SQ(f);
+  copy(im, { gen, box, zoom: 1.06, dy: -8 });
+  // short cross-mixes (cut -> mix -> cut) at the generation changes
+  const m1 = prog(s, 10.94, 11.18), m2 = prog(s, 12.94, 13.18);
+  if (m1 > 0 && m1 < 1) copy(im, { gen: 1, box, zoom: 1.06, dy: -8, alpha: smooth(m1) * .8 });
+  if (m2 > 0 && m2 < 1) copy(im, { gen: 2, box, zoom: 1.06, dy: -8, alpha: smooth(m2) * .8 });
+  scanlines(.14, 3); vignette(.55);
+  x.restore();
+  scrim(70, H - 260, 700, 240, .55);
+  label(`GENERATION ${gen + 1}`, 128, H - 140, INK, .95, 26);
+  const counts = ["one original", "copy of a copy", "copy of a copy of a copy"][gen];
+  txt(counts, 128, H - 100, 26, MONO, INK, { alpha: .62 });
+  txt("a frame inside a frame", 128, H - 66, 18, MONO, INK, { alpha: .34 });
+  // the generation ticks
+  for (let g = 0; g < 3; g++) { x.save(); x.globalAlpha = g <= gen ? .9 : .2; x.fillStyle = g <= gen ? GREEN : INK; x.fillRect(W - 240 + g * 44, H - 138, 26, 10); x.restore(); }
+  grain(.07, s);
+}
+
+function act3(s) { // 15.00-17.20 — the copy separates: four plates, one page (real footage, ink in water)
+  const box = crtFrame();
+  const f = COP0 + (s - 15.0) * 36;                       // 2.2 s of real motion through the plate test
+  copy(COP(f), { gen: 1, box, zoom: 1.09 + .012 * (s - 15) });
+  x.save(); x.globalAlpha = .42; x.fillStyle = "#0a0a09"; x.fillRect(box[0], box[1], box[2], box[3]); x.restore();
+  scanlines(.14, 3); vignette(.55); x.restore();
+  x.save(); x.fillStyle = "rgba(6,6,6,.88)"; x.fillRect(92, H - 232, W - 184, 158); x.restore();
+  label("THE COPY SEPARATES", 128, H - 172, INK, .95, 26);
+  txt("four plates · one page", 128, H - 132, 26, MONO, INK, { alpha: .66 });
+  grain(.07, s);
+}
+
+function act4(s) { // 17.20-23.00 — the screen says what it was fed, then it feeds on itself
+  const box = crtFrame();
+  // 1. the terminal: typed proof
+  const t1 = "TRAINING SET", t2 = "100% SYNTHETIC";
+  const n1 = Math.floor(clamp((s - 17.45) / .5) * t1.length), n2 = Math.floor(clamp((s - 18.1) / .55) * t2.length);
+  const termA = 1 - smooth(prog(s, 19.32, 19.52));
+  if (termA > 0) {
+    cover(P("crt-04.jpg"), { box, zoom: 1.03 + .006 * (s - 17), alpha: termA, filter: "contrast(1.1) saturate(.9)" });
+    scanlines(.12, 3); vignette(.5);
+    scrim(100, 88, 600, 260, .88 * termA);
+    label(t1.slice(0, n1), 150, 170, GREEN, .95 * termA, 26);
+    label(t2.slice(0, n2), 150, 208, INK, .95 * termA, 26);
+    if (s > 18.95) rule(150, 236, 300, INK, .3 * termA);
+    if (s > 19.05) label("GENERATION 4 ← GENERATION 3", 150, 278, INK, .6 * termA, 18);
+  }
+  // 2. the real feed, inside the same glass (YouTube, then Netflix), each with a push
+  const yA = smooth(prog(s, 19.34, 19.56)) * (1 - smooth(prog(s, 20.2, 20.38)));
+  if (yA > 0) {
+    cover(YT(), { box, zoom: 1.03 + .04 * prog(s, 19.34, 20.38), alpha: yA, filter: "brightness(.82) contrast(1.1) saturate(.86)" });
+    scanlines(.14, 3); vignette(.5);
+    x.save(); x.globalAlpha = yA; x.fillStyle = "rgba(5,5,5,.92)"; x.fillRect(92, H - 196, W - 184, 122); x.restore();
+    label("THE FEED", 128, H - 138, GREEN, yA, 26);
+    txt("recommended for you", 128, H - 97, 26, MONO, INK, { alpha: .82 * yA });
+  }
+  const nA = smooth(prog(s, 20.26, 20.44)) * (1 - smooth(prog(s, 21.15, 21.3)));
+  if (nA > 0) {
+    // real Netflix footage: a face lit by the screen, then the room of people watching screens
+    const nf = s < 20.7 ? 1 + (s - 20.26) * 24 : 16 + (s - 20.7) * 52;
+    cover(NFS(nf), { box, zoom: 1.06 + .04 * prog(s, 20.26, 21.3), alpha: nA, filter: "brightness(1.22) contrast(1.08) saturate(.88)" });
+    scanlines(.14, 3); vignette(.5);
+    x.save(); x.globalAlpha = nA; x.fillStyle = "rgba(5,5,5,.92)"; x.fillRect(92, H - 196, W - 184, 122); x.restore();
+    label("WHAT WE WATCH", 128, H - 138, GREEN, nA, 26);
+    txt("because you watched the same thing", 128, H - 97, 26, MONO, INK, { alpha: .82 * nA });
+  }
+  // 3. the feed copies itself: every tile is the platform, one generation worse
+  const rr = prog(s, 21.3, 22.9);
+  if (rr > 0) {
+    const cols = 5, rows = 3, tw = 236, th = 158, gx = (W - 184 - cols * tw) / (cols + 1), gy = (H - 148 - rows * th) / (rows + 1);
+    let k = 0;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const t0 = 21.3 + (k / (cols * rows)) * 1.15, a = smooth(clamp((s - t0) / .28));
+      const kk = k++; if (a <= 0) continue;
+      const bx = 92 + gx + c * (tw + gx), by = 74 + gy + r * (th + gy);
+      x.save(); x.beginPath(); x.rect(bx, by, tw, th); x.clip();
+      copy(kk % 6 === 3 ? NFS(2) : YT(), { gen: Math.min(2, c), box: [bx, by, tw, th], alpha: .92 * a, seed: 7 + kk, zoom: 1.12 });
+      x.restore(); x.save(); x.globalAlpha = a * .28; x.strokeStyle = INK; x.lineWidth = 1; x.strokeRect(bx, by, tw, th); x.restore();
+    }
+    x.save(); x.globalAlpha = smooth(prog(s, 21.9, 22.3)); x.fillStyle = "rgba(6,6,6,.86)"; x.fillRect(92, H - 190, W - 184, 116); x.restore();
+    label("IT TRAINS ON ITS OWN OUTPUT", 128, H - 120, INK, .95 * smooth(prog(s, 22.0, 22.5)), 22);
+  }
+  x.restore();
+  grain(.065, s);
+}
+
+function act5(s) { // 23.00-24.40 — the hinge: black, one line
+  x.fillStyle = "#0a0a09"; x.fillRect(0, 0, W, H);
+  const a = prog(s, 23.30, 23.62);
+  txt("the tails go first.", W / 2, H / 2 + 14, 132, SERIF, INK, { align: "center", alpha: a });
+  grain(.05, s);
+}
+
+const DOTS = [];
+function act6(s) { // 24.40-30.40 — SCALE DISPARITY: one original page over a million tiny people
+  const p = smooth(prog(s, 24.4, 30.4));
+  cover(P("crowd-01.jpg"), { zoom: 1.05 + .15 * p * p, filter: "contrast(1.22) saturate(.7) brightness(.73)" });
+  vignette(.45);
+  // the giant original — a real photograph, not a drawing; the crowd supplies the scale
+  const gp = 1 + .22 * p;
+  x.save(); x.translate(1060, 300); x.rotate(-.018 + .012 * p); x.scale(gp, gp);
+  x.fillStyle = "rgba(0,0,0,.55)"; x.fillRect(-282, -372, 600, 780);
+  x.drawImage(P("letter-00.jpg"), -300, -390, 600, 780); x.restore();
+  // the distribution still collapses: tails retract, middle stays
+  const base = H - 120, c = W / 2, w = lerp(560, 140, smooth(prog(s, 25.4, 29.9)));
+  const g = x.createLinearGradient(0, H - 400, 0, H); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.82)");
+  x.fillStyle = g; x.fillRect(0, H - 400, W, 400);
+  x.save(); x.beginPath(); x.moveTo(c - w, base + 60);
+  for (let px = -w; px <= w; px += 6) { const yy = base - 170 * Math.exp(-(px * px) / (2 * (w * .34) ** 2)); x.lineTo(c + px, yy); }
+  x.lineTo(c + w, base + 60); x.closePath();
+  x.fillStyle = "rgba(8,8,7,.86)"; x.fill(); x.strokeStyle = INK; x.globalAlpha = .95; x.lineWidth = 3; x.stroke(); x.restore();
+  label("WHAT PEOPLE ACTUALLY MAKE", 64, 76, INK, .6);
+  const t = prog(s, 24.9, 25.4);
+  txt("THE EDGES", 64, 190, 74, ANTON, INK, { alpha: t, track: 2 });
+  txt("GO FIRST", 64, 262, 74, ANTON, INK, { alpha: t, track: 2 });
+  txt("one original · a million copies", 1060, 740, 22, MONO, INK, { align: "center", alpha: .72 * prog(s, 25.6, 26.2) });
+  grain(.06, s);
+}
+
+function act7(s) { // 30.40-36.40 — three photographs of people, each one copied worse inside its own shot
+  const shots = [["grain-02.jpg", 30.4], ["grain-07.jpg", 32.4], ["grain-01.jpg", 34.4]];
+  const i = s < 32.4 ? 0 : s < 34.4 ? 1 : 2, [file, t0] = shots[i];
+  const local = s - t0, gen = local < .7 ? 0 : local < 1.4 ? 1 : 2;
+  x.fillStyle = "#0a0a09"; x.fillRect(0, 0, W, H);
+  copy(P(file), { gen, box: [70, 54, W - 140, H - 170], zoom: 1.02, dy: -4 });
+  label(`COPY ${i + 1}`, 70, H - 66, INK, .75);
+  txt(gen === 0 ? "ORIGINAL" : gen === 1 ? "COPIED" : "COPIED AGAIN", W - 70, H - 66, 20, MONO, gen ? INK : GREEN, { align: "right", alpha: gen ? .55 : .9, track: 3.2 });
+  textAlignFix();
+  grain(.06, s);
+}
+function textAlignFix() {}
+
+function act8(s) { // 36.40-41.40 — silence: four versions of one face, one of them still sharp
+  x.fillStyle = "#080807"; x.fillRect(0, 0, W, H);
+  const im = P("grain-02.jpg"), gw = 520, gh = 380;
+  const cells = [[70, 210, 0], [W - 70 - gw, 210, 1], [70, 210 + gh + 26, 2], [W - 70 - gw, 210 + gh + 26, 3]];
+  cells.forEach(([cx, cy, g], i) => {
+    const gen = [0, 1, 2, 3][g];
+    x.save(); x.beginPath(); x.rect(cx, cy, gw, gh); x.clip();
+    copy(im, { gen, box: [cx, cy, gw, gh], zoom: 1.0 });
+    x.restore();
+    x.save(); x.globalAlpha = g === 0 ? .9 : .3; x.strokeStyle = g === 0 ? GREEN : INK; x.lineWidth = g === 0 ? 2 : 1; x.strokeRect(cx, cy, gw, gh); x.restore();
+    if (g === 0) label("ORIGINAL", cx + 14, cy + 34, GREEN, .95, 16);
+  });
+  label("INDISCRIMINATE", W / 2, 140, INK, .9, 30);
+  const a = prog(s, 36.9, 37.5);
+  txt("train on everything, including this.", W / 2, H - 92, 40, SERIF, INK, { align: "center", alpha: .85 * a });
+  grain(.05, s);
+}
+
+function act9(s) { // 41.40-47.00 — the found poster (sisyphus green), with the original still in the room
+  const z = 1 + .038 * smooth(prog(s, 41.4, 47));
+  x.save(); x.translate(W / 2, H / 2); x.scale(z, z); x.translate(-W / 2, -H / 2);
+  x.fillStyle = DEEPG; x.fillRect(-80, -80, W + 160, H + 160);
+  x.save(); x.globalAlpha = .16; x.fillStyle = "#000"; x.fillRect(0, 0, W, H); x.restore();
+  // form substitution: the rectangle of the copied face becomes the rectangle of the original
+  const m = 1 - smooth(prog(s, 41.4, 42.25));
+  if (m > 0) {
+    const mx = lerp(70, 900, 1 - m), my = lerp(210, 510, 1 - m), mw = lerp(520, 380, 1 - m), mh = lerp(380, 500, 1 - m);
+    x.save(); x.globalAlpha = m; x.beginPath(); x.rect(mx, my, mw, mh); x.clip();
+    copy(P("grain-02.jpg"), { gen: 0, box: [mx, my, mw, mh] }); x.restore();
+    x.save(); x.globalAlpha = m * .8; x.strokeStyle = GREEN; x.lineWidth = 2; x.strokeRect(mx, my, mw, mh); x.restore();
+  }
+  const a = prog(s, 42.0, 42.45);
+  label("THE BASE CASE", 84, 96, INK, .7 * a);
+  txt("KEEP", 84, 320, 196, ANTON, INK, { alpha: a, track: 4 });
+  txt("THE", 84, 500, 196, ANTON, INK, { alpha: prog(s, 42.2, 42.6), track: 4 });
+  txt("ORIGINAL.", 84, 680, 196, ANTON, INK, { alpha: prog(s, 42.4, 42.8), track: 4 });
+  // the original photograph, taped into the poster
+  const rot = -.028;
+  x.save(); x.globalAlpha = smooth(prog(s, 41.95, 42.4)); x.translate(1090, 760); x.rotate(rot);
+  x.fillStyle = "#f4f1ea"; x.fillRect(-190, -250, 380, 500);
+  x.save(); x.beginPath(); x.rect(-180, -240, 360, 480); x.clip();
+  x.drawImage(P("letter-00.jpg"), -180, -240, 360, 480); x.restore();
+  x.globalAlpha = .35; x.fillStyle = "#fff"; x.fillRect(-190, -250, 380, 10); x.restore();
+  txt("one human, one page, one time.", 84, 790, 40, SERIF, INK, { alpha: .9 * prog(s, 43.0, 43.5) });
+  x.restore();
+  grain(.05, s);
+}
+
+function act10(s) { // 47.00-52.00 — signature, send-line, and the last word flying out into the static (loop)
+  x.fillStyle = "#0a0a09"; x.fillRect(0, 0, W, H);
+  const a = prog(s, 47.1, 47.5);
+  txt("@chitradept", 84, 250, 148, ANTON, INK, { alpha: a, track: 1 });
+  rule(84, 292, 470, GREEN, .9 * prog(s, 47.5, 47.9), 4);
+  const pre = "send this to someone still making the ", word = "original.";
+  const b = prog(s, 47.9, 48.4);
+  x.save(); x.font = `46px ${SERIF}`; const preW = x.measureText(pre).width;
+  const wAdv = [...word].map((c) => x.measureText(c).width); x.restore();
+  if (b > 0) {
+    txt(pre, 84, 604, 46, SERIF, INK, { alpha: .92 * b });
+    // the word detaches at 49.9, letter by letter, and leaves the top of the frame
+    for (let i = 0; i < word.length; i++) {
+      const moving = s > 49.9, dep = 49.9 + i * .055, p = moving ? expo(clamp((s - dep) / 1.05)) : 0;
+      const hx = 84 + preW + wAdv.slice(0, i).reduce((a, b) => a + b, 0);
+      const yy = 604 - p * p * 1400, xx = hx + (hash(i * 9.1) - .5) * 90 * p;
+      x.save(); x.globalAlpha = .92 * b * (moving ? clamp((s - dep) / .12) * (1 - clamp((p - .82) / .18)) : 1);
+      x.translate(xx, yy); x.rotate((hash(i * 4.3) - .5) * .9 * p);
+      x.font = `46px ${SERIF}`; x.fillStyle = INK; x.fillText(word[i], 0, 0); x.restore();
+    }
+  }
+  label("SHUMAILOV ET AL. · NATURE 631 · 2024", 84, H - 96, INK, .45, 17);
+  // loop: static at 51.35 dissolves into the exact frame 0, so the reel restarts on itself
+  if (s > 51.35) {
+    // dissolve into the exact frame 0: the same crop, the same static, the same room
+    const out = 1 - smooth(prog(s, 51.4, 52.0));
+    cover(P("crt-02.jpg"), { zoom: 1, dx: -6 });
+    x.save(); x.globalAlpha = .1; x.globalCompositeOperation = "screen"; x.filter = "blur(1px)";
+    x.drawImage(STATIC[0], 40, 30, W * .96, H * .96); x.restore();
+    x.save(); x.globalAlpha = out; x.filter = "blur(.6px)"; x.drawImage(STATIC[Math.floor(s * 24) % 6], 0, 0, W, H); x.restore();
+    scanlines(.07, 4); vignette(.5);
+  }
+  grain(.05, s);
+}
+
+/* ---------- timeline, camera, transitions ---------- */
+const ACTS = [[0, 2.60, act0], [2.60, 9.00, act1], [9.00, 15.00, act2], [15.00, 17.20, act3], [17.20, 23.00, act4],
+  [23.00, 24.40, act5], [24.40, 30.40, act6], [30.40, 36.40, act7], [36.40, 41.40, act8], [41.40, 47.00, act9], [47.00, 52.01, act10]];
+
+const bufA = mk(W, H), bufB = mk(W, H);
+const camOf = (i) => {
+  const [t0, t1] = ACTS[i], p = smooth(prog(cur, t0, t1));
+  switch (i) {
+    case 0: return { z: 1.00 + .030 * p, dx: -10 * p, dy: 5 * p, rot: -.002 * p };
+    case 1: return { z: 1.00 + .050 * p, dx: 10 * p, dy: -8 * p, rot: .0045 * p };
+    case 2: return { z: 1.055 + .050 * p, dx: -6 * p, dy: -6 * p, rot: .002 * p };
+    case 3: return { z: 1.015 + .035 * p, dx: 4 * p, dy: -4 * p, rot: 0 };
+    case 4: return { z: 1.020 + .055 * p, dx: -8 * p, dy: -4 * p, rot: -.0025 * p };
+    case 5: return { z: 1.006 + .010 * p, dx: 0, dy: 0, rot: 0 };
+    case 6: return { z: 1.030 + .100 * p, dx: 12 * p, dy: -26 * p, rot: -.003 * p };
+    case 7: { const l = smooth(clamp(((cur - 30.4) % 2.0) / 2.0)); return { z: 1.015 + .070 * l, dx: 8 * (1 - l), dy: -6 * l, rot: .003 * l }; }
+    case 8: return { z: 1.000 + .040 * p, dx: 0, dy: -10 * p, rot: .002 * p };
+    case 9: return { z: 1.000 + .085 * p * p, dx: -6 * p, dy: 0, rot: -.0015 * p };
+    default: return { z: 1.004 + .008 * p, dx: 0, dy: 0, rot: 0 };
+  }
+};
+function coverSafe(c) {
+  const need = 1 + 2 * Math.max(Math.abs(c.dx) / W, Math.abs(c.dy) / H) + .012;
+  c.z = Math.max(c.z, need);
+  return c;
+}
+// a physical jolt on every degradation step / page beat
+const JOLTS = [[11.0, 1.0], [13.0, 1.0], [21.3, .6], [22.0, .5], [23.0, .8], [35.4, .7], [38.0, .5], [42.0, .6]];
+function joltAt(s) {
+  let dx = 0, dy = 0;
+  for (const [t, k] of JOLTS) {
+    const d = s - t; if (d < 0 || d > .22) continue;
+    const e = Math.exp(-d * 22) * k;
+    dx += Math.sin(d * 150) * 16 * e; dy += Math.cos(d * 190) * 10 * e;
+  }
+  return { dx, dy };
+}
+function paint(target, i, s) {
+  x = target.getContext("2d");
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = "none"; x.globalCompositeOperation = "source-over";
+  x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+  const c = coverSafe(camOf(i)), j = joltAt(s);
+  CAM = (i === 9 || i === 5 || i === 10) ? { z: 1, dx: 0, dy: 0, rot: 0 }
+    : { z: c.z, dx: c.dx + j.dx, dy: c.dy + j.dy, rot: c.rot };
+  ACTS[i][2](s);
+  CAM = { z: 1, dx: 0, dy: 0, rot: 0 };
+}
+// boundaries: [time, duration, type, direction]
+const TRANS = [[2.60, .16, "flash", 1], [9.00, .30, "whip", 1], [17.20, .30, "mix", 1],
+  [23.00, .14, "flash", 1], [24.40, .30, "whip", -1], [30.40, .38, "mix", 1], [36.40, .18, "flash", 1],
+  [41.40, .34, "flashg", 1], [47.00, .40, "mix", 1]];
+let cur = 0;
+function render(s) {
+  cur = s;
+  let i = ACTS.findIndex(([t0, t1]) => s >= t0 && s < t1); if (i < 0) i = ACTS.length - 1;
+  // gate weave: the whole frame breathes by a pixel
+  const wx = (hash(Math.floor(s * 24) * 1.7) - .5) * 2.4, wy = (hash(Math.floor(s * 24) * 2.3) - .5) * 2.0;
+  MAIN.setTransform(1, 0, 0, 1, 0, 0); MAIN.globalAlpha = 1; MAIN.filter = "none"; MAIN.globalCompositeOperation = "source-over";
+  MAIN.fillStyle = "#000"; MAIN.fillRect(0, 0, W, H);
+  const tr = TRANS.find(([t, d]) => s >= t && s < t + d && i > 0);
+  if (tr) {
+    const [t, d, kind, dir] = tr, p = smooth(prog(s, t, t + d));
+    paint(bufA, i - 1, Math.min(s, ACTS[i - 1][1] - .001));
+    paint(bufB, i, s);
+    if (kind === "whip") {
+      const off = 340 * p, inn = 340 * (1 - p), zz = 1.16;
+      MAIN.save(); MAIN.filter = `blur(${2 + 10 * p}px)`;
+      MAIN.translate(W / 2, H / 2); MAIN.scale(zz, zz); MAIN.translate(-W / 2, -H / 2);
+      MAIN.drawImage(bufA, -dir * off + wx, wy);
+      MAIN.filter = `blur(${9 * (1 - p) + 1}px)`; MAIN.globalAlpha = .55 + .45 * p;
+      MAIN.drawImage(bufB, dir * inn + wx, wy);
+      MAIN.restore();
+    } else if (kind === "dissolve") {
+      MAIN.drawImage(bufA, wx, wy); MAIN.globalAlpha = p; MAIN.drawImage(bufB, wx, wy);
+    } else {
+      MAIN.drawImage(bufA, wx, wy); MAIN.globalAlpha = p; MAIN.drawImage(bufB, wx, wy);
+    }
+    if (kind === "flash" || kind === "flashg") {
+      const f = Math.max(0, 1 - Math.abs(p - .35) / .45);
+      MAIN.save(); MAIN.globalAlpha = f * .5; MAIN.fillStyle = kind === "flashg" ? "#d9ffe4" : "#ffffff"; MAIN.fillRect(0, 0, W, H); MAIN.restore();
+    }
+  } else {
+    paint(bufA, i, s);
+    MAIN.drawImage(bufA, wx, wy);
+  }
+  // projector flicker
+  MAIN.save(); MAIN.globalAlpha = .02 + .022 * hash(Math.floor(s * 24) * 5.1); MAIN.fillStyle = "#000"; MAIN.fillRect(0, 0, W, H); MAIN.restore();
+}
+window.setT = (t) => render(t * DUR);
+window.__READY = false;
+Promise.all([]).then(() => {
+  const all = [P("crt-02.jpg"), P("crt-04.jpg"), P("letter-01.jpg"), P("letter-00.jpg"), P("crowd-01.jpg"),
+    P("grain-01.jpg"), P("grain-02.jpg"), P("grain-04.jpg"), P("grain-07.jpg"), YT(), NF()];
+  for (let f = 1; f <= 210; f += 1) all.push(SQ(f));
+  for (let f = COP0; f < COP0 + COP_N; f += 1) all.push(COP(f));
+  for (let f = 1; f <= NFS_N; f += 1) all.push(NFS(f));
+  return Promise.all(all.map((im) => im && im.decode().catch(() => {})));
+}).then(() => document.fonts.ready).then(() => {
+  render(0);
+  window.__READY = true;
+});
+</script>
+</body>
+</html>
