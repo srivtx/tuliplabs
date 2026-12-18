@@ -1,0 +1,150 @@
+{
+ "_note": "reel seconds, timed to voice take 1 (voice/objects27-take1.mp3) cut at its own silences; VSEG = [voice in, voice out, reel start]",
+ "VSEG": [
+  [
+   0.0,
+   2.3,
+   0.15
+  ],
+  [
+   2.3,
+   4.18,
+   2.55
+  ],
+  [
+   4.18,
+   5.15,
+   4.75
+  ],
+  [
+   5.15,
+   6.9,
+   6.3
+  ],
+  [
+   6.9,
+   9.45,
+   9.0
+  ],
+  [
+   9.45,
+   11.41,
+   12.0
+  ],
+  [
+   11.41,
+   13.44,
+   14.2
+  ],
+  [
+   13.44,
+   16.99,
+   17.0
+  ],
+  [
+   16.99,
+   18.63,
+   20.9
+  ],
+  [
+   18.63,
+   23.33,
+   24.3
+  ]
+ ],
+ "open_": 0.0,
+ "class1": 0.45,
+ "class2": 2.55,
+ "class3": 3.55,
+ "hour": 4.55,
+ "obj1": 6.4,
+ "obj2": 6.75,
+ "obj3": 7.1,
+ "obj4": 7.4,
+ "table": 7.7,
+ "few": 9.15,
+ "hands": 9.95,
+ "draw": 10.55,
+ "split": 11.95,
+ "flick": 14.1,
+ "clock50": 15.0,
+ "stop": 16.2,
+ "easel": 16.9,
+ "eleven": 18.2,
+ "eight": 20.95,
+ "empty": 22.9,
+ "desk1": 24.3,
+ "desk2": 25.6,
+ "desk3": 26.6,
+ "end": 29.6,
+ "dur": 33.5,
+ "c_open": 0.0,
+ "c_31": 2.72,
+ "c_hour": 4.92,
+ "c_27": 6.48,
+ "c_few": 9.18,
+ "c_draw": 10.55,
+ "c_rest": 12.18,
+ "c_some": 14.35,
+ "c_stop": 16.2,
+ "c_five": 17.15,
+ "c_eleven": 18.3,
+ "c_eight": 21.1,
+ "c_empty": 22.6,
+ "c_every": 24.5,
+ "c_already": 26.66,
+ "c_end": 29.6,
+ "SPEECH": [
+  [
+   0.0,
+   2.08,
+   2
+  ],
+  [
+   2.51,
+   3.99,
+   3
+  ],
+  [
+   4.38,
+   4.94,
+   2
+  ],
+  [
+   5.36,
+   6.7,
+   2
+  ],
+  [
+   7.09,
+   9.25,
+   7
+  ],
+  [
+   9.65,
+   11.24,
+   4
+  ],
+  [
+   11.58,
+   13.27,
+   4
+  ],
+  [
+   13.61,
+   16.78,
+   9
+  ],
+  [
+   17.2,
+   18.41,
+   4
+  ],
+  [
+   18.86,
+   23.07,
+   13
+  ]
+ ],
+ "_speech": "SPEECH = [voice onset, voice offset, words] per VSEG segment, measured from the waveform (-45 dB); Whisper's own times run early"
+}
